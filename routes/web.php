@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\AdminDashboardController;
 
 use App\Http\Controllers\Nasabah\NasabahDashboardController;
 use App\Http\Controllers\Nasabah\PenarikanController;
@@ -59,15 +60,8 @@ Route::middleware('auth')->group(function () {
     // ADMIN
     // --------------------------------------------------
 
-    Route::get('/admin/dashboard', function () {
-
-        if (auth()->user()?->role !== 'admin') {
-            abort(403, 'Akses ditolak.');
-        }
-
-        return view('admin.dashboard-admin');
-
-    })->name('dashboard.admin');
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+        ->name('dashboard.admin');
 
 
     // Kelola Sampah
