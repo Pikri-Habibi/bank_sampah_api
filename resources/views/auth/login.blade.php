@@ -244,6 +244,19 @@
             text-decoration: underline;
         }
 
+        .register-link {
+            display: block;
+            margin-top: 14px;
+            color: #153834;
+            font-size: 14px;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .register-link:hover {
+            text-decoration: underline;
+        }
+
         .form-footer {
             margin-top: 40px;
             display: flex;
@@ -428,6 +441,7 @@
             </form>
 
             <a href="#" class="forgot-link">Lupa password?</a>
+            <a href="{{ route('register') }}" class="register-link">Belum punya akun? Daftar sebagai nasabah</a>
 
             <div class="form-footer">
 
