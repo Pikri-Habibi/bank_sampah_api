@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Nasabah;
+use App\Models\Setoran;
+use App\Models\Penarikan;
+
+class PetugasApiController extends Controller
+{
+    // ============================================================
+    // DASHBOARD PETUGAS
+    // ============================================================
+
+    public function dashboard()
+    {
+        $totalNasabah = Nasabah::count();
+
+        $totalSetoran = Setoran::count();
+
+        $totalPenarikan = Penarikan::count();
+
+        $setoranHariIni = Setoran::whereDate(
+            'created_at',
+            now()->toDateString()
+        )->count();
+
+        $penarikanHariIni = Penarikan::whereDate(
+            'created_at',
+            now()->toDateString()
+        )->count();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'total_nasabah' => $totalNasabah,
+                'total_setoran' => $totalSetoran,
+                'total_penarikan' => $totalPenarikan,
+                'setoran_hari_ini' => $setoranHariIni,
+                'penarikan_hari_ini' => $penarikanHariIni,
+            ],
+        ]);
+    }
+}

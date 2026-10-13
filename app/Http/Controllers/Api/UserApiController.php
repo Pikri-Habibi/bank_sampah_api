@@ -1,0 +1,314 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Admin;
+use App\Models\Nasabah;
+use App\Models\Petugas;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
+class UserApiController extends Controller
+{
+    /**
+     * Menampilkan semua pengguna.
+     */
+    public function index()
+    {
+        $users = User::with([
+            'admin',
+            'petugas',
+            'nasabah',
+        ])->get();
+
+        $data = $users->map(function ($user) {
+            $profile = match ($user->role) {
+                'admin' => $user->admin,
+                'petugas' => $user->petugas,
+                'nasabah' => $user->nasabah,
+                default => null,
+            };
+
+            return [
+                'id' => $user->id,
+                'nama' => $user->name,
+                'email' => $user->email,
+                'telepon' => $profile?->no_telepon ?? '-',
+                'role' => $user->role,
+                'status' => strtolower($user->status) === 'active',
+                'protected' => method_exists($user, 'isProtected')
+                    ? $user->isProtected()
+                    : false,
+            ];
+        });
+
+        return response()->json($data);
+    }
+
+    //Tambah pengguna//
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'no_telepon' => ['required', 'string', 'max:20'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6'],
+            'role' => ['required', 'in:admin,petugas,nasabah'],
+            'status' => ['required', 'boolean'],
+        ]);
+
+        $user = DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role' => $validated['role'],
+                'status' => $validated['status'] ? 'active' : 'inactive',
+            ]);
+
+            $this->createRoleProfile(
+                $user,
+                $validated['role'],
+                $validated['name'],
+                $validated['no_telepon']
+            );
+
+            return $user;
+        });
+
+        return response()->json([
+            'message' => 'Pengguna berhasil ditambahkan.',
+            'data' => [
+                'id' => $user->id,
+                'nama' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'status' => true,
+            ],
+        ], 201);
+    }
+
+    /**
+     * Update pengguna.
+     */
+    public function update(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'role' => ['required', 'in:admin,petugas,nasabah'],
+            'status' => ['required', 'boolean'],
+        ]);
+
+        if (
+            method_exists($user, 'isProtected') &&
+            $user->isProtected() &&
+            $validated['role'] !== 'admin'
+        ) {
+            return response()->json([
+                'message' => 'Admin utama tidak dapat diubah rolenya.',
+            ], 422);
+        }
+
+        $oldPhone = match ($user->role) {
+            'admin' => $user->admin?->no_telepon ?? '-',
+            'petugas' => $user->petugas?->no_telepon ?? '-',
+            'nasabah' => $user->nasabah?->no_telepon ?? '-',
+            default => '-',
+        };
+
+        DB::transaction(function () use ($validated, $user, $oldPhone) {
+            $currentRole = $user->role;
+
+            $user->update([
+                'name' => $validated['name'],
+                'role' => $validated['role'],
+                'status' => $validated['status'] ? 'active' : 'inactive',
+            ]);
+
+            if ($currentRole !== $validated['role']) {
+                $this->removeRoleProfiles($user);
+            }
+
+            $this->createRoleProfile(
+                $user,
+                $validated['role'],
+                $validated['name'],
+                $oldPhone
+            );
+        });
+
+        return response()->json([
+            'message' => 'Data pengguna berhasil diperbarui.',
+        ]);
+    }
+
+    /**
+     * Hapus pengguna.
+     */
+    public function destroy($id)
+    {
+        $user = User::findOrFail($id);
+
+        if (
+            method_exists($user, 'isProtected') &&
+            $user->isProtected()
+        ) {
+            return response()->json([
+                'message' => 'Admin utama tidak dapat dihapus.',
+            ], 422);
+        }
+
+        DB::transaction(function () use ($user) {
+            $this->removeRoleProfiles($user);
+            $user->delete();
+        });
+
+        return response()->json([
+            'message' => 'Pengguna berhasil dihapus.',
+        ]);
+    }
+
+    /**
+     * Membuat profile sesuai role.
+     */
+    private function createRoleProfile(
+        User $user,
+        string $role,
+        string $name,
+        string $phone
+    ): void {
+        if ($role === 'admin') {
+            Admin::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'nama_lengkap' => $name,
+                    'no_telepon' => $phone,
+                ]
+            );
+
+            return;
+        }
+
+        if ($role === 'petugas') {
+            Petugas::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'nama_lengkap' => $name,
+                    'no_telepon' => $phone,
+                ]
+            );
+
+            return;
+        }
+
+        if ($role === 'nasabah') {
+            Nasabah::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'nama_lengkap' => $name,
+                    'no_telepon' => $phone,
+                    'saldo' => 0,
+                ]
+            );
+        }
+    }
+
+    /**
+     * Hapus profile role lama.
+     */
+    private function removeRoleProfiles(User $user): void
+    {
+        $user->admin()->delete();
+        $user->petugas()->delete();
+        $user->nasabah()->delete();
+    }
+
+    /**
+     * Ambil nomor telepon profile lama.
+     */
+    private function getPhoneNumber(User $user): string
+    {
+        return match ($user->role) {
+            'admin' => $user->admin?->no_telepon ?? '-',
+            'petugas' => $user->petugas?->no_telepon ?? '-',
+            'nasabah' => $user->nasabah?->no_telepon ?? '-',
+            default => '-',
+        };
+    }
+
+    // ============================================================
+    // DATA NASABAH UNTUK PETUGAS
+    // ============================================================
+
+    public function nasabah()
+    {
+        $nasabah = Nasabah::orderBy('nama_lengkap')->get();
+
+        return response()->json(
+            $nasabah->map(function ($item) {
+                return [
+                    'id_nasabah' => $item->id_pengguna_nasabah,
+                    'nama' => $item->nama_lengkap,
+                    'no_telepon' => $item->no_telepon,
+                    'saldo' => (float) $item->saldo,
+                ];
+            })
+        );
+    }
+
+    // ============================================================
+    // PROFIL NASABAH
+    // ============================================================
+    public function profilNasabah($id)
+    {
+        $nasabah = Nasabah::with('user')
+            ->where('id_pengguna_nasabah', $id)
+            ->first();
+
+        if (!$nasabah) {
+            return response()->json([
+                'message' => 'Data profil nasabah tidak ditemukan.',
+            ], 404);
+        }
+
+        // Menghitung statistik setoran nasabah.
+        $statistik = DB::table('setoran as s')
+            ->leftJoin(
+                'detail_setoran as d',
+                's.id_setoran',
+                '=',
+                'd.id_setoran'
+            )
+            ->where('s.id_pengguna_nasabah', $id)
+            ->whereIn('s.status', ['selesai', 'approved'])
+            ->selectRaw('COUNT(DISTINCT s.id_setoran) as total_setoran')
+            ->selectRaw('COALESCE(SUM(d.total_berat), 0) as total_sampah')
+            ->selectRaw(
+                'COALESCE(SUM(d.total_berat * d.harga_per_kg), 0) as pendapatan'
+            )
+            ->first();
+
+        return response()->json([
+            'data' => [
+                'id_nasabah' => $nasabah->id_pengguna_nasabah,
+                'id_user' => $nasabah->user_id,
+                'nama_lengkap' => $nasabah->nama_lengkap,
+                'email' => $nasabah->user?->email ?? '-',
+                'no_telepon' => $nasabah->no_telepon ?? '-',
+                'saldo' => (float) $nasabah->saldo,
+                'status' => $nasabah->user?->status ?? 'active',
+
+                // Data ringkasan aktivitas
+                'total_setoran' => (int) $statistik->total_setoran,
+                'total_sampah' => (float) $statistik->total_sampah,
+                'pendapatan' => (float) $statistik->pendapatan,
+            ],
+        ]);
+    }
+}
