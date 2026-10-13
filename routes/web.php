@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Nasabah\HargaSampahController;
 use App\Http\Controllers\Nasabah\NasabahDashboardController;
@@ -10,6 +11,8 @@ use App\Http\Controllers\Petugas\PetugasPenarikanController;
 use App\Http\Controllers\Petugas\PetugasSetoranController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Petugas\NotifikasiController;
 
 // ======================================================
 // REDIRECT UTAMA
@@ -58,15 +61,15 @@ Route::middleware('auth')->group(function () {
     // ADMIN
     // --------------------------------------------------
 
-    Route::get('/admin/dashboard', function () {
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+        ->name('dashboard.admin');
 
-        if (Auth::user()?->role !== 'admin') {
-            abort(403, 'Akses ditolak.');
-        }
+    // Laporan Setoran
+    Route::get('/admin/laporan', [LaporanController::class, 'index'])
+        ->name('admin.laporan');
 
-        return view('admin.dashboard-admin');
-
-    })->name('dashboard.admin');
+    Route::get('/admin/laporan/export-excel', [LaporanController::class, 'exportExcel'])
+        ->name('admin.laporan.export.excel');
 
     // Kelola Sampah
     Route::get('/kelola-sampah', function () {
@@ -114,6 +117,9 @@ Route::middleware('auth')->group(function () {
     // Riwayat transaksi nasabah
     Route::get('/petugas/transaksi/history', [PetugasSetoranController::class, 'history'])
         ->name('petugas.transaksi.history');
+
+    Route::post('/petugas/notifikasi/baca', [NotifikasiController::class, 'baca'])
+        ->name('petugas.notifikasi.baca');
 
     // --------------------------------------------------
     // PENARIKAN SALDO

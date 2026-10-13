@@ -153,25 +153,53 @@
     </div>
 
     <nav class="menu">
-        <a href="{{ route('dashboard.admin') }}" class="{{ request()->routeIs('dashboard.admin') ? 'active' : '' }}">
-            <span class="menu-icon">▦</span>
+
+        <a href="{{ route('dashboard.admin') }}"
+        class="{{ request()->routeIs('dashboard.admin') ? 'active' : '' }}">
+
+            <span class="menu-icon">
+                <i class="fa-solid fa-house"></i>
+            </span>
+
             <span>Dashboard</span>
+
         </a>
 
-        <a href="{{ route('kelola.sampah') }}" class="{{ request()->routeIs('kelola.sampah') ? 'active' : '' }}">
-            <span class="menu-icon">▤</span>
+
+        <a href="{{ route('kelola.sampah') }}"
+        class="{{ request()->routeIs('kelola.sampah') ? 'active' : '' }}">
+
+            <span class="menu-icon">
+                <i class="fa-solid fa-recycle"></i>
+            </span>
+
             <span>Kelola Sampah</span>
+
         </a>
 
-        <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.index') ? 'active' : '' }}">
-            <span class="menu-icon">◎</span>
+
+        <a href="{{ route('admin.users.index') }}"
+        class="{{ request()->routeIs('admin.users.index') ? 'active' : '' }}">
+
+            <span class="menu-icon">
+                <i class="fa-solid fa-users"></i>
+            </span>
+
             <span>Manajemen Pengguna</span>
+
         </a>
+
 
         <a href="#">
-            <span class="menu-icon">↗</span>
+
+            <span class="menu-icon">
+                <i class="fa-solid fa-file-lines"></i>
+            </span>
+
             <span>Laporan</span>
+
         </a>
+
     </nav>
 
     <!-- USER & LOGOUT -->

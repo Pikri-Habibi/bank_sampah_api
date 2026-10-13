@@ -166,6 +166,24 @@
             color: #f18b20;
         }
 
+        /* STATUS AMAN */
+        .attention.safe {
+            border-color: #8bd5b3;
+            background: #effaf4;
+        }
+
+        .attention.safe .attention-icon {
+            color: #16a56b;
+        }
+
+        .attention.safe .attention-title {
+            color: #16784f;
+        }
+
+        .attention.safe .attention-item {
+            color: #3d6d5c;
+        }
+
         /* =========================
            CHARTS
         ========================= */
@@ -392,6 +410,81 @@
         }
 
         /* =========================
+        WASTE TYPE CHART
+        ========================= */
+
+        .waste-row {
+            display: grid;
+            grid-template-columns: 100px 1fr 70px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .waste-bar-wrapper {
+            height: 12px;
+            background: #edf3f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .waste-bar {
+            height: 100%;
+            background: #4eb17f;
+            border-radius: 10px;
+            min-width: 2px;
+        }
+
+        .waste-value {
+            font-size: 10px;
+            color: #65716d;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .waste-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .waste-item {
+            width: 100%;
+        }
+
+        .waste-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 7px;
+        }
+
+        .waste-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: #30433d;
+        }
+
+        .waste-value {
+            font-size: 10px;
+            color: #7a8783;
+        }
+
+        .waste-progress {
+            width: 100%;
+            height: 9px;
+            background: #edf2ef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .waste-progress-bar {
+            height: 100%;
+            background: #4eb17f;
+            border-radius: 10px;
+            min-width: 2px;
+        }
+
+        /* =========================
            RESPONSIVE
         ========================= */
 
@@ -470,25 +563,39 @@
              PERLU PERHATIAN
         ========================== -->
 
-        <div class="attention">
+        <div class="attention {{ $penarikanMenunggu == 0 ? 'safe' : '' }}">
 
             <div class="attention-icon">
-                ◷
+                @if ($penarikanMenunggu > 0)
+                    <i class="fa-solid fa-clock"></i>
+                @else
+                    <i class="fa-solid fa-circle-check"></i>
+                @endif
             </div>
 
             <div>
 
-                <div class="attention-title">
-                    Perlu Perhatian
-                </div>
+                @if ($penarikanMenunggu > 0)
 
-                <div class="attention-item">
-                    3 transaksi menunggu validasi →
-                </div>
+                    <div class="attention-title">
+                        Perlu Perhatian
+                    </div>
 
-                <div class="attention-item">
-                    3 penarikan menunggu diproses →
-                </div>
+                    <div class="attention-item">
+                        {{ $penarikanMenunggu }} penarikan menunggu diproses →
+                    </div>
+
+                @else
+
+                    <div class="attention-title">
+                        Semua Aman
+                    </div>
+
+                    <div class="attention-item">
+                        Tidak ada pengajuan yang perlu diproses.
+                    </div>
+
+                @endif
 
             </div>
 
@@ -511,7 +618,7 @@
                 </div>
 
                 <div class="stat-value">
-                    6
+                    {{ $totalNasabahAktif }}
                 </div>
 
                 <div class="stat-description">
@@ -530,19 +637,19 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Total Nilai Setoran
+                    Total Sampah Terkumpul
                 </div>
 
                 <div class="stat-value">
-                    Rp 143.500
+                    {{ number_format($totalBeratSampah, 2, ',', '.') }} kg
                 </div>
 
                 <div class="stat-description">
-                    total nilai transaksi
+                    total berat seluruh setoran
                 </div>
 
-                <div class="stat-icon icon-green">
-                    ↗
+                <div class="stat-icon icon-orange">
+                    ♻
                 </div>
 
             </div>
@@ -553,15 +660,15 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Total Saldo Nasabah
+                    Total Petugas Aktif
                 </div>
 
                 <div class="stat-value">
-                    Rp 1.848.000
+                    {{ $totalPetugasAktif }}
                 </div>
 
                 <div class="stat-description">
-                    saldo tersimpan
+                    petugas aktif
                 </div>
 
                 <div class="stat-icon icon-orange">
@@ -576,19 +683,19 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Menunggu Validasi
+                    Total Nilai Setoran
                 </div>
 
                 <div class="stat-value">
-                    3
+                    Rp {{ number_format($totalPendapatan, 0, ',', '.') }}
                 </div>
 
-                <div class="stat-description orange">
-                    perlu validasi
+                <div class="stat-description">
+                    total nilai transaksi
                 </div>
 
-                <div class="stat-icon icon-orange">
-                    ◷
+                <div class="stat-icon icon-green">
+                    ↗
                 </div>
 
             </div>
@@ -603,7 +710,7 @@
                 </div>
 
                 <div class="stat-value">
-                    3
+                    {{ $penarikanMenunggu }}
                 </div>
 
                 <div class="stat-description">
@@ -626,7 +733,7 @@
                 </div>
 
                 <div class="stat-value">
-                    2
+                    {{ $transaksiDisetujui }}
                 </div>
 
                 <div class="stat-description">
@@ -659,35 +766,33 @@
 
                 <div class="bar-chart">
 
-                    <div class="bar-container">
-                        <div class="bar" style="height: 44px;"></div>
-                        <span class="month">Apr</span>
-                    </div>
+                    @php
+                        $nilaiMaksimal = max($grafikNilaiSetoran ?: [1]);
+                    @endphp
 
-                    <div class="bar-container">
-                        <div class="bar" style="height: 58px;"></div>
-                        <span class="month">Mei</span>
-                    </div>
+                    @foreach ($grafikBulan as $index => $bulan)
+                        @php
+                            $nilai = $grafikNilaiSetoran[$index] ?? 0;
 
-                    <div class="bar-container">
-                        <div class="bar" style="height: 35px;"></div>
-                        <span class="month">Jun</span>
-                    </div>
+                            $tinggi = $nilaiMaksimal > 0
+                                ? ($nilai / $nilaiMaksimal) * 90
+                                : 0;
+                        @endphp
 
-                    <div class="bar-container">
-                        <div class="bar dark" style="height: 80px;"></div>
-                        <span class="month">Jul</span>
-                    </div>
+                        <div class="bar-container">
 
-                    <div class="bar-container">
-                        <div class="bar" style="height: 70px;"></div>
-                        <span class="month">Agu</span>
-                    </div>
+                            <div
+                                class="bar {{ $nilai == $nilaiMaksimal && $nilaiMaksimal > 0 ? 'dark' : '' }}"
+                                style="height: {{ $tinggi }}px;"
+                                title="Rp {{ number_format($nilai, 0, ',', '.') }}"
+                            ></div>
 
-                    <div class="bar-container">
-                        <div class="bar" style="height: 49px;"></div>
-                        <span class="month">Sep</span>
-                    </div>
+                            <span class="month">
+                                {{ $bulan }}
+                            </span>
+
+                        </div>
+                    @endforeach
 
                 </div>
 
@@ -700,79 +805,46 @@
             <div class="chart-card">
 
                 <div class="chart-title">
-                    Jumlah Transaksi per Bulan
+                    Jumlah Berat Sampah per Jenis
                 </div>
 
-                <div class="line-chart">
+                <div class="waste-chart">
 
-                    <div class="line-grid grid-1"></div>
-                    <div class="line-grid grid-2"></div>
-                    <div class="line-grid grid-3"></div>
+                    @foreach ($namaSampah as $index => $nama)
+                        @php
+                            $berat = $beratSampah[$index] ?? 0;
 
-                    <div class="line">
+                            // Target 10 ton = 10.000 kg
+                            $targetKg = 1000;
 
-                        <svg viewBox="0 0 500 100">
+                            $persentase = min(($berat / $targetKg) * 100, 100);
+                        @endphp
 
-                            <polyline
-                                class="line-path"
-                                points="
-                                    30,75
-                                    130,60
-                                    230,45
-                                    330,30
-                                    430,42
-                                "
-                            />
+                        <div class="waste-item">
 
-                            <circle
-                                class="line-point"
-                                cx="30"
-                                cy="75"
-                                r="4"
-                            />
+                            <div class="waste-header">
 
-                            <circle
-                                class="line-point"
-                                cx="130"
-                                cy="60"
-                                r="4"
-                            />
+                                <span class="waste-name">
+                                    {{ $nama }}
+                                </span>
 
-                            <circle
-                                class="line-point"
-                                cx="230"
-                                cy="45"
-                                r="4"
-                            />
+                                <span class="waste-value">
+                                    {{ number_format($berat, 2, ',', '.') }} kg / 1 ton
+                                </span>
 
-                            <circle
-                                class="line-point"
-                                cx="330"
-                                cy="30"
-                                r="4"
-                            />
+                            </div>
 
-                            <circle
-                                class="line-point"
-                                cx="430"
-                                cy="42"
-                                r="4"
-                            />
+                            <div class="waste-progress">
 
-                        </svg>
+                                <div
+                                    class="waste-progress-bar"
+                                    style="width: {{ $persentase }}%;"
+                                ></div>
 
-                    </div>
+                            </div>
 
-                </div>
-
-
-                <div class="line-labels">
-
-                    <span>Mei</span>
-                    <span>Jun</span>
-                    <span>Jul</span>
-                    <span>Agu</span>
-                    <span>Sep</span>
+                        </div>
+                    @endforeach
 
                 </div>
 
@@ -783,8 +855,8 @@
 
 
         <!-- =========================
-             TRANSAKSI TERBARU
-        ========================== -->
+            TRANSAKSI TERBARU
+        ========================= -->
 
         <div class="transaction-card">
 
@@ -834,120 +906,72 @@
 
                 <tbody>
 
-                    <tr>
+                    @forelse ($setoranTerbaru as $setoran)
 
-                        <td>
-                            TRX-20240901-001
-                        </td>
+                        @php
+                            $nilaiSetoran = $setoran->detailSetoran->sum(function ($detail) {
+                                return (float) $detail->total_berat
+                                    * (float) $detail->harga_per_kg;
+                            });
 
-                        <td class="customer">
-                            Sri Rahayu
-                        </td>
+                            $nomorTransaksi = 'TRX-' .
+                                date('Ymd', strtotime($setoran->tgl_setoran)) .
+                                '-' .
+                                str_pad($setoran->id_setoran, 3, '0', STR_PAD_LEFT);
+                        @endphp
 
-                        <td class="date">
-                            2024-09-01
-                        </td>
+                        <tr>
 
-                        <td class="transaction-value">
-                            Rp 19.750
-                        </td>
+                            <td>
+                                {{ $nomorTransaksi }}
+                            </td>
 
-                        <td>
-                            <span class="badge badge-pending">
-                                Pending
-                            </span>
-                        </td>
+                            <td class="customer">
+                                {{ $setoran->nasabah->user->name ?? 'Tidak diketahui' }}
+                            </td>
 
-                    </tr>
+                            <td class="date">
+                                {{ date('d-m-Y', strtotime($setoran->tgl_setoran)) }}
+                            </td>
 
+                            <td class="transaction-value">
+                                Rp {{ number_format($nilaiSetoran, 0, ',', '.') }}
+                            </td>
 
-                    <tr>
+                            <td>
 
-                        <td>
-                            TRX-20240905-002
-                        </td>
+                                <span class="badge badge-approved">
+                                    Disetujui
+                                </span>
 
-                        <td class="customer">
-                            Sri Rahayu
-                        </td>
+                            </td>
 
-                        <td class="date">
-                            2024-09-05
-                        </td>
+                        </tr>
 
-                        <td class="transaction-value">
-                            Rp 22.000
-                        </td>
+                    @empty
 
-                        <td>
-                            <span class="badge badge-pending">
-                                Pending
-                            </span>
-                        </td>
+                        <tr>
 
-                    </tr>
+                            <td
+                                colspan="5"
+                                style="
+                                    text-align: center;
+                                    color: #7b8783;
+                                    padding: 25px 19px;
+                                "
+                            >
+                                Belum ada transaksi setoran.
+                            </td>
 
+                        </tr>
 
-                    <tr>
-
-                        <td>
-                            TRX-20240820-003
-                        </td>
-
-                        <td class="customer">
-                            Sri Rahayu
-                        </td>
-
-                        <td class="date">
-                            2024-08-20
-                        </td>
-
-                        <td class="transaction-value">
-                            Rp 14.000
-                        </td>
-
-                        <td>
-                            <span class="badge badge-approved">
-                                Disetujui
-                            </span>
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>
-                            TRX-20240825-004
-                        </td>
-
-                        <td class="customer">
-                            Budi Santoso
-                        </td>
-
-                        <td class="date">
-                            2024-08-25
-                        </td>
-
-                        <td class="transaction-value">
-                            Rp 20.750
-                        </td>
-
-                        <td>
-                            <span class="badge badge-approved">
-                                Disetujui
-                            </span>
-                        </td>
-
-                    </tr>
+                    @endforelse
 
                 </tbody>
 
             </table>
 
         </div>
-
-    </main>
 
 </body>
 </html>
