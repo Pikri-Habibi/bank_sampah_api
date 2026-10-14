@@ -215,12 +215,14 @@ class PetugasSetoranController extends Controller
             $nasabah->saldo = (float) ($nasabah->saldo ?? 0) + $totalSaldo;
             $nasabah->save();
 
-            Notifikasi::create([
+            DB::table('notifikasi_nasabah')-> insert([
                 'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                 'judul' => 'Setoran Berhasil',
                 'pesan' => 'Setoran sampah berhasil dicatat. Saldo bertambah sebesar Rp '.number_format($totalSaldo, 0, ',', '.'),
                 'tipe' => 'setoran',
                 'dibaca' => false,
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
         });
 
