@@ -30,15 +30,22 @@ class SetoranApiController extends Controller
             ->get();
 
         $data = $setoran->map(function ($item) {
-            $detail = $item->detailSetoran->first();
+            $detail = $item->detailSetoran;
 
-            $berat = $detail
-                ? (float) $detail->total_berat
-                : 0;
+            $totalBerat = $detail->sum(
+                fn ($d) => (float) $d->total_berat
+            );
 
-            $harga = $detail
-                ? (float) $detail->harga_per_kg
-                : 0;
+            $totalNilai = $detail->sum(
+                fn ($d) => (float) $d->total_berat
+                    * (float) $d->harga_per_kg
+            );
+
+            $jenisSampah = $detail
+                ->map(fn ($d) => $d->jenisSampah?->nama_sampah)
+                ->filter()
+                ->unique()
+                ->values();
 
             return [
                 'id_setoran' => $item->id_setoran,
@@ -48,9 +55,20 @@ class SetoranApiController extends Controller
                 'nama_nasabah' => $item->nasabah?->nama_lengkap ?? '-',
                 'nama_sampah' => $detail?->jenisSampah?->nama_sampah ?? '-',
                 'nama_petugas' => $item->petugas?->nama_lengkap ?? '-',
-                'total_berat' => $berat,
-                'harga_per_kg' => $harga,
-                'total_nilai' => $berat * $harga,
+                'nama_sampah' => $jenisSampah->imploed(', '),
+                'jenis_sampah' => $detail->map(fn ($d) => [
+                    'id_jenis_sampah' => $d->id_jenis_sampah,
+                    'nama_sampah' => $d->jenisSampah?->nama_sampah ?? '-',
+                    'total_berat' => (float) $d->total_berat,
+                    'harga_per_kg' => (float) $d->harga_per_kg,
+                    'total_nilai' => (float) $d->total_berat
+                        * (float) $d->harga_per_kg,
+                ])->values(),
+                'total_berat' => $totalBerat,
+                'harga_per_kg' => $totalBerat > 0
+                    ? $totalNilai / $totalBerat
+                    : 0,
+                'total_nilai' => $totalNilai,
                 'tgl_setoran' => $item->tgl_setoran,
                 'status' => $item->status,
             ];
@@ -107,6 +125,15 @@ class SetoranApiController extends Controller
             'input' => $request->all(),
         ]);
 
+        if (!$request->has('items')) {
+            $request->merge([
+                'items' => [[
+                    'id_jenis_sampah' => $request->input('id_jenis_sampah'),
+                    'total_berat' => $request->input('total_berat'),
+                ]],
+            ]);
+        }
+
         try {
             $validated = $request->validate([
                 'id_pengguna_nasabah' => [
@@ -119,12 +146,14 @@ class SetoranApiController extends Controller
                     'integer',
                     'exists:petugas,id_pengguna_petugas',
                 ],
-                'id_jenis_sampah' => [
+                'items' => ['required', 'array', 'min:1'],
+                'items.*.id_jenis_sampah' => [
                     'required',
                     'integer',
+                    'distinct',
                     'exists:jenis_sampah,id_jenis_sampah',
                 ],
-                'total_berat' => [
+                'items.*.total_berat' => [
                     'required',
                     'numeric',
                     'min:0.01',
@@ -132,74 +161,93 @@ class SetoranApiController extends Controller
             ]);
 
             $hasil = DB::transaction(function () use ($validated) {
-                // Cari harga sampah terbaru.
-                $hargaSampah = HargaSampah::where(
-                    'id_jenis_sampah',
-                    $validated['id_jenis_sampah']
-                )
-                    ->orderByDesc('id_harga')
-                    ->first();
+                $nasabah = Nasabah::where(
+                    'id_pengguna_nasabah',
+                    $validated['id_pengguna_nasabah']
+                )->lockForUpdate()->firstOrFail();
 
-                if (!$hargaSampah) {
-                    throw new \Exception(
-                        'Harga sampah untuk jenis tersebut belum tersedia.'
-                    );
+                $detailData = [];
+                $totalNilai = 0;
+                $totalBerat = 0;
+                $idHargaPertama = null;
+
+                // Validasi harga dan hitung seluruh item terlebih dahulu.
+                foreach ($validated['items'] as $item) {
+                    $hargaSampah = HargaSampah::where(
+                        'id_jenis_sampah',
+                        $item['id_jenis_sampah']
+                    )->orderByDesc('id_harga')->first();
+
+                    if (!$hargaSampah) {
+                        throw new \Exception(
+                            'Harga sampah untuk jenis ID'
+                            . $item['id_jenis_sampah']
+                            . ' belum tersedia.'
+                        );
+                    }
+
+                    $berat = (float) $item['total_berat'];
+                    $hargaPerKg = (float) $hargaSampah->harga_per_kg;
+                    $subtotal = round($berat * $hargaPerKg, 2);
+
+                    $totalBerat += $berat;
+                    $totalNilai += $subtotal;
+
+                    if ($idHargaPertama === null) {
+                        $idHargaPertama = $hargaSampah->id_harga;
+                    }
+
+                    $detailData[] = [
+                        'id_jenis_sampah' => $item['id_jenis_sampah'],
+                        'total_berat' => $berat,
+                        'harga_per_kg' => $hargaPerKg,
+                        'subtotal' => $subtotal,
+                    ];
                 }
 
-                $berat = (float) $validated['total_berat'];
-                $hargaPerKg = (float) $hargaSampah->harga_per_kg;
-                $totalNilai = $berat * $hargaPerKg;
+                $totalNilai = round($totalNilai, 2);
 
-                // Simpan data setoran.
+                // Buat satu transaksi utama.
                 $setoran = Setoran::create([
                     'id_pengguna_nasabah' =>
                         $validated['id_pengguna_nasabah'],
                     'id_pengguna_petugas' =>
                         $validated['id_pengguna_petugas'],
-                    'id_harga' => $hargaSampah->id_harga,
+                    'id_harga' => $idHargaPertama,
                     'tgl_setoran' => now()->toDateString(),
                     'status' => 'selesai',
                 ]);
 
-                // Simpan detail setoran.
-                $detail = DetailSetoran::create([
-                    'id_setoran' => $setoran->id_setoran,
-                    'id_jenis_sampah' =>
-                        $validated['id_jenis_sampah'],
-                    'total_berat' => $berat,
-                    'harga_per_kg' => $hargaPerKg,
-                ]);
+                // Simpan semua jenis sampah ke transaksi yang sama.
+                foreach ($detailData as $item) {
+                    DetailSetoran::create([
+                        'id_setoran' => $setoran->id_setoran,
+                        'id_jenis_sampah' => $item['id_jenis_sampah'],
+                        'total_berat' => $item['total_berat'],
+                        'harga_per_kg' => $item['harga_per_kg'],
+                    ]);
+                }
 
-                // Cari nasabah berdasarkan ID yang dikirim.
-                $nasabah = Nasabah::where(
-                    'id_pengguna_nasabah',
-                    $validated['id_pengguna_nasabah']
-                )
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                // Tambahkan saldo nasabah.
-                $saldoLama = (float) $nasabah->saldo;
-                $nasabah->saldo = $saldoLama + $totalNilai;
+                // Tambahkan saldo hanya sekali, berdasarkan total transaksi.
+                $nasabah->saldo =
+                    (float) $nasabah->saldo + $totalNilai;
                 $nasabah->save();
 
-                Log::info('AKAN MENYIMPAN NOTIFIKASI SETORAN', [
-                    'id_nasabah' => $nasabah->id_pengguna_nasabah,
-                    'total_nilai' => $totalNilai,
-                ]);
-
-                // Buat dua notifikasi otomatis untuk nasabah.
                 $waktuSekarang = now();
+                $nominalFormat = number_format($totalNilai, 0, ',', '.');
 
+                // Dua notifikasi untuk satu transaksi.
                 DB::table('notifikasi_nasabah')->insert([
                     [
                         'id_pengguna_nasabah' =>
                             $nasabah->id_pengguna_nasabah,
                         'judul' => 'Setoran Berhasil',
                         'pesan' =>
-                            'Setoran sampah Anda berhasil diproses dengan nilai Rp'
-                            . number_format($totalNilai, 0, ',', '.')
-                            . '.',
+                            'Setoran sampah berhasil dicatat sebanyak '
+                            . count($detailData)
+                            . ' jenis dengan total nilai Rp'
+                            . $nominalFormat
+                            . '. Saldo Anda telah bertambah',
                         'tipe' => 'setoran',
                         'dibaca' => false,
                         'created_at' => $waktuSekarang,
@@ -211,8 +259,7 @@ class SetoranApiController extends Controller
                         'judul' => 'Saldo Bertambah',
                         'pesan' =>
                             'Saldo Anda bertambah sebesar Rp'
-                            . number_format($totalNilai, 0, ',', '.')
-                            . '.',
+                            . $nominalFormat . '.',
                         'tipe' => 'saldo',
                         'dibaca' => false,
                         'created_at' => $waktuSekarang,
@@ -220,14 +267,10 @@ class SetoranApiController extends Controller
                     ],
                 ]);
 
-                Log::info('NOTIFIKASI SETORAN BERHASIL DISIMPAN', [
-                    'id_nasabah' => $nasabah->id_pengguna_nasabah,
-                    'jumlah_notifikasi' => 2,
-                ]);
-
                 return [
                     'setoran' => $setoran,
-                    'detail' => $detail,
+                    'items' => $detailData,
+                    'total_berat' => $totalBerat,
                     'total_nilai' => $totalNilai,
                     'saldo_baru' => (float) $nasabah->saldo,
                 ];
@@ -243,12 +286,9 @@ class SetoranApiController extends Controller
                         $hasil['setoran']->id_pengguna_nasabah,
                     'id_pengguna_petugas' =>
                         $hasil['setoran']->id_pengguna_petugas,
-                    'id_jenis_sampah' =>
-                        $hasil['detail']->id_jenis_sampah,
-                    'total_berat' =>
-                        (float) $hasil['detail']->total_berat,
-                    'harga_per_kg' =>
-                        (float) $hasil['detail']->harga_per_kg,
+                    'items' => $hasil['items'],
+                    'jumlah_jenis_sampah' => count($hasil['items']),
+                    'total_berat' => $hasil['total_berat'],
                     'total_nilai' => $hasil['total_nilai'],
                     'saldo_baru' => $hasil['saldo_baru'],
                     'tgl_setoran' => $hasil['setoran']->tgl_setoran,
