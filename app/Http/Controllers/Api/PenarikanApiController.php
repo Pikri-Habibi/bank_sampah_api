@@ -348,4 +348,80 @@ public function storeNasabah(Request $request)
             }),
         ]);
     }
+
+    // ===== Membatalkan pengajuan penarikan oleh nasabah. =====
+    public function batalkan($id, $idPenarikan) {
+        try {
+            $hasil = DB::transaction(function () use ($id, $idPenarikan) {
+                //Kunci pengajuan agar tidak diproses bersamaan.
+                $penarikan = Penarikan::where(
+                    'id_penarikan',
+                    $idPenarikan
+                )
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$penarikan) {
+                    return [
+                        'success' => false,
+                        'status_code' => 404,
+                        'message' => 'Pengajuan penarikan tidak ditemukan.',
+                    ];
+                }
+
+                // Pastikan pengajuan milik nasabah yang meminta.
+                if ((int) $penarikan->id_pengguna_nasabah !== (int) $id) {
+                    return [
+                        'success' => false,
+                        'status_code' => 403,
+                        'message' => 'Pengajuan ini bukan milik Anda.',
+                    ];
+                }
+
+                // Hanya pengajuan pending yang boleh dibatalkan.
+                if (strtolower(trim($penarikan->status)) !== 'pending') {
+                    return [
+                        'success' => false,
+                        'status_code' => 422,
+                        'message' => 'Hanya pengajuan yang menunggu verifikasi yang bisa dibatalkan.',
+                    ];
+                }
+
+                $penarikan->status = 'Dibatalkan';
+                $penarikan->tanggal_verifikasi = now();
+                $penarikan->save();
+
+                DB::table('notifikasi_nasabah')->insert([
+                    'id_pengguna_nasabah' => $penarikan->id_pengguna_nasabah,
+                    'judul' => 'Penarikan Dibatalkan',
+                    'pesan' => 'Pengajuan penarikan sebesar Rp'
+                        . number_format((float) $penarikan->nominal, 0, ',', '.')
+                        . ' berhasil dibatalkan.',
+                    'tipe' => 'penarikan',
+                    'dibaca' => false,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                return [
+                    'success' => true,
+                    'message' => 'Pengajuan penarikan berhasil dibatalkan.',
+                ];
+            });
+
+            if (!$hasil['success']) {
+                return response()->json([
+                    'message' => $hasil['message'],
+                ], $hasil ['status_code']);
+            }
+
+            return response()->json([
+                'message' => $hasil['message'],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Terjadi kesalahan saat membatalkan pengajuan.',
+            ], 500);
+        }
+    }
 }

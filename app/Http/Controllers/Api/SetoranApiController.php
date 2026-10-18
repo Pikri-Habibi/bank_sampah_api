@@ -17,7 +17,6 @@ class SetoranApiController extends Controller
     // ============================================================
     // DAFTAR SETORAN
     // ============================================================
-
     public function index()
     {
         $setoran = Setoran::with([
@@ -51,11 +50,10 @@ class SetoranApiController extends Controller
                 'id_setoran' => $item->id_setoran,
                 'id_pengguna_nasabah' => $item->id_pengguna_nasabah,
                 'id_pengguna_petugas' => $item->id_pengguna_petugas,
-                'id_jenis_sampah' => $detail?->id_jenis_sampah,
                 'nama_nasabah' => $item->nasabah?->nama_lengkap ?? '-',
-                'nama_sampah' => $detail?->jenisSampah?->nama_sampah ?? '-',
                 'nama_petugas' => $item->petugas?->nama_lengkap ?? '-',
-                'nama_sampah' => $jenisSampah->imploed(', '),
+                'nama_sampah' => $jenisSampah->implode(', '),
+
                 'jenis_sampah' => $detail->map(fn ($d) => [
                     'id_jenis_sampah' => $d->id_jenis_sampah,
                     'nama_sampah' => $d->jenisSampah?->nama_sampah ?? '-',
@@ -64,6 +62,7 @@ class SetoranApiController extends Controller
                     'total_nilai' => (float) $d->total_berat
                         * (float) $d->harga_per_kg,
                 ])->values(),
+
                 'total_berat' => $totalBerat,
                 'harga_per_kg' => $totalBerat > 0
                     ? $totalNilai / $totalBerat
