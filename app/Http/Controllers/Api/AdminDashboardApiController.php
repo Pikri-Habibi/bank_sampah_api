@@ -23,6 +23,30 @@ class AdminDashboardApiController extends Controller
             ->count();
 
         // ============================================================
+        // TOTAL SAMPAH TERKUMPUL
+        // ============================================================
+        $totalSampahTerkumpul = DB::table('detail_setoran')
+            ->join(
+                'setoran',
+                'detail_setoran.id_setoran',
+                '=',
+                'setoran.id_setoran'
+            )
+            ->whereIn(
+                DB::raw('LOWER(setoran.status)'),
+                ['approved', 'disetujui', 'selesai', 'completed']
+            )
+            ->sum('detail_setoran.total_berat');
+
+        // ============================================================
+        // TOTAL PETUGAS AKTIF
+        // ============================================================
+        $totalPetugasAktif = DB::table('users')
+            ->where('role', 'petugas')
+            ->where('status', 'active')
+            ->count();
+
+        // ============================================================
         // NILAI SETORAN
         // ============================================================
 
@@ -31,24 +55,6 @@ class AdminDashboardApiController extends Controller
                 'COALESCE(SUM(total_berat * harga_per_kg), 0) as total'
             )
             ->value('total');
-
-        // ============================================================
-        // SALDO NASABAH
-        // ============================================================
-
-        $saldoNasabah = DB::table('nasabah')
-            ->sum('saldo');
-
-        // ============================================================
-        // MENUNGGU VALIDASI
-        // ============================================================
-
-        $menungguValidasi = DB::table('setoran')
-            ->whereIn(
-                DB::raw('LOWER(status)'),
-                ['pending', 'menunggu', 'menunggu validasi']
-            )
-            ->count();
 
         // ============================================================
         // PENARIKAN PENDING
@@ -88,7 +94,7 @@ class AdminDashboardApiController extends Controller
             ->whereYear('setoran.tgl_setoran', $tahun)
             ->selectRaw(
                 'MONTH(setoran.tgl_setoran) as bulan,
-                 COALESCE(
+                COALESCE(
                     SUM(
                         detail_setoran.total_berat *
                         detail_setoran.harga_per_kg
@@ -115,6 +121,41 @@ class AdminDashboardApiController extends Controller
                 'nilai' => $item ? (float) $item->nilai : 0,
             ];
         }
+
+        // ============================================================
+        // GRAFIK BERAT SAMPAH PER JENIS
+        // ============================================================
+        $grafikBeratJenis = DB::table('detail_setoran')
+            ->join(
+                'jenis_sampah',
+                'detail_setoran.id_jenis_sampah',
+                '=',
+                'jenis_sampah.id_jenis_sampah'
+            )
+            ->join(
+                'setoran',
+                'detail_setoran.id_setoran',
+                '=',
+                'setoran.id_setoran'
+            )
+            ->whereIn(
+                DB::raw('LOWER(setoran.status)'),
+                ['approved', 'disetujui', 'selesai', 'completed']
+            )
+            ->where('jenis_sampah.status', 1)
+            ->select(
+                'jenis_sampah.id_jenis_sampah',
+                'jenis_sampah.nama_sampah'
+            )
+            ->selectRaw(
+                'COALESCE(SUM(detail_setoran.total_berat), 0) as total_berat'
+            )
+            ->groupBy(
+                'jenis_sampah.id_jenis_sampah',
+                'jenis_sampah.nama_sampah'
+            )
+            ->orderBy('jenis_sampah.nama_sampah ')
+            ->get();
 
         // ============================================================
         // TRANSAKSI TERBARU
@@ -220,17 +261,19 @@ class AdminDashboardApiController extends Controller
             'data' => [
                 'nasabah_aktif' => $nasabahAktif,
 
+                'total_sampah_terkumpul' => (float) $totalSampahTerkumpul,
+
+                'total_petugas_aktif' => $totalPetugasAktif,
+
                 'nilai_setoran' => (float) $nilaiSetoran,
-
-                'saldo_nasabah' => (float) $saldoNasabah,
-
-                'menunggu_validasi' => $menungguValidasi,
 
                 'penarikan_pending' => $penarikanPending,
 
                 'transaksi_disetujui' => $setoranDisetujui,
 
                 'grafik_setoran' => $grafikSetoran,
+
+                'grafik_berat_jenis' => $grafikBeratJenis,
 
                 'transaksi_terbaru' => $transaksiTerbaru,
             ],

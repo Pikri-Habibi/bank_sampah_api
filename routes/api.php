@@ -80,6 +80,11 @@ Route::get(
     [PenarikanApiController::class, 'riwayatNasabah']
 );
 
+Route::put(
+    '/nasabah/{id}/penarikan/{idPenarikan}/batalkan',
+    [PenarikanApiController::class, 'batalkan']
+);
+
 // ========== API PROFIL NASABAH ==========
 Route::get(
     '/nasabah/{id}/profil',
