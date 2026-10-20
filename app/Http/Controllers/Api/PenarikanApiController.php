@@ -412,7 +412,7 @@ public function storeNasabah(Request $request)
             if (!$hasil['success']) {
                 return response()->json([
                     'message' => $hasil['message'],
-                ], $hasil ['status_code']);
+                ], $hasil['status_code']);
             }
 
             return response()->json([

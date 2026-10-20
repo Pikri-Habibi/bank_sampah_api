@@ -154,7 +154,7 @@ class AdminDashboardApiController extends Controller
                 'jenis_sampah.id_jenis_sampah',
                 'jenis_sampah.nama_sampah'
             )
-            ->orderBy('jenis_sampah.nama_sampah ')
+            ->orderBy('jenis_sampah.nama_sampah')
             ->get();
 
         // ============================================================
