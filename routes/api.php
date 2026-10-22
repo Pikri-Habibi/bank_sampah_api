@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\AdminDashboardApiController;
 use App\Http\Controllers\Api\SetoranApiController;
 use App\Http\Controllers\Api\PenarikanApiController;
 use App\Http\Controllers\Api\NotifikasiApiController;
+use App\Http\Controllers\Api\NotifikasiAdminApiController;
 
 // ========== API Login ==========
 Route::post('/login', [AuthController::class, 'login']);
@@ -92,6 +93,17 @@ Route::get(
 );
 
 
+Route::put(
+    '/nasabah/{id}/profil',
+    [UserApiController::class, 'updateProfilNasabah']
+);
+
+Route::put(
+    '/nasabah/{id}/password',
+    [UserApiController::class, 'ubahPasswordNasabah']
+);
+
+
  // ========== API NOTIFIKASI NASABAH ==========
 Route::get(
     '/nasabah/{id}/notifikasi',
@@ -106,4 +118,20 @@ Route::put(
 Route::put(
     '/nasabah/{id}/notifikasi/dibaca-semua',
     [NotifikasiApiController::class, 'tandaiSemuaDibaca']
+);
+
+// ========== API NOTIFIKASI ADMIN ==========
+Route::get(
+    '/admin/notifikasi',
+    [NotifikasiAdminApiController::class, 'index']
+);
+
+Route::put(
+    '/admin/notifikasi/{idNotifikasi}/dibaca',
+    [NotifikasiAdminApiController::class, 'tandaiDibaca']
+);
+
+Route::put(
+    '/admin/notifikasi/dibaca-semua',
+    [NotifikasiAdminApiController::class, 'tandaiSemuaDibaca']
 );

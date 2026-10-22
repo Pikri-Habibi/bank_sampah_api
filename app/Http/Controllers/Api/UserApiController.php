@@ -311,4 +311,90 @@ class UserApiController extends Controller
             ],
         ]);
     }
+
+    // ============================================================
+    // UPDATE PROFIL NASABAH
+    // ============================================================
+    public function updateProfilNasabah(Request $request, $id)
+    {
+        $nasabah = Nasabah::with('user')
+            ->where('id_pengguna_nasabah', $id)
+            ->first();
+
+        if (!$nasabah || !$nasabah->user) {
+            return response()->json([
+                'message' => 'Data nasabah tidak ditemukan.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'nama_lengkap' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                \Illuminate\Validation\Rule::unique('users', 'email')
+                    ->ignore($nasabah->user_id),
+            ],
+            'no_telepon' => ['required', 'string', 'max:20'],
+        ]);
+
+        DB::transaction(function () use ($nasabah, $validated) {
+            $nasabah->update([
+                'nama_lengkap' => $validated['nama_lengkap'],
+                'no_telepon' => $validated['no_telepon'],
+            ]);
+
+            $nasabah->user->update([
+                'name' => $validated['nama_lengkap'],
+                'email' => $validated['email'],
+            ]);
+        });
+
+        return response()->json([
+            'message' => 'Profil berhasil diperbarui.',
+        ]);
+    }
+
+    // ============================================================
+    // UBAH PASSWORD NASABAH
+    // ============================================================
+    public function ubahPasswordNasabah(Request $request, $id)
+    {
+        $nasabah = Nasabah::with('user')
+            ->where('id_pengguna_nasabah', $id)
+            ->first();
+
+        if (!$nasabah || !$nasabah->user) {
+            return response()->json([
+                'message' => 'Data nasabah tidak ditemukan.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'password_lama' => ['required', 'string'],
+            'password_baru' => ['required', 'string', 'min:8'],
+            'konfirmasi_password' => [
+                'required',
+                'same:password_baru',
+            ],
+        ]);
+
+        if (!Hash::check(
+            $validated['password_lama'],
+            $nasabah->user->password
+        )) {
+            return response()->json([
+                'message' => 'Password lama tidak sesuai.',
+            ], 422);
+        }
+
+        $nasabah->user->update([
+            'password' => Hash::make($validated['password_baru']),
+        ]);
+
+        return response()->json([
+            'message' => 'Password berhasil diubah.',
+        ]);
+    }
 }
