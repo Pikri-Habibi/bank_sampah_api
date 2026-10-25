@@ -1,17 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\Admin\JenisSampahController;
 use App\Http\Controllers\Admin\HargaSampahController;
-use App\Http\Controllers\Api\UserApiController;
-use App\Http\Controllers\Api\PetugasApiController;
+use App\Http\Controllers\Admin\JenisSampahController;
 use App\Http\Controllers\Api\AdminDashboardApiController;
-use App\Http\Controllers\Api\SetoranApiController;
-use App\Http\Controllers\Api\PenarikanApiController;
-use App\Http\Controllers\Api\NotifikasiApiController;
 use App\Http\Controllers\Api\NotifikasiAdminApiController;
+use App\Http\Controllers\Api\NotifikasiApiController;
+use App\Http\Controllers\Api\PenarikanApiController;
+use App\Http\Controllers\Api\PetugasApiController;
+use App\Http\Controllers\Api\SetoranApiController;
+use App\Http\Controllers\Api\UserApiController;
+use App\Http\Controllers\Auth\AuthController;
+use Illuminate\Support\Facades\Route;
 
 // ========== API Login ==========
 Route::post('/login', [AuthController::class, 'login']);
@@ -92,7 +91,6 @@ Route::get(
     [UserApiController::class, 'profilNasabah']
 );
 
-
 Route::put(
     '/nasabah/{id}/profil',
     [UserApiController::class, 'updateProfilNasabah']
@@ -103,8 +101,16 @@ Route::put(
     [UserApiController::class, 'ubahPasswordNasabah']
 );
 
+Route::post(
+    '/nasabah/{id}/foto-profil',
+    [UserApiController::class, 'uploadFotoProfilNasabah']
+);
 
- // ========== API NOTIFIKASI NASABAH ==========
+Route::delete('/nasabah/{id}/foto-profil',
+    [UserApiController::class, 'hapusFotoProfilNasabah']
+);
+
+// ========== API NOTIFIKASI NASABAH ==========
 Route::get(
     '/nasabah/{id}/notifikasi',
     [NotifikasiApiController::class, 'index']

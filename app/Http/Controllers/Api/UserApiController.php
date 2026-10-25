@@ -10,6 +10,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class UserApiController extends Controller
 {
@@ -48,7 +50,7 @@ class UserApiController extends Controller
         return response()->json($data);
     }
 
-    //Tambah pengguna//
+    // Tambah pengguna//
 
     public function store(Request $request)
     {
@@ -271,7 +273,7 @@ class UserApiController extends Controller
             ->where('id_pengguna_nasabah', $id)
             ->first();
 
-        if (!$nasabah) {
+        if (! $nasabah) {
             return response()->json([
                 'message' => 'Data profil nasabah tidak ditemukan.',
             ], 404);
@@ -303,6 +305,10 @@ class UserApiController extends Controller
                 'no_telepon' => $nasabah->no_telepon ?? '-',
                 'saldo' => (float) $nasabah->saldo,
                 'status' => $nasabah->user?->status ?? 'active',
+                'foto_profil' => $nasabah->foto_profil,
+                'foto_profil_url' => $nasabah->foto_profil
+                    ? asset('storage/' . $nasabah->foto_profil)
+                    : null,
 
                 // Data ringkasan aktivitas
                 'total_setoran' => (int) $statistik->total_setoran,
@@ -321,7 +327,7 @@ class UserApiController extends Controller
             ->where('id_pengguna_nasabah', $id)
             ->first();
 
-        if (!$nasabah || !$nasabah->user) {
+        if (! $nasabah || ! $nasabah->user) {
             return response()->json([
                 'message' => 'Data nasabah tidak ditemukan.',
             ], 404);
@@ -333,7 +339,7 @@ class UserApiController extends Controller
                 'required',
                 'email',
                 'max:255',
-                \Illuminate\Validation\Rule::unique('users', 'email')
+                Rule::unique('users', 'email')
                     ->ignore($nasabah->user_id),
             ],
             'no_telepon' => ['required', 'string', 'max:20'],
@@ -357,6 +363,41 @@ class UserApiController extends Controller
     }
 
     // ============================================================
+    // HAPUS FOTO PROFIL NASABAH
+    // ============================================================
+
+    public function hapusFotoProfilNasabah($id)
+    {
+        $nasabah = Nasabah::where('id_Pengguna_nasabah', $id)->first();
+
+        if (! $nasabah) {
+            return response()->json([
+                'message' => 'Data nasabah tidak ditemukan.',
+            ], 404);
+        }
+
+        if (!$nasabah->foto_profil) {
+            return response()->json([
+                'message' => 'Foto profil belum tersedia.',
+            ], 404);
+        }
+
+        $fotoLama = $nasabah->foto_profil;
+
+        // Hapus file foto dari storage.
+        Storage::disk('public')->delete($fotoLama);
+
+        // Kosongkan kolom foto_profil di database.
+        $nasabah->update([
+            'foto_profil' => null,
+        ]);
+
+        return response()->json([
+            'message' => 'Foto profil berhasil dihapus.',
+        ]);
+    }
+
+    // ============================================================
     // UBAH PASSWORD NASABAH
     // ============================================================
     public function ubahPasswordNasabah(Request $request, $id)
@@ -365,7 +406,7 @@ class UserApiController extends Controller
             ->where('id_pengguna_nasabah', $id)
             ->first();
 
-        if (!$nasabah || !$nasabah->user) {
+        if (! $nasabah || ! $nasabah->user) {
             return response()->json([
                 'message' => 'Data nasabah tidak ditemukan.',
             ], 404);
@@ -380,7 +421,7 @@ class UserApiController extends Controller
             ],
         ]);
 
-        if (!Hash::check(
+        if (! Hash::check(
             $validated['password_lama'],
             $nasabah->user->password
         )) {
@@ -395,6 +436,50 @@ class UserApiController extends Controller
 
         return response()->json([
             'message' => 'Password berhasil diubah.',
+        ]);
+    }
+
+    // ============================================================
+    // UPLOAD FOTO PROFIL NASABAH
+    // ============================================================
+    public function uploadFotoProfilNasabah(Request $request, $id)
+    {
+        $nasabah = Nasabah::where('id_pengguna_nasabah', $id)->first();
+
+        if (! $nasabah) {
+            return response()->json([
+                'message' => 'Data nasabah tidak ditemukan.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'foto_profil' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+        ]);
+
+        $fotoLama = $nasabah->foto_profil;
+
+        $path = $validated['foto_profil']
+            ->store('foto-profil-nasabah', 'public');
+
+        $nasabah->update([
+            'foto_profil' => $path,
+        ]);
+
+        if ($fotoLama) {
+            Storage::disk('public')->delete($fotoLama);
+        }
+
+        return response()->json([
+            'message' => 'Foto profil berhasil diperbarui.',
+            'data' => [
+                'foto_profil' => $path,
+                'foto_profil_url' => asset('storage/'.$path),
+            ],
         ]);
     }
 }
