@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Nasabah - Bank Sampah Resik Berdaya</title>
+    <title>Daftar Nasabah - Bank Sampah Griya Ayu</title>
     <style>
         * {
             margin: 0;
@@ -360,7 +360,7 @@
                 ♻
                 <div class="brand-name">
                     Bank Sampah
-                    <span>Resik Berdaya</span>
+                    <span>Griya Ayu</span>
                 </div>
             </div>
             <div class="tagline">
@@ -439,7 +439,7 @@
 
             <div class="form-footer">
                 <div class="brand-icon" style="font-size: 16px;">♻</div>
-                <span>Bank Sampah Resik Berdaya</span>
+                <span>Bank Sampah Griya Ayu</span>
             </div>
         </div>
     </div>

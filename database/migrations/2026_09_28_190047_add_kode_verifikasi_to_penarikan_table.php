@@ -11,16 +11,22 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
+{
+    if (!Schema::hasColumn('penarikan', 'kode_verifikasi')) {
         Schema::table('penarikan', function (Blueprint $table) {
-            $table->string('kode_verifikasi')->nullable()->after('kode_penarikan');
+            $table->string('kode_verifikasi')
+                ->nullable()
+                ->after('kode_penarikan');
         });
-
-        DB::table('penarikan')
-            ->whereNull('kode_verifikasi')
-            ->whereNotNull('kode_penarikan')
-            ->update(['kode_verifikasi' => DB::raw('kode_penarikan')]);
     }
+
+    DB::table('penarikan')
+        ->whereNull('kode_verifikasi')
+        ->whereNotNull('kode_penarikan')
+        ->update([
+            'kode_verifikasi' => DB::raw('kode_penarikan')
+        ]);
+}
 
     /**
      * Reverse the migrations.

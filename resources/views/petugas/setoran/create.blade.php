@@ -302,6 +302,94 @@
                 margin-left: 64px;
             }
         }
+
+        /* ==================================================
+        POPUP SUKSES
+        ================================================== */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 30, 28, 0.45);
+
+            display: none;
+            align-items: center;
+            justify-content: center;
+
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+
+            text-align: center;
+
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+
+            animation: popupMasuk 0.25s ease;
+        }
+
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+
+            margin: 0 auto 18px;
+
+            border-radius: 50%;
+
+            background: #e8f7f1;
+            color: #2c8069;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 28px;
+        }
+
+        .modal-box h3 {
+            margin: 0 0 8px;
+
+            font-size: 21px;
+            color: #153b38;
+        }
+
+        .modal-box p {
+            margin: 0 0 24px;
+
+            color: #6b7f7b;
+            font-size: 14px;
+
+            line-height: 1.6;
+        }
+
+        .modal-button {
+            min-width: 110px;
+        }
+
+        @keyframes popupMasuk {
+
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+        }
     </style>
 </head>
 
@@ -846,7 +934,96 @@
             hitungTotal();
         }
 
+        // ==================================================
+        // SUBMIT FORM SETORAN
+        // ==================================================
+
+        document.querySelector('form[action="{{ route('petugas.setoran.store') }}"]')
+            .addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const form = this;
+            const formData = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document
+                        .querySelector('input[name="_token"]')
+                        .value
+                },
+                body: formData
+            })
+            .then(async response => {
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Setoran gagal diproses.');
+                }
+
+                return data;
+            })
+            .then(data => {
+                tampilkanPopup(data.message);
+            })
+            .catch(error => {
+                alert(error.message);
+            });
+        });
+
+        // ==================================================
+        // POPUP SUKSES
+        // ==================================================
+
+        function tampilkanPopup(message)
+        {
+            document.getElementById('successMessage').textContent = message;
+
+            document.getElementById('successModal')
+                .classList.add('show');
+        }
+
+
+        function tutupPopup()
+        {
+            document.getElementById('successModal')
+                .classList.remove('show');
+
+            window.location.href =
+                "{{ route('petugas.setoran.create') }}";
+        }
+
     </script>
 
+    <!-- ==================================================
+         POPUP SUKSES
+    ================================================== -->
+
+    <div id="successModal" class="modal-overlay">
+
+        <div class="modal-box">
+
+            <div class="modal-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+
+            <h3>Setoran Berhasil!</h3>
+
+            <p id="successMessage">
+                Setoran berhasil diproses dan saldo nasabah bertambah.
+            </p>
+
+            <button
+                type="button"
+                class="btn btn-primary modal-button"
+                onclick="tutupPopup()"
+            >
+                Oke
+            </button>
+
+        </div>
+
+    </div>
 </body>
 </html>

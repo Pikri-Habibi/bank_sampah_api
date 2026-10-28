@@ -170,7 +170,7 @@
         }
 
         .page-header h1 {
-            font-size: 27px;
+            font-size: 23px;
             margin-bottom: 6px;
         }
 
@@ -883,6 +883,7 @@
                     id="searchInput"
                     placeholder="Cari jenis sampah..."
                     oninput="filterData()"
+                    onkeydown="blokirKarakterSearch(event)"
                 >
 
             </div>
@@ -1344,6 +1345,16 @@
         FILTER
         ==========================================
         */
+        function blokirKarakterSearch(event) {
+            const karakterDiizinkan = /^[A-Za-z0-9_() ]$/;
+
+            if (
+                event.key.length === 1 &&
+                !karakterDiizinkan.test(event.key)
+            ) {
+                event.preventDefault();
+            }
+        }
 
         function filterData() {
 

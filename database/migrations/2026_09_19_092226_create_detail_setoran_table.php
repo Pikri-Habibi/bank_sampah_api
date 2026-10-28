@@ -15,8 +15,8 @@ return new class extends Migration
         $table->id('id_detail');
         $table->foreignId('id_setoran')->constrained('setoran', 'id_setoran')->onDelete('cascade');
         $table->foreignId('id_jenis_sampah')->constrained('jenis_sampah', 'id_jenis_sampah')->onDelete('cascade');
-        $table->decimal('total_berat', 8, 2);
-        $table->decimal('harga_per_kg', 12, 2);
+        $table->decimal('total_berat', 4, 2);
+        $table->decimal('harga_per_kg', 8, 2);
         $table->timestamps();
     });
 }

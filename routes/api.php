@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\Admin\HargaSampahController;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 // ========== API Login ==========
 Route::post('/login', [AuthController::class, 'login']);
 
-// ==================== API DASHBOARD ADMIN ====================
+// ========== API Dashboard Admin ==========
 Route::get(
     '/admin/dashboard',
     [AdminDashboardApiController::class, 'dashboard']
@@ -23,121 +24,62 @@ Route::get(
 
 // ========== API Jenis Sampah ==========
 Route::get('/jenis-sampah', [JenisSampahController::class, 'index']);
-
 Route::post('/jenis-sampah', [JenisSampahController::class, 'store']);
-
 Route::put('/jenis-sampah/{id}', [JenisSampahController::class, 'update']);
-
 Route::delete('/jenis-sampah/{id}', [JenisSampahController::class, 'destroy']);
-
 Route::post('/jenis-sampah-dengan-harga', [JenisSampahController::class, 'storeWithHarga']);
 
 // ========== API Harga Sampah ==========
 Route::post('/harga-sampah', [HargaSampahController::class, 'store']);
-
 Route::get('/harga-sampah', [HargaSampahController::class, 'index']);
-
 Route::put('/harga-sampah/{id}', [HargaSampahController::class, 'update']);
-
 Route::delete('/harga-sampah/{id}', [HargaSampahController::class, 'destroy']);
 
 // ========== API Manajemen Pengguna ==========
 Route::get('/pengguna', [UserApiController::class, 'index']);
-
 Route::post('/pengguna', [UserApiController::class, 'store']);
-
 Route::put('/pengguna/{id}', [UserApiController::class, 'update']);
-
 Route::delete('/pengguna/{id}', [UserApiController::class, 'destroy']);
 
 // ========== API Dashboard Petugas ==========
 Route::get('/petugas/dashboard', [PetugasApiController::class, 'dashboard']);
 
-// ==================== API SETORAN ====================
-
+// ========== API Setoran ==========
 Route::get('/petugas/setoran', [SetoranApiController::class, 'index']);
 Route::get('/petugas/setoran/{id}', [SetoranApiController::class, 'show']);
-Route::post('/petugas/setoran', [SetoranApiController::class, 'store']);
 
-// ========== API DATA NASABAH ==========
+// ========== API Data Nasabah ==========
 Route::get('/petugas/nasabah', [UserApiController::class, 'nasabah']);
 
-// ========== API PENARIKAN PETUGAS ==========
+// ========== API Penarikan Petugas ==========
 Route::get('/petugas/penarikan', [PenarikanApiController::class, 'index']);
-
 Route::get('/petugas/penarikan/cari', [PenarikanApiController::class, 'cari']);
-
 Route::put('/petugas/penarikan/{id}/proses', [PenarikanApiController::class, 'proses']);
 
-// ========== API PENARIKAN NASABAH ==========
-Route::post(
-    '/nasabah/penarikan',
-    [PenarikanApiController::class, 'storeNasabah']
-);
+// ========== API Penarikan Nasabah ==========
+Route::post('/nasabah/penarikan', [PenarikanApiController::class, 'storeNasabah']);
+Route::get('/nasabah/{id}/penarikan', [PenarikanApiController::class, 'riwayatNasabah']);
+Route::put('/nasabah/{id}/penarikan/{idPenarikan}/batalkan', [PenarikanApiController::class, 'batalkan']);
 
-Route::get(
-    '/nasabah/{id}/penarikan',
-    [PenarikanApiController::class, 'riwayatNasabah']
-);
+// ========== API Profil Nasabah ==========
+Route::get('/nasabah/{id}/profil', [UserApiController::class, 'profilNasabah']);
+Route::put('/nasabah/{id}/profil', [UserApiController::class, 'updateProfilNasabah']);
+Route::put('/nasabah/{id}/password', [UserApiController::class, 'ubahPasswordNasabah']);
+Route::post('/nasabah/{id}/foto-profil', [UserApiController::class, 'uploadFotoProfilNasabah']);
+Route::delete('/nasabah/{id}/foto-profil', [UserApiController::class, 'hapusFotoProfilNasabah']);
 
-Route::put(
-    '/nasabah/{id}/penarikan/{idPenarikan}/batalkan',
-    [PenarikanApiController::class, 'batalkan']
-);
+// ========== API Notifikasi Nasabah ==========
+Route::get('/nasabah/{id}/notifikasi', [NotifikasiApiController::class, 'index']);
+Route::put('/nasabah/{id}/notifikasi/{idNotifikasi}/dibaca', [NotifikasiApiController::class, 'tandaiDibaca']);
+Route::put('/nasabah/{id}/notifikasi/dibaca-semua', [NotifikasiApiController::class, 'tandaiSemuaDibaca']);
 
-// ========== API PROFIL NASABAH ==========
-Route::get(
-    '/nasabah/{id}/profil',
-    [UserApiController::class, 'profilNasabah']
-);
+// ========== API Notifikasi Admin ==========
+Route::get('/admin/notifikasi', [NotifikasiAdminApiController::class, 'index']);
+Route::put('/admin/notifikasi/{idNotifikasi}/dibaca', [NotifikasiAdminApiController::class, 'tandaiDibaca']);
+Route::put('/admin/notifikasi/dibaca-semua', [NotifikasiAdminApiController::class, 'tandaiSemuaDibaca']);
 
-Route::put(
-    '/nasabah/{id}/profil',
-    [UserApiController::class, 'updateProfilNasabah']
-);
-
-Route::put(
-    '/nasabah/{id}/password',
-    [UserApiController::class, 'ubahPasswordNasabah']
-);
-
-Route::post(
-    '/nasabah/{id}/foto-profil',
-    [UserApiController::class, 'uploadFotoProfilNasabah']
-);
-
-Route::delete('/nasabah/{id}/foto-profil',
-    [UserApiController::class, 'hapusFotoProfilNasabah']
-);
-
-// ========== API NOTIFIKASI NASABAH ==========
-Route::get(
-    '/nasabah/{id}/notifikasi',
-    [NotifikasiApiController::class, 'index']
-);
-
-Route::put(
-    '/nasabah/{id}/notifikasi/{idNotifikasi}/dibaca',
-    [NotifikasiApiController::class, 'tandaiDibaca']
-);
-
-Route::put(
-    '/nasabah/{id}/notifikasi/dibaca-semua',
-    [NotifikasiApiController::class, 'tandaiSemuaDibaca']
-);
-
-// ========== API NOTIFIKASI ADMIN ==========
-Route::get(
-    '/admin/notifikasi',
-    [NotifikasiAdminApiController::class, 'index']
-);
-
-Route::put(
-    '/admin/notifikasi/{idNotifikasi}/dibaca',
-    [NotifikasiAdminApiController::class, 'tandaiDibaca']
-);
-
-Route::put(
-    '/admin/notifikasi/dibaca-semua',
-    [NotifikasiAdminApiController::class, 'tandaiSemuaDibaca']
+// ========== API Tambah Setoran ==========
+Route::middleware('auth:sanctum')->post(
+    '/petugas/setoran',
+    [SetoranApiController::class, 'store']
 );

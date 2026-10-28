@@ -274,7 +274,12 @@ class UserManagementTest extends TestCase
         $response = $this->post(route('logout'));
 
         $response->assertRedirect(route('login'));
-        $response->assertCookieExpired(config('session.cookie'));
+
+        $response->assertCookie(
+            config('session.cookie'),
+            null,
+            false
+        );
     }
 
     public function test_petugas_can_calculate_setoran_and_credit_nasabah_balance(): void

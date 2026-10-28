@@ -7,6 +7,8 @@ use App\Models\Penarikan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\Notifikasi;
+use App\Models\Petugas;
 
 class PenarikanController extends Controller
 {
@@ -74,14 +76,27 @@ class PenarikanController extends Controller
                 'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                 'nominal' => $nominal,
 
-                // Kode yang sama digunakan sebagai kode penarikan
-                // dan kode verifikasi petugas
                 'kode_penarikan' => $kode,
                 'kode_verifikasi' => $kode,
 
                 'tgl_pengajuan' => now()->toDateString(),
                 'status' => 'pending',
             ]);
+
+            // Kirim notifikasi ke semua petugas
+            $petugasList = Petugas::all();
+
+            foreach ($petugasList as $petugas) {
+                Notifikasi::create([
+                    'id_pengguna_petugas' => $petugas->id_pengguna_petugas,
+                    'judul' => 'Pengajuan Penarikan Baru',
+                    'pesan' => $nasabah->nama_lengkap
+                        . ' mengajukan penarikan sebesar Rp '
+                        . number_format($nominal, 0, ',', '.'),
+                    'tipe' => 'penarikan',
+                    'dibaca' => false,
+                ]);
+            }
         });
 
         return redirect()

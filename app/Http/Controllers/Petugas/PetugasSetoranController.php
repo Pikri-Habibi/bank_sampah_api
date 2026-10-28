@@ -30,6 +30,37 @@ class PetugasSetoranController extends Controller
             ->first();
     }
 
+    public function nasabah()
+    {
+        $user = Auth::user();
+
+        if (! $user || $user->role !== 'petugas') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak.',
+            ], 403);
+        }
+
+        $nasabahList = Nasabah::with('user')
+            ->orderBy('id_pengguna_nasabah')
+            ->get()
+            ->map(function ($nasabah) {
+                return [
+                    'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
+                    'nama_lengkap' => $nasabah->nama_lengkap
+                        ?? $nasabah->user?->name
+                        ?? '-',
+                    'email' => $nasabah->user?->email ?? '-',
+                    'saldo' => (float) ($nasabah->saldo ?? 0),
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $nasabahList,
+        ]);
+    }
+
     public function create()
     {
         $user = Auth::user();
@@ -225,6 +256,13 @@ class PetugasSetoranController extends Controller
                 'updated_at' => now(),
             ]);
         });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Setoran berhasil diproses dan saldo nasabah bertambah.',
+            ], 201);
+        }
 
         return redirect()
             ->route('petugas.dashboard')

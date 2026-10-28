@@ -20,7 +20,7 @@ return new class extends Migration
 
         $table->unsignedBigInteger('id_pengguna_admin')->nullable();
 
-        $table->decimal('harga_per_kg', 12, 2);
+        $table->decimal('harga_per_kg', 6, 2);
 
         $table->date('tanggal_berlaku');
 

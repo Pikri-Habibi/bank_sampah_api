@@ -1,21 +1,17 @@
-<!-- CSS Sidebar -->
 <style>
     .sidebar {
+        width: 230px;
+        min-height: 100vh;
+        background: #0f463d;
+        color: white;
         position: fixed;
         left: 0;
         top: 0;
-        width: 230px;
-        height: 100vh;
-        background: #123d36;
-        color: white;
-        padding: 22px 18px;
-    }
-
-    .brand {
         display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 32px;
+        flex-direction: column;
+        padding: 24px 18px;
+        box-sizing: border-box;
+        z-index: 1000;
     }
 
     .brand-icon {
@@ -23,60 +19,67 @@
         line-height: 1;
     }
 
-    .brand-name {
-        font-size: 15px;
-        font-weight: bold;
-        line-height: 1.2;
-    }
-
-    .menu-title {
-        color: #91afa8;
-        font-size: 11px;
-        text-transform: uppercase;
-        margin-bottom: 10px;
-    }
-
-    .menu {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    .menu a {
+    .sidebar-header {
         display: flex;
         align-items: center;
         gap: 12px;
-        text-decoration: none;
-        color: #c6d6d2;
-        padding: 11px 13px;
-        border-radius: 9px;
+        margin-bottom: 35px;
+    }
+
+    .sidebar-header h2 {
+        margin: 0;
+        font-size: 16px;
+    }
+
+    .sidebar-header p {
+        margin: 2px 0 0;
         font-size: 14px;
-        transition: 0.2s;
     }
 
-    .menu a:hover {
-        background: #245f4f;
-        color: white;
+    .menu-title {
+        margin-top:0px;
+        font-size: 11px;
+        color: #8fb7ad;
+        margin-bottom: 12px;
     }
 
-    .menu a.active {
-        background: #2d765d;
+    .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
         color: white;
+        text-decoration: none;
+        padding: 13px 14px;
+        border-radius: 9px;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    .menu-item:hover {
+        background: #216b5c;
+    }
+
+    .menu-item.active {
+        background: #2f806b;
     }
 
     .menu-icon {
         width: 20px;
-        text-align: center;
-        font-size: 18px;
+        min-width: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
     }
 
-    /* USER SIDEBAR */
     .sidebar-bottom {
-        position: absolute;
-        left: 18px;
-        right: 18px;
-        bottom: 20px;
-        border-top: 1px solid rgba(255,255,255,0.12);
+        margin-top: auto;
+        border-top: 1px solid rgba(255,255,255,.15);
         padding-top: 18px;
     }
 
@@ -88,47 +91,34 @@
     }
 
     .user-avatar {
-        width: 32px;
-        height: 32px;
+        width: 34px;
+        height: 34px;
         border-radius: 50%;
-        background: #4eb37f;
+        background: #4eb58b;
         display: flex;
         align-items: center;
         justify-content: center;
+        font-weight: bold;
+    }
+
+    .user-info strong {
+        display: block;
         font-size: 13px;
-        font-weight: bold;
-    }
-
-    .user-name {
-        font-size: 12px;
-        font-weight: bold;
-    }
-
-    .user-role {
-        font-size: 10px;
-        color: #9bb5ae;
-        margin-top: 2px;
     }
 
     .logout {
-        color: #ff6464;
-        text-decoration: none;
+        color: #ebe3d8;
         font-size: 13px;
     }
+
+    .user-info small {
+        color: #a9c9c1;
+        font-size: 11px;
+    }
+
     .logout-admin {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-
-        background: none;
-        border: none;
-        padding: 0;
-
-        cursor: pointer;
-        font-family: inherit;
-
         color: #d8ebe6;
-        font-size: 12px;
+        font-size: 13px;
     }
 
     .logout-admin:hover {
@@ -136,119 +126,157 @@
     }
 </style>
 
-<!-- HTML Sidebar -->
+
 <aside class="sidebar">
-    <div class="brand">
+
+    {{-- HEADER --}}
+
+    <div class="sidebar-header">
+
         <div class="brand-icon">
             <i class="fa-solid fa-building-columns"></i>
         </div>
-        <div class="brand-name">
-            Bank Sampah<br>
-            Griya Ayu
+
+        <div>
+            <h2>Bank Sampah</h2>
+            <p>Griya Ayu</p>
         </div>
+
     </div>
 
-    <div class="menu-title">
-        Menu Koordinator
-    </div>
 
-    <nav class="menu">
+    {{-- MENU --}}
 
-        <a href="{{ route('dashboard.admin') }}"
-        class="{{ request()->routeIs('dashboard.admin') ? 'active' : '' }}">
+    <div class="sidebar-menu">
 
+        <p class="menu-title">
+            MENU ADMIN
+        </p>
+
+
+        {{-- DASHBOARD --}}
+
+        <a
+            href="{{ route('dashboard.admin') }}"
+            class="menu-item {{ request()->routeIs('dashboard.admin') ? 'active' : '' }}"
+        >
             <span class="menu-icon">
                 <i class="fa-solid fa-house"></i>
             </span>
 
-            <span>Dashboard</span>
-
+            <span>
+                Dashboard
+            </span>
         </a>
 
 
-        <a href="{{ route('kelola.sampah') }}"
-        class="{{ request()->routeIs('kelola.sampah') ? 'active' : '' }}">
+        {{-- KELOLA SAMPAH --}}
 
+        <a
+            href="{{ route('kelola.sampah') }}"
+            class="menu-item {{ request()->routeIs('kelola.sampah') ? 'active' : '' }}"
+        >
             <span class="menu-icon">
                 <i class="fa-solid fa-recycle"></i>
             </span>
 
-            <span>Kelola Sampah</span>
-
+            <span>
+                Kelola Sampah
+            </span>
         </a>
 
 
-        <a href="{{ route('admin.users.index') }}"
-        class="{{ request()->routeIs('admin.users.index') ? 'active' : '' }}">
+        {{-- MANAJEMEN PENGGUNA --}}
 
+        <a
+            href="{{ route('admin.users.index') }}"
+            class="menu-item {{ request()->routeIs('admin.users.index') ? 'active' : '' }}"
+        >
             <span class="menu-icon">
                 <i class="fa-solid fa-users"></i>
             </span>
 
-            <span>Manajemen Pengguna</span>
-
+            <span>
+                Manajemen Pengguna
+            </span>
         </a>
 
 
-        <a href="#">
+        {{-- LAPORAN --}}
 
+        <a
+            href="{{ route('admin.laporan') }}"
+            class="menu-item {{ request()->routeIs('admin.laporan') ? 'active' : '' }}"
+        >
             <span class="menu-icon">
                 <i class="fa-solid fa-file-lines"></i>
             </span>
 
-            <span>Laporan</span>
-
+            <span>
+                Laporan
+            </span>
         </a>
 
-    </nav>
+    </div>
 
-    <!-- USER & LOGOUT -->
+
+    {{-- USER + LOGOUT --}}
+
     <div class="sidebar-bottom">
+
         <div class="user-info">
+
             <div class="user-avatar">
                 {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
             </div>
+
             <div>
-                <div class="user-name">
+
+                <strong>
                     {{ Auth::user()->name ?? 'Ibu Dina' }}
-                </div>
-                <div class="user-role">
+                </strong>
+
+                <small>
                     Admin
-                </div>
+                </small>
+
             </div>
+
         </div>
 
-            <form
-                action="{{ route('logout') }}"
-                method="POST"
+
+        <form
+            action="{{ route('logout') }}"
+            method="POST"
+        >
+
+            @csrf
+
+            <button
+                type="submit"
+                class="logout-admin"
+                style="
+                    background: none;
+                    border: none;
+                    padding: 0;
+                    cursor: pointer;
+                    font-family: inherit;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                "
             >
 
-                @csrf
+                <i class="fa-solid fa-right-from-bracket"></i>
 
-                <button
-                    type="submit"
-                    class="logout-admin"
-                    style="
-                        background: none;
-                        border: none;
-                        padding: 0;
-                        cursor: pointer;
-                        font-family: inherit;
-                        display: flex;
-                        align-items: center;
-                        gap: 10px;
-                    "
-                >
+                <span class="logout">
+                    Keluar
+                </span>
 
-                    <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
 
-                    <span>
-                        Keluar
-                    </span>
+        </form>
 
-                </button>
-
-            </form>
-        </a>
     </div>
+
 </aside>

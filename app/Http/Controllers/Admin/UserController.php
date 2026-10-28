@@ -70,11 +70,34 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'no_telepon' => ['required', 'string', 'max:20'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
-            'role' => ['required', 'in:admin,petugas,nasabah'],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:users,name',
+                'regex:/\A[\pL\pM]+(?:[ .\'-][\pL\pM]+)*\z/u',
+            ],
+            'no_telepon' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/\A\+?[0-9]{8,19}\z/',
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                'unique:users,email',
+            ],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+            ],
+            'role' => [
+                'required',
+                'in:admin,petugas,nasabah',
+            ],
         ]);
 
         DB::transaction(function () use ($validated) {
@@ -103,11 +126,29 @@ class UserController extends Controller
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'no_telepon' => ['required', 'string', 'max:20'],
-            'role' => ['required', 'in:admin,petugas,nasabah'],
-            'status' => ['required', 'in:active,inactive'],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:users,name,' . $user->id,
+                'regex:/\A[\pL\pM]+(?:[ .\'-][\pL\pM]+)*\z/u',
+            ],
+            'no_telepon' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/\A\+?[0-9]{8,19}\z/',
+            ],
+            'role' => [
+                'required',
+                'in:admin,petugas,nasabah',
+            ],
+            'status' => [
+                'required',
+                'in:active,inactive',
+            ],
         ]);
 
         DB::transaction(function () use ($validated, $user) {

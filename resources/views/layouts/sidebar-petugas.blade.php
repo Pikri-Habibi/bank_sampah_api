@@ -1,209 +1,277 @@
 <style>
     .sidebar {
-        position: fixed;
-        z-index: 1000;
-        top: 0;
-        left: 0;
-        display: flex;
         width: 230px;
-        height: 100vh;
+        min-height: 100vh;
+        background: #0f463d;
+        color: white;
+        position: fixed;
+        left: 0;
+        top: 0;
+        display: flex;
         flex-direction: column;
-        padding: 20px 18px;
-        background: #123d36;
-        color: #fff;
+        padding: 24px 18px;
+        box-sizing: border-box;
+        z-index: 1000;
     }
 
-    .brand {
+    .brand-icon {
+        font-size: 30px;
+        line-height: 1;
+    }
+
+    .sidebar-header {
         display: flex;
         align-items: center;
         gap: 12px;
         margin-bottom: 35px;
     }
 
-    .brand-icon {
-        display: flex;
-        width: 40px;
-        height: 40px;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        background: #319d7c;
-        font-size: 21px;
+    .sidebar-header h2 {
+        margin: 0;
+        font-size: 16px;
     }
 
-    .brand-text {
-        font-size: 15px;
-        font-weight: 700;
-        line-height: 1.25;
+    .sidebar-header p {
+        margin: 2px 0 0;
+        font-size: 14px;
     }
 
     .menu-title {
-        margin-bottom: 12px;
-        color: #9cc2ba;
+        margin-top:0px;
         font-size: 11px;
-        text-transform: uppercase;
+        color: #8fb7ad;
+        margin-bottom: 12px;
     }
 
-    .menu {
+    .sidebar-menu {
         display: flex;
         flex-direction: column;
-        gap: 6px;
     }
 
-    .menu a,
-    .logout {
+    .menu-item {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 12px 14px;
-        border: 0;
-        border-radius: 8px;
-        background: transparent;
-        color: #e4f1ef;
-        font: inherit;
-        font-size: 14px;
-        text-align: left;
+        gap: 13px;
+        color: white;
         text-decoration: none;
-        cursor: pointer;
+        padding: 13px 14px;
+        border-radius: 9px;
+        margin-bottom: 6px;
+        font-size: 14px;
     }
 
-    .menu a:hover,
-    .logout:hover {
-        background: rgba(255, 255, 255, 0.08);
+    .menu-item:hover {
+        background: #216b5c;
     }
 
-    .menu a.active {
-        background: #2c8069;
-        color: #fff;
-        font-weight: 700;
+    .menu-item.active {
+        background: #2f806b;
     }
 
     .menu-icon {
-        display: inline-flex;
         width: 20px;
-        flex: 0 0 20px;
+        min-width: 20px;
+        display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 17px;
+        font-size: 14px;
     }
 
     .sidebar-bottom {
         margin-top: auto;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        border-top: 1px solid rgba(255,255,255,.15);
         padding-top: 18px;
     }
 
-    .petugas-info {
+    .user-info {
         display: flex;
         align-items: center;
         gap: 10px;
-        margin-bottom: 12px;
+        margin-bottom: 15px;
     }
 
-    .petugas-avatar {
-        display: flex;
+    .user-avatar {
         width: 34px;
         height: 34px;
-        flex: 0 0 34px;
+        border-radius: 50%;
+        background: #4eb58b;
+        display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 50%;
-        background: #50ba8c;
-        font-weight: 700;
+        font-weight: bold;
     }
 
-    .petugas-name {
-        font-size: 12px;
-        font-weight: 700;
+    .user-info strong {
+        display: block;
+        font-size: 13px;
     }
 
-    .petugas-role {
-        margin-top: 2px;
-        color: #a9cbc4;
-        font-size: 10px;
+    .user-info small {
+        color: #a9c9c1;
+        font-size: 11px;
     }
 
-    .logout {
-        width: 100%;
-        color: #ffaaa3;
+    .logout-petugas {
+        color: #d8ebe6;
+        font-size: 13px;
     }
 
-    @media (max-width: 768px) {
-        .sidebar {
-            width: 200px;
-            padding: 16px 14px;
-        }
-    }
-
-    @media (max-width: 600px) {
-        .sidebar {
-            width: 64px;
-            align-items: center;
-            padding: 16px 8px;
-        }
-
-        .brand-text,
-        .menu-title,
-        .menu a span:not(.menu-icon),
-        .petugas-info > div,
-        .logout span {
-            display: none;
-        }
-
-        .brand {
-            justify-content: center;
-            margin-bottom: 24px;
-        }
-
-        .menu a,
-        .logout {
-            justify-content: center;
-            padding: 12px;
-        }
+    .logout-petugas:hover {
+        color: rgb(235, 0, 0);
     }
 </style>
 
+
 <aside class="sidebar">
-    <div class="brand">
-        <div class="brand-icon">♻</div>
-        <div class="brand-text">Bank Sampah<br>Griya Ayu</div>
-    </div>
 
-    <div class="menu-title">Menu</div>
-    <nav class="menu">
-        <a href="{{ route('petugas.dashboard') }}" class="{{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}">
-            <span class="menu-icon">⌂</span>
-            <span>Dashboard</span>
-        </a>
-        <a href="{{ route('petugas.setoran.create') }}" class="{{ request()->routeIs('petugas.setoran.*') ? 'active' : '' }}">
-            <span class="menu-icon">♻</span>
-            <span>Setor Sampah</span>
-        </a>
-        <a href="{{ route('petugas.transaksi.history') }}" class="{{ request()->routeIs('petugas.transaksi.*') ? 'active' : '' }}">
-            <span class="menu-icon">▤</span>
-            <span>Riwayat Transaksi</span>
-        </a>
-        <a href="{{ route('petugas.penarikan.index') }}" class="{{ request()->routeIs('petugas.penarikan.*') ? 'active' : '' }}">
-            <span class="menu-icon">Rp</span>
-            <span>Penarikan Saldo</span>
-        </a>
-    </nav>
+    {{-- HEADER --}}
 
-    <div class="sidebar-bottom">
-        <div class="petugas-info">
-            <div class="petugas-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}</div>
-            <div>
-                <div class="petugas-name">{{ auth()->user()->name ?? 'Petugas' }}</div>
-                <div class="petugas-role">Petugas Pelayanan</div>
-            </div>
+    <div class="sidebar-header">
+
+        <div class="brand-icon">
+            <i class="fa-solid fa-building-columns"></i>
         </div>
 
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button class="logout" type="submit">
-                <span class="menu-icon">↪</span>
-                <span>Keluar</span>
-            </button>
-        </form>
+        <div>
+            <h2>Bank Sampah</h2>
+            <p>Griya Ayu</p>
+        </div>
+
     </div>
+
+
+    {{-- MENU --}}
+
+    <div class="sidebar-menu">
+
+        <p class="menu-title">
+            MENU PETUGAS
+        </p>
+
+
+        {{-- DASHBOARD --}}
+
+        <a
+            href="{{ route('petugas.dashboard') }}"
+            class="menu-item {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-house"></i>
+            </span>
+
+            <span>
+                Dashboard
+            </span>
+        </a>
+
+
+        {{-- SETOR SAMPAH --}}
+
+        <a
+            href="{{ route('petugas.setoran.create') }}"
+            class="menu-item {{ request()->routeIs('petugas.setoran.create') ? 'active' : '' }}"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-recycle"></i>
+            </span>
+
+            <span>
+                Setor Sampah
+            </span>
+        </a>
+
+
+        {{-- RIWAYAT TRANSAKSI --}}
+
+        <a
+            href="{{ route('petugas.transaksi.history') }}"
+            class="menu-item {{ request()->routeIs('petugas.transaksi.history') ? 'active' : '' }}"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </span>
+
+            <span>
+                Riwayat Transaksi
+            </span>
+        </a>
+
+
+        {{-- PENARIKAN SALDO --}}
+
+        <a
+            href="{{ route('petugas.penarikan.index') }}"
+            class="menu-item {{ request()->routeIs('petugas.penarikan.*') ? 'active' : '' }}"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+            </span>
+
+            <span>
+                Penarikan Saldo
+            </span>
+        </a>
+
+    </div>
+
+
+    {{-- USER + LOGOUT --}}
+
+    <div class="sidebar-bottom">
+
+        <div class="user-info">
+
+            <div class="user-avatar">
+                {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
+            </div>
+
+            <div>
+
+                <strong>
+                    {{ auth()->user()->name ?? 'Petugas' }}
+                </strong>
+
+                <small>
+                    Petugas Pelayanan
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <form
+            action="{{ route('logout') }}"
+            method="POST"
+        >
+
+            @csrf
+
+            <button
+                type="submit"
+                class="logout-petugas"
+                style="
+                    background: none;
+                    border: none;
+                    padding: 0;
+                    cursor: pointer;
+                    font-family: inherit;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                "
+            >
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                <span>
+                    Keluar
+                </span>
+
+            </button>
+
+        </form>
+
+    </div>
+
 </aside>

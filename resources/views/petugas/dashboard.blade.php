@@ -7,6 +7,7 @@
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <title>Dashboard Petugas</title>
     <style>
         * {
@@ -217,6 +218,201 @@
             text-align: center;
         }
 
+        /* ==================================================
+            NOTIFIKASI
+            ================================================== */
+
+            .notification-wrapper {
+                position: relative;
+            }
+
+            .notification-button {
+                position: relative;
+                width: 42px;
+                height: 42px;
+                border: none;
+                border-radius: 10px;
+                background: white;
+                color: #2d765d;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+                cursor: pointer;
+                box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+                transition: 0.2s;
+            }
+
+            .notification-button:hover {
+                background: #eaf5f1;
+            }
+
+            .notification-badge {
+                position: absolute;
+                top: -4px;
+                right: -4px;
+                min-width: 17px;
+                height: 17px;
+                padding: 0 4px;
+                border-radius: 50%;
+                background: #e53935;
+                color: white;
+                font-size: 9px;
+                font-weight: bold;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 2px solid #f4f8f7;
+            }
+
+            .notification-dropdown {
+                position: absolute;
+                top: 50px;
+                right: 0;
+                width: 350px;
+                background: white;
+                border-radius: 12px;
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+                padding: 0;
+                display: none;
+                z-index: 1000;
+                overflow: hidden;
+            }
+
+            .notification-dropdown.show {
+                display: block;
+            }
+
+            .notification-header {
+                padding: 15px 17px;
+                font-size: 14px;
+                font-weight: bold;
+                color: #17332e;
+                border-bottom: 1px solid #edf1ef;
+            }
+
+            .notification-list {
+                max-height: 350px;
+                overflow-y: auto;
+            }
+
+            .notification-item {
+                padding: 14px 17px;
+                border-bottom: 1px solid #edf1ef;
+                cursor: pointer;
+                transition: background 0.2s;
+            }
+
+            .notification-item:hover {
+                background: #f7faf8;
+            }
+
+            .notification-item.unread {
+                background: #f0f8f5;
+            }
+
+            .notification-title {
+                font-size: 13px;
+                font-weight: bold;
+                color: #17332e;
+            }
+
+            .notification-message {
+                margin-top: 5px;
+                font-size: 12px;
+                line-height: 1.5;
+                color: #71847f;
+            }
+
+            .notification-time {
+                margin-top: 7px;
+                font-size: 10px;
+                color: #9aa9a5;
+            }
+
+            .notification-empty {
+                padding: 25px 17px;
+                text-align: center;
+                font-size: 12px;
+                color: #879691;
+            }
+            .card-info {
+                margin-top: 8px;
+                font-size: 12px;
+                color: #0f766e;
+            }
+
+            .dashboard-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+                margin-bottom: 24px;
+            }
+
+            .recent-transactions {
+                margin-top: 0px;
+                width: 100%;
+                grid-column: 1 / -1;
+            }
+
+            .chart-box {
+                min-height: 360px;
+            }
+
+            .box-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 10px;
+            }
+
+            .box-header h3 {
+                margin: 0;
+            }
+
+            .box-subtitle {
+                font-size: 12px;
+                color: #879691;
+            }
+
+            .chart-container {
+                position: relative;
+                height: 280px;
+            }
+
+            .bar-chart-container {
+                position: relative;
+                height: 280px;
+                overflow-y: auto;
+            }
+            .bar-chart-container {
+                position: relative;
+                height: 280px;
+                overflow-y: auto;
+                padding-right: 6px;
+            }
+
+            .bar-chart-inner {
+                position: relative;
+                min-height: 280px;
+            }
+
+            .month-filter {
+                border: 1px solid #dce8e3;
+                border-radius: 8px;
+                padding: 7px 10px;
+                font-size: 12px;
+                color: #315c50;
+                background: #ffffff;
+                cursor: pointer;
+                outline: none;
+            }
+
+            .month-filter:focus {
+                border-color: #2c8069;
+            }
+            
+
         /* ===== RESPONSIVE ===== */
         @media (max-width: 768px) {
             .sidebar {
@@ -232,6 +428,64 @@
             .cards {
                 grid-template-columns: 1fr 1fr;
             }
+
+            .table-container {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .dashboard-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 12px;
+            }
+
+            .dashboard-table th {
+                padding: 12px 10px;
+                text-align: left;
+                color: #71847f;
+                font-weight: 600;
+                border-bottom: 1px solid #edf1ef;
+                white-space: nowrap;
+            }
+
+            .dashboard-table td {
+                padding: 13px 10px;
+                color: #315c50;
+                border-bottom: 1px solid #f0f3f2;
+            }
+
+            .dashboard-table tbody tr:hover {
+                background: #f8fbfa;
+            }
+
+            .nominal {
+                font-weight: 600;
+                color: #2c8069 !important;
+            }
+
+            .status-badge {
+                display: inline-block;
+                padding: 5px 9px;
+                border-radius: 20px;
+                font-size: 10px;
+                font-weight: 600;
+            }
+
+            .status-approved {
+                background: #e8f6ef;
+                color: #238052;
+            }
+
+            .status-pending {
+                background: #fff4df;
+                color: #b7791f;
+            }
+
+            .status-rejected {
+                background: #fdecec;
+                color: #c0392b;
+            }
         }
 
         @media (max-width: 600px) {
@@ -239,6 +493,10 @@
                 width: 64px;
                 padding: 16px 10px;
                 align-items: center;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
             }
 
             .brand-text,
@@ -282,6 +540,50 @@
     <div class="main">
         <div class="topbar">
             <h2>Dashboard Petugas</h2>
+
+            <div class="notification-wrapper">
+                <button
+                    type="button"
+                    class="notification-button"
+                    onclick="toggleNotifications()"
+                >
+                    <i class="fa-solid fa-bell"></i>
+
+                    @if($jumlahNotifikasiBelumDibaca > 0)
+                        <span class="notification-badge">
+                            {{ $jumlahNotifikasiBelumDibaca }}
+                        </span>
+                    @endif
+                </button>
+
+                <div class="notification-dropdown" id="notificationDropdown">
+                    <div class="notification-header">
+                        Notifikasi
+                    </div>
+
+                    <div class="notification-list">
+                        @forelse($notifikasi as $item)
+                            <div class="notification-item {{ !$item->dibaca ? 'unread' : '' }}">
+                                <div class="notification-title">
+                                    {{ $item->judul }}
+                                </div>
+
+                                <div class="notification-message">
+                                    {{ $item->pesan }}
+                                </div>
+
+                                <div class="notification-time">
+                                    {{ $item->created_at->format('d M Y, H:i') }}
+                                </div>
+                            </div>
+                        @empty
+                            <div class="notification-empty">
+                                Belum ada notifikasi.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
         </div>
 
         @if(session('success'))
@@ -299,72 +601,400 @@
         @endif
 
         <div class="cards">
+
+            {{-- NASABAH --}}
             <div class="card">
-                <div class="label">Total Nasabah Aktif</div>
-                <div class="value">{{ $totalNasabah ?? 0 }}</div>
+                <div class="label">NASABAH AKTIF</div>
+                <div class="value">{{ $totalNasabah }}</div>
+                <div class="card-info">
+                    Nasabah terdaftar
+                </div>
             </div>
+
+            {{-- SETORAN HARI INI --}}
             <div class="card">
-                <div class="label">Total Saldo Nasabah</div>
-                <div class="value">Rp {{ number_format($totalSaldo ?? 0, 0, ',', '.') }}</div>
+                <div class="label">SETORAN HARI INI</div>
+                <div class="value">
+                    Rp {{ number_format($nilaiSetoranHariIni, 0, ',', '.') }}
+                </div>
+                <div class="card-info">
+                    {{ $setoranHariIni }} transaksi setoran
+                </div>
             </div>
+
+            {{-- SAMPAH HARI INI --}}
             <div class="card">
-                <div class="label">Penarikan Pending</div>
-                <div class="value">{{ $pendingPenarikan ?? 0 }}</div>
+                <div class="label">SAMPAH TERKUMPUL HARI INI</div>
+                <div class="value">
+                    {{ number_format($beratSampahHariIni, 2, ',', '.') }} kg
+                </div>
+                <div class="card-info">
+                    Total berat sampah
+                </div>
             </div>
+
+            {{-- PENARIKAN PENDING --}}
             <div class="card">
-                <div class="label">Transaksi Disetujui</div>
-                <div class="value">{{ $transaksiDisetujui ?? 0 }}</div>
+                <div class="label">PENARIKAN PENDING</div>
+                <div class="value">{{ $pendingPenarikan }}</div>
+                <div class="card-info">
+                    Perlu diproses
+                </div>
             </div>
+
         </div>
 
-        <div class="box">
-            <h3>Nilai Setoran Per Bulan</h3>
-            @if(isset($setoranPerBulan) && $setoranPerBulan->count())
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Bulan</th>
-                            <th>Nilai</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($setoranPerBulan as $item)
-                            <tr>
-                                <td>{{ $item->bulan }}</td>
-                                <td>Rp {{ number_format($item->total_nilai ?? 0, 0, ',', '.') }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @else
-                <p class="empty-state">Belum ada data setoran.</p>
-            @endif
-        </div>
+        <div class="dashboard-grid">
 
-        <div class="box">
-            <h3>Jumlah Transaksi Per Bulan</h3>
-            @if(isset($jumlahTransaksiPerBulan) && $jumlahTransaksiPerBulan->count())
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Bulan</th>
-                            <th>Jumlah Transaksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($jumlahTransaksiPerBulan as $item)
-                            <tr>
-                                <td>{{ $item->bulan }}</td>
-                                <td>{{ $item->total_transaksi }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @else
-                <p class="empty-state">Belum ada transaksi.</p>
-            @endif
+            {{-- CHART SETORAN 7 HARI --}}
+            <div class="box chart-box">
+                <div class="box-header">
+                    <h3>Setoran Sampah 7 Hari Terakhir</h3>
+                    <span class="box-subtitle">Total berat sampah</span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="setoran7HariChart"></canvas>
+                </div>
+            </div>
+
+            {{-- CHART KOMPOSISI SAMPAH --}}
+            <div class="box chart-box">
+                <div class="box-header">
+                    <div>
+                        <h3>Komposisi Jenis Sampah</h3>
+                        <span class="box-subtitle">Total berat berdasarkan jenis</span>
+                    </div>
+
+                    <form method="GET" action="{{ route('petugas.dashboard') }}">
+                        <input
+                            type="month"
+                            name="bulan"
+                            value="{{ request('bulan', now()->format('Y-m')) }}"
+                            onchange="this.form.submit()"
+                            class="month-filter"
+                        >
+                    </form>
+                </div>
+
+                <div class="bar-chart-container">
+
+                    @if($komposisiSampah->isEmpty())
+                        <div class="notification-empty">
+                            Belum ada data setoran pada bulan ini.
+                        </div>
+                    @else
+                        <div class="bar-chart-inner">
+                            <canvas id="komposisiSampahChart"></canvas>
+                        </div>
+                    @endif
+
+                </div>
+            </div>
+            <div class="box recent-transactions">
+
+                <div class="box-header">
+                    <div>
+                        <h3>Transaksi Setoran Terbaru</h3>
+                        <span class="box-subtitle">
+                            5 transaksi terakhir
+                        </span>
+                    </div>
+
+                    <span class="panel-link">
+                        Terbaru
+                    </span>
+                </div>
+
+                @if($transaksiTerbaru->count() > 0)
+
+                    <div class="table-container">
+
+                        <table class="dashboard-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Nasabah</th>
+                                    <th>Jenis Sampah</th>
+                                    <th>Berat</th>
+                                    <th>Nominal</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @foreach($transaksiTerbaru as $setoran)
+
+                                    @php
+                                        $totalBerat = $setoran->detailSetoran
+                                            ->sum('total_berat');
+
+                                        $totalNominal = $setoran->detailSetoran
+                                            ->sum(function ($detail) {
+                                                return $detail->total_berat
+                                                    * $detail->harga_per_kg;
+                                            });
+                                    @endphp
+
+                                    <tr>
+
+                                        <td>
+                                            {{ \Carbon\Carbon::parse($setoran->tgl_setoran)->format('d M Y') }}
+                                        </td>
+
+                                        <td>
+                                            {{ $setoran->nasabah->nama_lengkap ?? '-' }}
+                                        </td>
+
+                                        <td>
+                                            @foreach($setoran->detailSetoran as $detail)
+
+                                                {{ $detail->jenisSampah->nama_sampah ?? '-' }}
+
+                                                @if(!$loop->last)
+                                                    ,
+                                                @endif
+
+                                            @endforeach
+                                        </td>
+
+                                        <td>
+                                            {{ number_format($totalBerat, 2, ',', '.') }} kg
+                                        </td>
+
+                                        <td class="nominal">
+                                            Rp {{ number_format($totalNominal, 0, ',', '.') }}
+                                        </td>
+
+                                        <td>
+                                            <span class="status-badge status-{{ $setoran->status }}">
+                                                {{ ucfirst($setoran->status ?? '-') }}
+                                            </span>
+                                        </td>
+
+                                    </tr>
+
+                                @endforeach
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                @else
+
+                    <div class="empty">
+                        Belum ada transaksi setoran.
+                    </div>
+
+                @endif
+
+            </div>
+
         </div>
     </div>
+    <script>
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notificationDropdown');
 
+            if (!dropdown) {
+                return;
+            }
+
+            if (dropdown.classList.contains('show')) {
+                // Tutup dropdown
+                dropdown.classList.remove('show');
+
+                // Tandai semua notifikasi sebagai sudah dibaca
+                fetch("{{ route('petugas.notifikasi.baca') }}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Hilangkan angka badge
+                        const badge = document.querySelector('.notification-badge');
+
+                        if (badge) {
+                            badge.remove();
+                        }
+
+                        // Hilangkan warna "belum dibaca"
+                        const unreadItems =
+                            document.querySelectorAll('.notification-item.unread');
+
+                        unreadItems.forEach(item => {
+                            item.classList.remove('unread');
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Gagal menandai notifikasi:', error);
+                });
+
+            } else {
+                // Buka dropdown
+                dropdown.classList.add('show');
+            }
+        }
+        const setoran7HariData = @json($setoran7Hari);
+
+        const labels = setoran7HariData.map(item => {
+            const tanggal = new Date(item.tanggal);
+
+            return tanggal.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'short'
+            });
+        });
+
+        const dataBerat = setoran7HariData.map(item => {
+            return Number(item.total_berat);
+        });
+
+        const ctx = document.getElementById('setoran7HariChart');
+
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'line',
+
+                data: {
+                    labels: labels,
+
+                    datasets: [{
+                        label: 'Berat Sampah (kg)',
+                        data: dataBerat,
+
+                        borderColor: '#2c8069',
+                        backgroundColor: 'rgba(44, 128, 105, 0.12)',
+
+                        borderWidth: 3,
+                        tension: 0.35,
+
+                        fill: true,
+
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+
+                        pointBackgroundColor: '#2c8069',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            title: {
+                                display: true,
+                                text: 'Berat (kg)'
+                            }
+                        },
+
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        const komposisiSampahData = @json($komposisiSampah);
+
+        const labelsKomposisi = komposisiSampahData.map(
+            item => item.nama_sampah
+        );
+
+        const dataKomposisi = komposisiSampahData.map(
+            item => Number(item.total_berat)
+        );
+
+        const komposisiCtx = document.getElementById('komposisiSampahChart');
+
+        if (komposisiCtx) {
+            const chartHeight = Math.max(
+                280,
+                labelsKomposisi.length * 42
+            );
+
+            komposisiCtx.parentElement.style.height =
+                chartHeight + 'px';
+
+            new Chart(komposisiCtx, {
+                type: 'bar',
+
+                data: {
+                    labels: labelsKomposisi,
+
+                    datasets: [{
+                        label: 'Berat Sampah (kg)',
+                        data: dataKomposisi,
+                        backgroundColor: '#2c8069',
+                        borderRadius: 6,
+                        borderSkipped: false,
+                        barPercentage: 0.55,
+                        categoryPercentage: 0.7,
+                    }]
+                },
+
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return Number(context.raw)
+                                        .toLocaleString('id-ID') + ' kg';
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+
+                            title: {
+                                display: true,
+                                text: 'Berat (kg)'
+                            }
+                        },
+
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
 </body>
 </html>

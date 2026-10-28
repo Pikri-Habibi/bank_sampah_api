@@ -35,7 +35,7 @@
         }
 
         .page-header h1 {
-            font-size: 24px;
+            font-size: 23px;
             font-weight: 700;
             color: #111827;
             margin-bottom: 4px;
@@ -362,7 +362,7 @@
 
         .modal.active {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: center;
         }
 
@@ -709,7 +709,7 @@
                         type="text"
                         id="searchInput"
                         placeholder="Cari pengguna..."
-                        oninput="searchTable()"
+                        oninput="this.value = this.value.replace(/[^a-zA-Z0-9@.\- ]/g, ''); searchTable()"
                     >
 
                 </div>
@@ -964,11 +964,10 @@
                     </label>
 
                     <input
-                        id="addPhone"
                         type="tel"
                         name="no_telepon"
+                        id="addPhone"
                         class="form-input"
-                        value="{{ old('no_telepon') }}"
                         maxlength="20"
                         required
                     >
@@ -1007,26 +1006,7 @@
                         minlength="6"
                     >
 
-                </div>
-
-
-                <div class="form-group">
-
-                    <label class="form-label" for="editPhone">
-                        Nomor Telepon
-                    </label>
-
-                    <input
-                        type="tel"
-                        name="no_telepon"
-                        id="editPhone"
-                        class="form-input"
-                        maxlength="20"
-                        required
-                    >
-
-                </div>
-
+                </div> 
 
                 <div class="form-group">
 
@@ -1142,6 +1122,23 @@
                         name="name"
                         id="editName"
                         class="form-input"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label class="form-label" for="editPhone">
+                        Nomor Telepon
+                    </label>
+
+                    <input
+                        type="tel"
+                        name="no_telepon"
+                        id="editPhone"
+                        class="form-input"
+                        maxlength="12"
                         required
                     >
 
