@@ -1,10 +1,10 @@
-
 <?php
 
 use App\Http\Controllers\Admin\HargaSampahController;
 use App\Http\Controllers\Admin\JenisSampahController;
 use App\Http\Controllers\Api\AdminDashboardApiController;
 use App\Http\Controllers\Api\NotifikasiAdminApiController;
+use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Api\NotifikasiApiController;
 use App\Http\Controllers\Api\PenarikanApiController;
 use App\Http\Controllers\Api\PetugasApiController;
@@ -13,8 +13,9 @@ use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
 
+
 // ========== API Login ==========
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'apiLogin']);
 
 // ========== API Dashboard Admin ==========
 Route::get(
@@ -40,6 +41,12 @@ Route::get('/pengguna', [UserApiController::class, 'index']);
 Route::post('/pengguna', [UserApiController::class, 'store']);
 Route::put('/pengguna/{id}', [UserApiController::class, 'update']);
 Route::delete('/pengguna/{id}', [UserApiController::class, 'destroy']);
+
+// ========== API Export Laporan Setoran ==========
+Route::middleware('auth:sanctum')->get(
+    '/admin/laporan/export-excel',
+    [LaporanController::class, 'exportExcelApi']
+);
 
 // ========== API Dashboard Petugas ==========
 Route::get('/petugas/dashboard', [PetugasApiController::class, 'dashboard']);
