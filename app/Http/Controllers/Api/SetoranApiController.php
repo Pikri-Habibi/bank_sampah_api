@@ -10,6 +10,7 @@ use App\Models\Setoran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class SetoranApiController extends Controller
@@ -17,18 +18,35 @@ class SetoranApiController extends Controller
     // ============================================================
     // DAFTAR SETORAN
     // ============================================================
-    public function index()
+    public function index(Request $request)
     {
-        $setoran = Setoran::with([
+        $validated = $request->validate([
+            'bulan' => ['nullable', 'integer', 'between:1,12'],
+            'tahun' => ['nullable', 'integer', 'digits:4'],
+            'id_nasabah' => ['nullable', 'integer', 'exists:nasabah,id_pengguna_nasabah'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $query = Setoran::with([
             'nasabah',
             'petugas',
             'detailSetoran.jenisSampah',
         ])
+            ->when($validated['bulan'] ?? null, fn ($query, $bulan) => $query->whereMonth('tgl_setoran', $bulan))
+            ->when($validated['tahun'] ?? null, fn ($query, $tahun) => $query->whereYear('tgl_setoran', $tahun))
+            ->when($validated['id_nasabah'] ?? null, fn ($query, $idNasabah) => $query->where('id_pengguna_nasabah', $idNasabah))
             ->orderByDesc('tgl_setoran')
-            ->orderByDesc('id_setoran')
-            ->get();
+            ->orderByDesc('id_setoran');
 
-        $data = $setoran->map(function ($item) {
+        $paginator = $query->paginate(
+            $validated['per_page'] ?? 20,
+            ['*'],
+            'page',
+            $validated['page'] ?? 1
+        );
+
+        $data = $paginator->getCollection()->map(function ($item) {
             $detail = $item->detailSetoran;
 
             $totalBerat = $detail->sum(
@@ -73,7 +91,16 @@ class SetoranApiController extends Controller
             ];
         });
 
-        return response()->json($data);
+        return response()->json([
+            'data' => $data,
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'has_more_pages' => $paginator->hasMorePages(),
+            ],
+        ]);
     }
 
     // ============================================================
@@ -120,11 +147,19 @@ class SetoranApiController extends Controller
 
     public function store(Request $request)
     {
+        $petugas = $request->user()->petugas;
+
+        if (! $petugas) {
+            return response()->json([
+                'message' => 'Profil petugas tidak ditemukan.',
+            ], 403);
+        }
+
         Log::info('METHOD SETORAN API DIPANGGIL', [
             'input' => $request->all(),
         ]);
 
-        if (!$request->has('items')) {
+        if (! $request->has('items')) {
             $request->merge([
                 'items' => [[
                     'id_jenis_sampah' => $request->input('id_jenis_sampah'),
@@ -140,11 +175,6 @@ class SetoranApiController extends Controller
                     'integer',
                     'exists:nasabah,id_pengguna_nasabah',
                 ],
-                'id_pengguna_petugas' => [
-                    'required',
-                    'integer',
-                    'exists:petugas,id_pengguna_petugas',
-                ],
                 'items' => ['required', 'array', 'min:1'],
                 'items.*.id_jenis_sampah' => [
                     'required',
@@ -159,7 +189,7 @@ class SetoranApiController extends Controller
                 ],
             ]);
 
-            $hasil = DB::transaction(function () use ($validated) {
+            $hasil = DB::transaction(function () use ($validated, $petugas) {
                 $nasabah = Nasabah::where(
                     'id_pengguna_nasabah',
                     $validated['id_pengguna_nasabah']
@@ -177,11 +207,11 @@ class SetoranApiController extends Controller
                         $item['id_jenis_sampah']
                     )->orderByDesc('id_harga')->first();
 
-                    if (!$hargaSampah) {
+                    if (! $hargaSampah) {
                         throw new \Exception(
                             'Harga sampah untuk jenis ID'
-                            . $item['id_jenis_sampah']
-                            . ' belum tersedia.'
+                            .$item['id_jenis_sampah']
+                            .' belum tersedia.'
                         );
                     }
 
@@ -208,10 +238,8 @@ class SetoranApiController extends Controller
 
                 // Buat satu transaksi utama.
                 $setoran = Setoran::create([
-                    'id_pengguna_nasabah' =>
-                        $validated['id_pengguna_nasabah'],
-                    'id_pengguna_petugas' =>
-                        $validated['id_pengguna_petugas'],
+                    'id_pengguna_nasabah' => $validated['id_pengguna_nasabah'],
+                    'id_pengguna_petugas' => $petugas->id_pengguna_petugas,
                     'id_harga' => $idHargaPertama,
                     'tgl_setoran' => now()->toDateString(),
                     'status' => 'selesai',
@@ -238,27 +266,23 @@ class SetoranApiController extends Controller
                 // Dua notifikasi untuk satu transaksi.
                 DB::table('notifikasi_nasabah')->insert([
                     [
-                        'id_pengguna_nasabah' =>
-                            $nasabah->id_pengguna_nasabah,
+                        'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                         'judul' => 'Setoran Berhasil',
-                        'pesan' =>
-                            'Setoran sampah berhasil dicatat sebanyak '
-                            . count($detailData)
-                            . ' jenis dengan total nilai Rp'
-                            . $nominalFormat
-                            . '. Saldo Anda telah bertambah',
+                        'pesan' => 'Setoran sampah berhasil dicatat sebanyak '
+                            .count($detailData)
+                            .' jenis dengan total nilai Rp'
+                            .$nominalFormat
+                            .'. Saldo Anda telah bertambah',
                         'tipe' => 'setoran',
                         'dibaca' => false,
                         'created_at' => $waktuSekarang,
                         'updated_at' => $waktuSekarang,
                     ],
                     [
-                        'id_pengguna_nasabah' =>
-                            $nasabah->id_pengguna_nasabah,
+                        'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                         'judul' => 'Saldo Bertambah',
-                        'pesan' =>
-                            'Saldo Anda bertambah sebesar Rp'
-                            . $nominalFormat . '.',
+                        'pesan' => 'Saldo Anda bertambah sebesar Rp'
+                            .$nominalFormat.'.',
                         'tipe' => 'saldo',
                         'dibaca' => false,
                         'created_at' => $waktuSekarang,
@@ -279,12 +303,9 @@ class SetoranApiController extends Controller
             return response()->json([
                 'message' => 'Setoran berhasil disimpan.',
                 'data' => [
-                    'id_setoran' =>
-                        $hasil['setoran']->id_setoran,
-                    'id_pengguna_nasabah' =>
-                        $hasil['setoran']->id_pengguna_nasabah,
-                    'id_pengguna_petugas' =>
-                        $hasil['setoran']->id_pengguna_petugas,
+                    'id_setoran' => $hasil['setoran']->id_setoran,
+                    'id_pengguna_nasabah' => $hasil['setoran']->id_pengguna_nasabah,
+                    'id_pengguna_petugas' => $hasil['setoran']->id_pengguna_petugas,
                     'items' => $hasil['items'],
                     'jumlah_jenis_sampah' => count($hasil['items']),
                     'total_berat' => $hasil['total_berat'],
@@ -299,12 +320,11 @@ class SetoranApiController extends Controller
                 'pesan' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'baris' => $e->getLine(),
-                'id_pengguna_nasabah' =>
-                    $request->input('id_pengguna_nasabah'),
+                'id_pengguna_nasabah' => $request->input('id_pengguna_nasabah'),
             ]);
 
             // Error validasi tetap mengikuti respons Laravel.
-            if ($e instanceof \Illuminate\Validation\ValidationException) {
+            if ($e instanceof ValidationException) {
                 throw $e;
             }
 

@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Nasabah;
-use App\Models\Setoran;
 use App\Models\Penarikan;
+use App\Models\Setoran;
+use Illuminate\Http\Request;
 
 class PetugasApiController extends Controller
 {
@@ -13,8 +14,16 @@ class PetugasApiController extends Controller
     // DASHBOARD PETUGAS
     // ============================================================
 
-    public function dashboard()
+    public function dashboard(Request $request)
     {
+        $petugas = $request->user()->petugas;
+
+        if (! $petugas) {
+            return response()->json([
+                'message' => 'Profil petugas tidak ditemukan.',
+            ], 403);
+        }
+
         $totalNasabah = Nasabah::count();
 
         $totalSetoran = Setoran::count();
@@ -39,6 +48,7 @@ class PetugasApiController extends Controller
                 'total_penarikan' => $totalPenarikan,
                 'setoran_hari_ini' => $setoranHariIni,
                 'penarikan_hari_ini' => $penarikanHariIni,
+                'id_pengguna_petugas' => $petugas->id_pengguna_petugas,
             ],
         ]);
     }

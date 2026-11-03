@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Nasabah;
+use App\Models\Penarikan;
 use App\Models\Petugas;
+use App\Models\Setoran;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -248,20 +251,124 @@ class UserApiController extends Controller
     // DATA NASABAH UNTUK PETUGAS
     // ============================================================
 
-    public function nasabah()
+    public function nasabah(Request $request)
     {
-        $nasabah = Nasabah::orderBy('nama_lengkap')->get();
+        $validated = $request->validate([
+            'keyword' => ['nullable', 'string', 'max:255'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:20'],
+        ]);
 
-        return response()->json(
-            $nasabah->map(function ($item) {
+        $paginator = Nasabah::query()
+            ->when($validated['keyword'] ?? null, function ($query, $keyword) {
+                $query->where(function ($query) use ($keyword) {
+                    $query->where('nama_lengkap', 'like', "%{$keyword}%")
+                        ->orWhere('no_telepon', 'like', "%{$keyword}%")
+                        ->orWhereHas('user', function ($query) use ($keyword) {
+                            $query->where('email', 'like', "%{$keyword}%");
+                        });
+                });
+            })
+            ->orderByDesc('created_at')
+            ->orderByDesc('id_pengguna_nasabah')
+            ->paginate(
+                $validated['per_page'] ?? 20,
+                ['*'],
+                'page',
+                $validated['page'] ?? 1
+            );
+
+        return response()->json([
+            'data' => $paginator->getCollection()->map(function ($item) {
                 return [
                     'id_nasabah' => $item->id_pengguna_nasabah,
                     'nama' => $item->nama_lengkap,
                     'no_telepon' => $item->no_telepon,
                     'saldo' => (float) $item->saldo,
                 ];
-            })
-        );
+            }),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'has_more_pages' => $paginator->hasMorePages(),
+            ],
+        ]);
+    }
+
+    /**
+     * Menampilkan detail nasabah beserta riwayat transaksinya untuk petugas.
+     */
+    public function detailNasabah(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $nasabah = Nasabah::with('user')->find($id);
+
+        if (! $nasabah) {
+            return response()->json([
+                'message' => 'Data nasabah tidak ditemukan.',
+            ], 404);
+        }
+
+        $perPage = $validated['per_page'] ?? 20;
+        $page = $validated['page'] ?? 1;
+
+        $setoran = Setoran::with('detailSetoran.jenisSampah')
+            ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
+            ->orderByDesc('tgl_setoran')
+            ->orderByDesc('id_setoran')
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        $penarikan = Penarikan::where(
+            'id_pengguna_nasabah',
+            $nasabah->id_pengguna_nasabah
+        )
+            ->orderByDesc('tgl_pengajuan')
+            ->orderByDesc('id_penarikan')
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        return response()->json([
+            'data' => [
+                'id_nasabah' => $nasabah->id_pengguna_nasabah,
+                'nama' => $nasabah->nama_lengkap,
+                'email' => $nasabah->user?->email,
+                'no_telepon' => $nasabah->no_telepon,
+                'saldo' => (float) $nasabah->saldo,
+                'setoran' => $setoran->getCollection()->map(function ($item) {
+                    return [
+                        'id_setoran' => $item->id_setoran,
+                        'id_pengguna_nasabah' => $item->id_pengguna_nasabah,
+                        'id_pengguna_petugas' => $item->id_pengguna_petugas,
+                        'tgl_setoran' => $item->tgl_setoran,
+                        'status' => $item->status,
+                        'detail' => $item->detailSetoran->map(fn ($detail) => [
+                            'id_jenis_sampah' => $detail->id_jenis_sampah,
+                            'nama_sampah' => $detail->jenisSampah?->nama_sampah ?? '-',
+                            'total_berat' => (float) $detail->total_berat,
+                            'harga_per_kg' => (float) $detail->harga_per_kg,
+                            'total_nilai' => (float) $detail->total_berat
+                                * (float) $detail->harga_per_kg,
+                        ])->values(),
+                    ];
+                })->values(),
+                'penarikan' => $penarikan->getCollection()->map(fn ($item) => [
+                    'id_penarikan' => $item->id_penarikan,
+                    'nominal' => (float) $item->nominal,
+                    'tgl_pengajuan' => $item->tgl_pengajuan?->format('Y-m-d'),
+                    'status' => $item->status,
+                    'tanggal_verifikasi' => $item->tanggal_verifikasi?->toDateTimeString(),
+                ])->values(),
+            ],
+            'meta' => [
+                'setoran' => $this->paginationMeta($setoran),
+                'penarikan' => $this->paginationMeta($penarikan),
+            ],
+        ]);
     }
 
     // ============================================================
@@ -307,7 +414,7 @@ class UserApiController extends Controller
                 'status' => $nasabah->user?->status ?? 'active',
                 'foto_profil' => $nasabah->foto_profil,
                 'foto_profil_url' => $nasabah->foto_profil
-                    ? asset('storage/' . $nasabah->foto_profil)
+                    ? asset('storage/'.$nasabah->foto_profil)
                     : null,
 
                 // Data ringkasan aktivitas
@@ -376,7 +483,7 @@ class UserApiController extends Controller
             ], 404);
         }
 
-        if (!$nasabah->foto_profil) {
+        if (! $nasabah->foto_profil) {
             return response()->json([
                 'message' => 'Foto profil belum tersedia.',
             ], 404);
@@ -481,5 +588,19 @@ class UserApiController extends Controller
                 'foto_profil_url' => asset('storage/'.$path),
             ],
         ]);
+    }
+
+    /**
+     * @return array<string, int|bool>
+     */
+    private function paginationMeta(LengthAwarePaginator $paginator): array
+    {
+        return [
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'has_more_pages' => $paginator->hasMorePages(),
+        ];
     }
 }

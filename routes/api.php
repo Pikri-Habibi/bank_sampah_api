@@ -48,20 +48,21 @@ Route::middleware('auth:sanctum')->get(
     [LaporanController::class, 'exportExcelApi']
 );
 
-// ========== API Dashboard Petugas ==========
-Route::get('/petugas/dashboard', [PetugasApiController::class, 'dashboard']);
+// ========== API Petugas ==========
+Route::middleware(['auth:sanctum', 'role:petugas'])->group(function () {
+    Route::get('/petugas/dashboard', [PetugasApiController::class, 'dashboard']);
 
-// ========== API Setoran ==========
-Route::get('/petugas/setoran', [SetoranApiController::class, 'index']);
-Route::get('/petugas/setoran/{id}', [SetoranApiController::class, 'show']);
+    Route::get('/petugas/setoran', [SetoranApiController::class, 'index']);
+    Route::get('/petugas/setoran/{id}', [SetoranApiController::class, 'show']);
+    Route::post('/petugas/setoran', [SetoranApiController::class, 'store']);
 
-// ========== API Data Nasabah ==========
-Route::get('/petugas/nasabah', [UserApiController::class, 'nasabah']);
+    Route::get('/petugas/nasabah', [UserApiController::class, 'nasabah']);
+    Route::get('/petugas/nasabah/{id}', [UserApiController::class, 'detailNasabah']);
 
-// ========== API Penarikan Petugas ==========
-Route::get('/petugas/penarikan', [PenarikanApiController::class, 'index']);
-Route::get('/petugas/penarikan/cari', [PenarikanApiController::class, 'cari']);
-Route::put('/petugas/penarikan/{id}/proses', [PenarikanApiController::class, 'proses']);
+    Route::get('/petugas/penarikan', [PenarikanApiController::class, 'index']);
+    Route::get('/petugas/penarikan/cari', [PenarikanApiController::class, 'cari']);
+    Route::put('/petugas/penarikan/{id}/proses', [PenarikanApiController::class, 'proses']);
+});
 
 // ========== API Penarikan Nasabah ==========
 Route::post('/nasabah/penarikan', [PenarikanApiController::class, 'storeNasabah']);
