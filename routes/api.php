@@ -41,20 +41,21 @@ Route::post('/pengguna', [UserApiController::class, 'store']);
 Route::put('/pengguna/{id}', [UserApiController::class, 'update']);
 Route::delete('/pengguna/{id}', [UserApiController::class, 'destroy']);
 
-// ========== API Dashboard Petugas ==========
-Route::get('/petugas/dashboard', [PetugasApiController::class, 'dashboard']);
+// ========== API Petugas ==========
+Route::middleware(['auth:sanctum', 'role:petugas'])->group(function () {
+    Route::get('/petugas/dashboard', [PetugasApiController::class, 'dashboard']);
 
-// ========== API Setoran ==========
-Route::get('/petugas/setoran', [SetoranApiController::class, 'index']);
-Route::get('/petugas/setoran/{id}', [SetoranApiController::class, 'show']);
+    Route::get('/petugas/setoran', [SetoranApiController::class, 'index']);
+    Route::get('/petugas/setoran/{id}', [SetoranApiController::class, 'show']);
+    Route::post('/petugas/setoran', [SetoranApiController::class, 'store']);
 
-// ========== API Data Nasabah ==========
-Route::get('/petugas/nasabah', [UserApiController::class, 'nasabah']);
+    Route::get('/petugas/nasabah', [UserApiController::class, 'nasabah']);
+    Route::get('/petugas/nasabah/{id}', [UserApiController::class, 'detailNasabah']);
 
-// ========== API Penarikan Petugas ==========
-Route::get('/petugas/penarikan', [PenarikanApiController::class, 'index']);
-Route::get('/petugas/penarikan/cari', [PenarikanApiController::class, 'cari']);
-Route::put('/petugas/penarikan/{id}/proses', [PenarikanApiController::class, 'proses']);
+    Route::get('/petugas/penarikan', [PenarikanApiController::class, 'index']);
+    Route::get('/petugas/penarikan/cari', [PenarikanApiController::class, 'cari']);
+    Route::put('/petugas/penarikan/{id}/proses', [PenarikanApiController::class, 'proses']);
+});
 
 // ========== API Penarikan Nasabah ==========
 Route::post('/nasabah/penarikan', [PenarikanApiController::class, 'storeNasabah']);
@@ -77,9 +78,3 @@ Route::put('/nasabah/{id}/notifikasi/dibaca-semua', [NotifikasiApiController::cl
 Route::get('/admin/notifikasi', [NotifikasiAdminApiController::class, 'index']);
 Route::put('/admin/notifikasi/{idNotifikasi}/dibaca', [NotifikasiAdminApiController::class, 'tandaiDibaca']);
 Route::put('/admin/notifikasi/dibaca-semua', [NotifikasiAdminApiController::class, 'tandaiSemuaDibaca']);
-
-// ========== API Tambah Setoran ==========
-Route::middleware('auth:sanctum')->post(
-    '/petugas/setoran',
-    [SetoranApiController::class, 'store']
-);

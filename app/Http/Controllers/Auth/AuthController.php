@@ -50,7 +50,7 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         // Cek email dan password.
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (! $user || ! Hash::check($request->password, $user->password)) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'Email atau password salah',
@@ -77,30 +77,16 @@ class AuthController extends Controller
 
         // API login: kirim informasi user dan profil sesuai role.
         if ($request->expectsJson()) {
-            $user->load([
-                'nasabah',
-                'petugas',
-                'admin',
-            ]);
-
-            $profile = match (strtolower($user->role)) {
-                'nasabah' => $user->nasabah,
-                'petugas' => $user->petugas,
-                'admin' => $user->admin,
-                default => null,
-            };
+            $token = $user->createToken('flutter-app')->plainTextToken;
 
             return response()->json([
                 'message' => 'Login berhasil',
+                'token' => $token,
                 'user' => [
                     'id' => $user->id,
                     'id_nasabah' => $user->nasabah?->id_pengguna_nasabah,
                     'id_petugas' => $user->petugas?->id_pengguna_petugas,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'nama_lengkap' => $profile?->nama_lengkap ?? $user->name,
                     'role' => $user->role,
-                    'status' => $user->status,
                 ],
             ], 200);
         }
@@ -130,7 +116,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $credentials['email'])->first();
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Email atau password salah.',
