@@ -82,4 +82,21 @@ class LaporanController extends Controller
             'laporan-setoran.xlsx'
         );
     }
+
+    // ========== API Get Setoran ==========
+    public function getSetoranApi()
+    {
+        $setoran = Setoran::with([
+            'nasabah',
+            'petugas',
+            'detailSetoran.jenisSampah'
+        ])
+            ->orderBy('tgl_setoran', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $setoran
+        ]);
+    }
 }

@@ -20,7 +20,7 @@ class Nasabah extends Model
     // Relasi ke tabel Penarikan
     public function penarikan()
     {
-        return $this->hasMany(Penarikan::class, 'id_pengguna_nasabah');
+        return $this->hasMany(Penarikan::class, 'id_pengguna_nasabah', 'id_pengguna_nasabah');
     }
 
     // Relasi ke tabel Setoran

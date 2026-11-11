@@ -6,14 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Nasabah;
 use App\Models\Penarikan;
 use App\Models\Setoran;
-use App\Models\Notifikasi;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class PetugasDashboardController extends Controller
 {
     public function index()
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         if (!$user || $user->role !== 'petugas') {
             abort(403, 'Akses ditolak.');
@@ -21,19 +21,8 @@ class PetugasDashboardController extends Controller
 
         $petugas = $user->petugas;
 
-        $notifikasi = Notifikasi::where(
-            'id_pengguna_petugas',
-            $petugas->id_pengguna_petugas
-        )
-            ->latest()
-            ->get();
-
-        $jumlahNotifikasiBelumDibaca = Notifikasi::where(
-            'id_pengguna_petugas',
-            $petugas->id_pengguna_petugas
-        )
-            ->where('dibaca', false)
-            ->count();
+        $notifikasi = collect();
+        $jumlahNotifikasiBelumDibaca = 0;
 
         $totalNasabah = Nasabah::count();
         $totalSaldo = (float) Nasabah::sum('saldo');
@@ -57,7 +46,7 @@ class PetugasDashboardController extends Controller
             ->join('detail_setoran as ds', 'ds.id_setoran', '=', 's.id_setoran')
             ->whereDate('s.tgl_setoran', today())
             ->sum(DB::raw('ds.total_berat * ds.harga_per_kg'));
-        
+
         // ==========================================
         // SETORAN 7 HARI TERAKHIR
         // ==========================================

@@ -475,7 +475,7 @@ class UserApiController extends Controller
 
     public function hapusFotoProfilNasabah($id)
     {
-        $nasabah = Nasabah::where('id_Pengguna_nasabah', $id)->first();
+        $nasabah = Nasabah::where('id_pengguna_nasabah', $id)->first();
 
         if (! $nasabah) {
             return response()->json([

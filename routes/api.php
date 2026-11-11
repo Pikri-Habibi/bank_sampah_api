@@ -42,11 +42,21 @@ Route::post('/pengguna', [UserApiController::class, 'store']);
 Route::put('/pengguna/{id}', [UserApiController::class, 'update']);
 Route::delete('/pengguna/{id}', [UserApiController::class, 'destroy']);
 
-// ========== API Export Laporan Setoran ==========
-Route::middleware('auth:sanctum')->get(
-    '/admin/laporan/export-excel',
-    [LaporanController::class, 'exportExcelApi']
-);
+// ========== API Laporan Setoran Admin ==========
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+
+    // Mengambil data setoran untuk halaman laporan admin.
+    Route::get('/admin/laporan/setoran', [
+        LaporanController::class,
+        'getSetoranApi'
+    ]);
+
+    // Mengunduh laporan setoran dalam format Excel.
+    Route::get('/admin/laporan/export-excel', [
+        LaporanController::class,
+        'exportExcelApi'
+    ]);
+});
 
 // ========== API Petugas ==========
 Route::middleware(['auth:sanctum', 'role:petugas'])->group(function () {
@@ -64,30 +74,60 @@ Route::middleware(['auth:sanctum', 'role:petugas'])->group(function () {
     Route::put('/petugas/penarikan/{id}/proses', [PenarikanApiController::class, 'proses']);
 });
 
+
 // ========== API Penarikan Nasabah ==========
-Route::post('/nasabah/penarikan', [PenarikanApiController::class, 'storeNasabah']);
-Route::get('/nasabah/{id}/penarikan', [PenarikanApiController::class, 'riwayatNasabah']);
-Route::put('/nasabah/{id}/penarikan/{idPenarikan}/batalkan', [PenarikanApiController::class, 'batalkan']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/nasabah/penarikan', [
+        PenarikanApiController::class,
+        'storeNasabah'
+    ]);
+
+    Route::get('/nasabah/{id}/penarikan', [
+        PenarikanApiController::class,
+        'riwayatNasabah'
+    ]);
+
+    Route::put('/nasabah/{id}/penarikan/{idPenarikan}/batalkan', [
+        PenarikanApiController::class,
+        'batalkan'
+    ]);
+
+    // ========== API Riwayat Setoran Nasabah ==========
+    Route::get('/nasabah/{id}/setoran', [
+        SetoranApiController::class,
+        'riwayatNasabah'
+    ]);
+});
+
 
 // ========== API Profil Nasabah ==========
-Route::get('/nasabah/{id}/profil', [UserApiController::class, 'profilNasabah']);
-Route::put('/nasabah/{id}/profil', [UserApiController::class, 'updateProfilNasabah']);
-Route::put('/nasabah/{id}/password', [UserApiController::class, 'ubahPasswordNasabah']);
-Route::post('/nasabah/{id}/foto-profil', [UserApiController::class, 'uploadFotoProfilNasabah']);
-Route::delete('/nasabah/{id}/foto-profil', [UserApiController::class, 'hapusFotoProfilNasabah']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/nasabah/{id}/profil', [UserApiController::class, 'profilNasabah']);
+    Route::put('/nasabah/{id}/profil', [UserApiController::class, 'updateProfilNasabah']);
+    Route::put('/nasabah/{id}/password', [UserApiController::class, 'ubahPasswordNasabah']);
+    Route::post('/nasabah/{id}/foto-profil', [UserApiController::class, 'uploadFotoProfilNasabah']);
+    Route::delete('/nasabah/{id}/foto-profil', [UserApiController::class, 'hapusFotoProfilNasabah']);
+});
 
 // ========== API Notifikasi Nasabah ==========
-Route::get('/nasabah/{id}/notifikasi', [NotifikasiApiController::class, 'index']);
-Route::put('/nasabah/{id}/notifikasi/{idNotifikasi}/dibaca', [NotifikasiApiController::class, 'tandaiDibaca']);
-Route::put('/nasabah/{id}/notifikasi/dibaca-semua', [NotifikasiApiController::class, 'tandaiSemuaDibaca']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/nasabah/{id}/notifikasi', [
+    NotifikasiApiController::class,
+    'index'
+    ]);
+
+    Route::put('/nasabah/{id}/notifikasi/dibaca-semua', [
+        NotifikasiApiController::class,
+        'tandaiSemuaDibaca'
+    ]);
+
+    Route::put('/nasabah/{id}/notifikasi/{idNotifikasi}/dibaca', [
+        NotifikasiApiController::class,
+        'tandaiDibaca'
+    ]);
+});
 
 // ========== API Notifikasi Admin ==========
 Route::get('/admin/notifikasi', [NotifikasiAdminApiController::class, 'index']);
 Route::put('/admin/notifikasi/{idNotifikasi}/dibaca', [NotifikasiAdminApiController::class, 'tandaiDibaca']);
 Route::put('/admin/notifikasi/dibaca-semua', [NotifikasiAdminApiController::class, 'tandaiSemuaDibaca']);
-
-// ========== API Tambah Setoran ==========
-Route::middleware('auth:sanctum')->post(
-    '/petugas/setoran',
-    [SetoranApiController::class, 'store']
-);
