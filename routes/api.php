@@ -15,6 +15,12 @@ use Illuminate\Support\Facades\Route;
 
 // ========== API Login ==========
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/forgot-password', [AuthController::class, 'requestOtp'])
+    ->middleware('throttle:6,1');
+Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
+    ->middleware('throttle:6,1');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+    ->middleware('throttle:6,1');
 
 // ========== API Dashboard Admin ==========
 Route::get(

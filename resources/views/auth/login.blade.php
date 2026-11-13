@@ -440,7 +440,7 @@
                 <button type="submit" class="btn-masuk">Masuk</button>
             </form>
 
-            <a href="#" class="forgot-link">Lupa password?</a>
+            <a href="{{ route('password.request') }}" class="forgot-link">Lupa password?</a>
             <a href="{{ route('register') }}" class="register-link">Belum punya akun? Daftar sebagai nasabah</a>
 
             <div class="form-footer">

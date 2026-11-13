@@ -3,10 +3,16 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\EmailOtp as PasswordResetOtp;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class AuthController extends Controller
 {
@@ -179,6 +185,202 @@ class AuthController extends Controller
         return redirect()
             ->route('login')
             ->with('success', 'Registrasi berhasil. Silakan login.');
+    }
+
+    public function requestOtp(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+        ]);
+        $email = mb_strtolower($validated['email']);
+        $user = User::query()
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->where('status', 'active')
+            ->first();
+
+        if ($user) {
+            $code = (string) random_int(0, 999999);
+            $code = str_pad($code, 6, '0', STR_PAD_LEFT);
+            $now = now();
+
+            $sent = DB::transaction(function () use ($email, $code, $now): bool {
+                $otp = DB::table('email_otps')
+                    ->where('email', $email)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (
+                    $otp
+                    && Carbon::parse($otp->last_sent_at)
+                        ->gt(now()->subSeconds((int) config('auth.password_otp.resend_seconds', 60)))
+                ) {
+                    return false;
+                }
+
+                DB::table('email_otps')->updateOrInsert(
+                    ['email' => $email],
+                    [
+                        'otp' => Hash::make($code),
+                        'attempts' => 0,
+                        'expires_at' => $now->copy()
+                            ->addMinutes((int) config('auth.password_otp.expire_minutes', 10)),
+                        'last_sent_at' => $now,
+                        'updated_at' => $now,
+                        'created_at' => $otp?->created_at ?? $now,
+                    ]
+                );
+
+                return true;
+            });
+
+            if ($sent) {
+                Mail::to($user->email)->send(new PasswordResetOtp($code));
+            }
+        }
+
+        $message = 'Jika email terdaftar dan akun aktif, kode OTP akan dikirim.';
+
+        if ($this->isApiRequest($request)) {
+            return response()->json(['message' => $message]);
+        }
+
+        return redirect()
+            ->route('password.reset', ['email' => $validated['email']])
+            ->with('status', $message);
+    }
+
+    public function verifyOtp(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+            'otp' => ['required', 'digits:6'],
+        ]);
+
+        $isValid = $this->checkOtp(
+            mb_strtolower($validated['email']),
+            $validated['otp'],
+            false
+        );
+
+        if (! $isValid) {
+            $message = 'Kode OTP tidak valid atau sudah kedaluwarsa.';
+
+            if ($this->isApiRequest($request)) {
+                return response()->json(['message' => $message], 422);
+            }
+
+            return back()->withErrors(['otp' => $message]);
+        }
+
+        if ($this->isApiRequest($request)) {
+            return response()->json(['message' => 'Kode OTP valid. Silakan lanjutkan reset password.']);
+        }
+
+        return redirect()
+            ->route('password.reset', ['email' => $validated['email']])
+            ->withInput([
+                'email' => $validated['email'],
+                'otp' => $validated['otp'],
+            ])
+            ->with('status', 'Kode OTP valid. Masukkan password baru Anda.');
+    }
+
+    public function resetPassword(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+            'otp' => ['required', 'digits:6'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+        $email = mb_strtolower($validated['email']);
+
+        $reset = DB::transaction(function () use ($email, $validated): bool {
+            $user = User::query()
+                ->whereRaw('LOWER(email) = ?', [$email])
+                ->where('status', 'active')
+                ->lockForUpdate()
+                ->first();
+
+            if (! $user || ! $this->checkOtp($email, $validated['otp'], true)) {
+                return false;
+            }
+
+            $user->forceFill([
+                'password' => Hash::make($validated['password']),
+            ])->save();
+            $user->tokens()->delete();
+
+            return true;
+        });
+
+        if (! $reset) {
+            $message = 'Kode OTP tidak valid atau sudah kedaluwarsa.';
+
+            if ($this->isApiRequest($request)) {
+                return response()->json(['message' => $message], 422);
+            }
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['otp' => $message]);
+        }
+
+        if ($this->isApiRequest($request)) {
+            return response()->json(['message' => 'Password berhasil diubah.']);
+        }
+
+        return redirect()
+            ->route('login')
+            ->with('success', 'Password berhasil diubah. Silakan login kembali.');
+    }
+
+    private function checkOtp(string $email, string $code, bool $consume): bool
+    {
+        return DB::transaction(function () use ($email, $code, $consume): bool {
+            $otp = DB::table('email_otps')
+                ->where('email', $email)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $otp) {
+                return false;
+            }
+
+            if (
+                Carbon::parse($otp->expires_at)->lte(now())
+                || $otp->attempts >= (int) config('auth.password_otp.max_attempts', 5)
+            ) {
+                DB::table('email_otps')->where('email', $email)->delete();
+
+                return false;
+            }
+
+            if (! Hash::check($code, $otp->otp)) {
+                $attempts = $otp->attempts + 1;
+
+                if ($attempts >= (int) config('auth.password_otp.max_attempts', 5)) {
+                    DB::table('email_otps')->where('email', $email)->delete();
+                } else {
+                    DB::table('email_otps')->where('email', $email)->update([
+                        'attempts' => $attempts,
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                return false;
+            }
+
+            if ($consume) {
+                DB::table('email_otps')->where('email', $email)->delete();
+            }
+
+            return true;
+        });
+    }
+
+    private function isApiRequest(Request $request): bool
+    {
+        return $request->is('api/*') || $request->expectsJson();
     }
 
     /**

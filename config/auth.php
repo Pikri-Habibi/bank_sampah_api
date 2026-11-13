@@ -114,4 +114,10 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    'password_otp' => [
+        'expire_minutes' => env('PASSWORD_OTP_EXPIRE_MINUTES', 10),
+        'resend_seconds' => env('PASSWORD_OTP_RESEND_SECONDS', 60),
+        'max_attempts' => env('PASSWORD_OTP_MAX_ATTEMPTS', 5),
+    ],
+
 ];

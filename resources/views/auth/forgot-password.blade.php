@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lupa Password - Bank Sampah</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background-color: #f4f6f9;
+        }
+
+        .login-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Left Panel - Image */
+        .left-panel {
+            flex: 1;
+            position: relative;
+            background: #153834;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("{{ asset('assets/sampahtumbuhan.jpg') }}") center / cover no-repeat;
+            opacity: 0.5;
+        }
+
+        .left-panel-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .recycle-icon {
+            width: 48px;
+            height: 48px;
+            fill: white;
+        }
+
+        .brand-name {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .brand-name span {
+            display: block;
+            font-size: 14px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .tagline {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-top: 20px;
+            max-width: 280px;
+        }
+
+        .left-image {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            opacity: 0.85;
+        }
+
+        .left-panel-bottom {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 20px;
+        }
+
+        .bottom-recycle {
+            width: 60px;
+            height: 60px;
+            fill: white;
+            opacity: 0.9;
+        }
+
+        /* Right Panel - Form */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            background: white;
+        }
+
+        .form-wrapper {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .form-header {
+            margin-bottom: 32px;
+        }
+
+        .form-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            color: #6c757d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a1a2e;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            fill: #6c757d;
+            pointer-events: none;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            color: #333;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2d6a4f;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #adb5bd;
+        }
+
+        .btn-masuk {
+            width: 100%;
+            padding: 14px;
+            background: #153834;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-masuk:hover {
+            background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.3);
+        }
+
+        .btn-masuk:active {
+            transform: translateY(0);
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 20px;
+            color: #153834;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back-link svg {
+            width: 16px;
+            height: 16px;
+            fill: #153834;
+            transition: transform 0.2s;
+        }
+
+        .back-link:hover {
+            color: #1b4332;
+            text-decoration: underline;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+        .form-footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            color: #6c757d;
+            font-size: 12px;
+        }
+
+        .form-footer svg {
+            width: 20px;
+            height: 20px;
+            fill: #2d6a4f;
+        }
+
+        .error {
+            background: #fff5f5;
+            color: #c53030;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            border-left: 3px solid #c53030;
+        }
+
+        .status {
+            background: #f0fdf4;
+            color: #15803d;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            border-left: 3px solid #15803d;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .left-panel {
+                min-height: 220px;
+                padding: 24px;
+                flex: none;
+            }
+
+            .brand-name {
+                font-size: 18px;
+            }
+
+            .tagline {
+                font-size: 16px;
+                margin-top: 12px;
+            }
+
+            .left-image {
+                display: none;
+            }
+
+            .right-panel {
+                padding: 32px 24px;
+                flex: 1;
+            }
+
+            .form-header h1 {
+                font-size: 24px;
+            }
+
+            .bottom-recycle {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .left-panel {
+                padding: 20px;
+                min-height: 180px;
+            }
+
+            .brand-header {
+                gap: 8px;
+            }
+
+            .recycle-icon {
+                width: 36px;
+                height: 36px;
+            }
+
+            .brand-name {
+                font-size: 16px;
+            }
+
+            .tagline {
+                font-size: 14px;
+            }
+
+            .right-panel {
+                padding: 24px 20px;
+            }
+
+            .form-header h1 {
+                font-size: 22px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-wrapper {
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .left-panel-content {
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <div class="left-panel-content">
+                <div class="brand-header">
+                    <svg class="recycle-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L9.5 8.5L2 9.5L7.5 14.5L6 22L12 18L18 22L16.5 14.5L22 9.5L14.5 8.5L12 2Z" fill="white" opacity="0.9"/>
+                        <path d="M8 11L12 7L16 11M8 17L12 21L16 17" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="brand-name">
+                        Bank Sampah
+                        <span>Solusi Daur Ulang</span>
+                    </div>
+                </div>
+                <p class="tagline">Kelola sampah dengan bijak untuk lingkungan yang lebih bersih.</p>
+            </div>
+            <div class="left-panel-bottom">
+                <svg class="bottom-recycle" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7 19L4.5 14.5L7 10M17 19L19.5 14.5L17 10M12 2L9.5 7.5M12 2L14.5 7.5M9.5 7.5H14.5M4.5 14.5H19.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div class="form-wrapper">
+                <div class="form-header">
+                    <h1>Lupa Password</h1>
+                    <p>Masukkan email akun Anda untuk menerima kode OTP.</p>
+                </div>
+
+                @if (session('status'))
+                    <div class="status" role="status">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="error" role="alert">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
+
+                <form action="{{ route('password.email') }}" method="POST">
+                    @csrf
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <div class="input-wrapper">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M22 6l-10 7L2 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="contoh@email.com" required autofocus>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-masuk">Kirim kode OTP</button>
+                </form>
+
+                <a href="{{ route('login') }}" class="back-link">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Kembali ke login
+                </a>
+
+                <div class="form-footer">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L9.5 8.5L2 9.5L7.5 14.5L6 22L12 18L18 22L16.5 14.5L22 9.5L14.5 8.5L12 2Z"/>
+                    </svg>
+                    <span>© 2026 Bank Sampah. Semua hak dilindungi.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

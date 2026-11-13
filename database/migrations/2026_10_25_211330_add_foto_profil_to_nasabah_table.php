@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('nasabah', function (Blueprint $table) {
-            $table->string('foto_profil')->nullable();
-        });
+        if (Schema::hasTable('nasabah') && ! Schema::hasColumn('nasabah', 'foto_profil')) {
+            Schema::table('nasabah', function (Blueprint $table) {
+                $table->string('foto_profil')->nullable();
+            });
+        }
     }
 
     /**
@@ -21,8 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('nasabah', function (Blueprint $table) {
-            $table->dropColumn('foto_profil');
-        });
+        if (Schema::hasTable('nasabah') && Schema::hasColumn('nasabah', 'foto_profil')) {
+            Schema::table('nasabah', function (Blueprint $table) {
+                $table->dropColumn('foto_profil');
+            });
+        }
     }
 };

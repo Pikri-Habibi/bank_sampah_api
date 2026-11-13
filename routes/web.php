@@ -1,18 +1,18 @@
 <?php
 
-use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Nasabah\HargaSampahController;
 use App\Http\Controllers\Nasabah\NasabahDashboardController;
 use App\Http\Controllers\Nasabah\PenarikanController;
+use App\Http\Controllers\Petugas\NotifikasiController;
 use App\Http\Controllers\Petugas\PetugasDashboardController;
 use App\Http\Controllers\Petugas\PetugasPenarikanController;
 use App\Http\Controllers\Petugas\PetugasSetoranController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\LaporanController;
-use App\Http\Controllers\Petugas\NotifikasiController;
 
 // ======================================================
 // REDIRECT UTAMA
@@ -41,6 +41,26 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.process');
+
+    Route::get('/forgot-password', fn () => view('auth.forgot-password'))
+        ->name('password.request');
+
+    Route::post('/forgot-password', [AuthController::class, 'requestOtp'])
+        ->middleware('throttle:6,1')
+        ->name('password.email');
+
+    Route::get('/reset-password', fn () => view('auth.reset-password', [
+        'email' => request()->query('email'),
+    ]))
+        ->name('password.reset');
+
+    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
+        ->middleware('throttle:6,1')
+        ->name('password.otp.verify');
+
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
 
 });
 
