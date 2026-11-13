@@ -61,4 +61,42 @@ class LaporanController extends Controller
             'laporan-setoran.xlsx'
         );
     }
+
+    // ========== API Export Excel ==========
+    public function exportExcelApi(Request $request)
+    {
+        $request->validate([
+            'tanggal_mulai' => ['required|date'],
+            'tanggal_akhir' => [
+                'nullable',
+                'date',
+                'after_or_equal:tanggal_mulai'
+            ],
+        ]);
+
+        return Excel::download(
+            new LaporanSetoranExport(
+                $request->tanggal_mulai,
+                $request->tanggal_akhir
+            ),
+            'laporan-setoran.xlsx'
+        );
+    }
+
+    // ========== API Get Setoran ==========
+    public function getSetoranApi()
+    {
+        $setoran = Setoran::with([
+            'nasabah',
+            'petugas',
+            'detailSetoran.jenisSampah'
+        ])
+            ->orderBy('tgl_setoran', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $setoran
+        ]);
+    }
 }

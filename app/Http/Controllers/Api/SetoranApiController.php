@@ -336,4 +336,103 @@ class SetoranApiController extends Controller
             ], 500);
         }
     }
+
+    public function riwayatNasabah(Request $request, $id)
+    {
+        $user = $request->user();
+        $nasabah = $user?->nasabah;
+
+        if (
+            !$nasabah ||
+            (int) $nasabah->id_pengguna_nasabah !== (int) $id
+        ) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki akses ke data ini.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'bulan' => ['nullable', 'integer', 'between:1,12'],
+            'tahun' => ['nullable', 'integer', 'min:2000'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $paginator = Setoran::with([
+            'nasabah',
+            'petugas',
+            'detailSetoran.jenisSampah',
+        ])
+            ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
+            ->when($validated['bulan'] ?? null, function ($query, $bulan) {
+                $query->whereMonth('tgl_setoran', $bulan);
+            })
+            ->when($validated['tahun'] ?? null, function ($query, $tahun) {
+                $query->whereYear('tgl_setoran', $tahun);
+            })
+            ->orderByDesc('tgl_setoran')
+            ->orderByDesc('id_setoran')
+            ->paginate(
+                $validated['per_page'] ?? 20,
+                ['*'],
+                'page',
+                $validated['page'] ?? 1
+            );
+
+        $data = $paginator->getCollection()->map(function ($item) {
+            $detail = $item->detailSetoran;
+
+            $totalBerat = $detail->sum(
+                fn ($d) => (float) $d->total_berat
+            );
+
+            $totalNilai = $detail->sum(
+                fn ($d) => (float) $d->total_berat
+                    * (float) $d->harga_per_kg
+            );
+
+            $jenisSampah = $detail
+                ->map(fn ($d) => $d->jenisSampah?->nama_sampah)
+                ->filter()
+                ->unique()
+                ->values();
+
+            return [
+                'id_setoran' => $item->id_setoran,
+                'id_pengguna_nasabah' => $item->id_pengguna_nasabah,
+                'id_pengguna_petugas' => $item->id_pengguna_petugas,
+                'nama_nasabah' => $item->nasabah?->nama_lengkap ?? '-',
+                'nama_petugas' => $item->petugas?->nama_lengkap ?? '-',
+                'nama_sampah' => $jenisSampah->implode(', '),
+
+                'jenis_sampah' => $detail->map(fn ($d) => [
+                    'id_jenis_sampah' => $d->id_jenis_sampah,
+                    'nama_sampah' => $d->jenisSampah?->nama_sampah ?? '-',
+                    'total_berat' => (float) $d->total_berat,
+                    'harga_per_kg' => (float) $d->harga_per_kg,
+                    'total_nilai' => (float) $d->total_berat
+                        * (float) $d->harga_per_kg,
+                ])->values(),
+
+                'total_berat' => $totalBerat,
+                'harga_per_kg' => $totalBerat > 0
+                    ? $totalNilai / $totalBerat
+                    : 0,
+                'total_nilai' => $totalNilai,
+                'tgl_setoran' => $item->tgl_setoran,
+                'status' => $item->status,
+            ];
+        })->values();
+
+        return response()->json([
+            'data' => $data,
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'has_more_pages' => $paginator->hasMorePages(),
+            ],
+        ]);
+    }
 }

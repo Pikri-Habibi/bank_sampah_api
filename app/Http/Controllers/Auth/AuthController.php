@@ -136,6 +136,21 @@ class AuthController extends Controller
             ], 403);
         }
 
+        // Ambil data profil sesuai role.
+        $user->load([
+            'nasabah',
+            'petugas',
+            'admin',
+        ]);
+
+        $profile = match (strtolower($user->role)) {
+            'nasabah' => $user->nasabah,
+            'petugas' => $user->petugas,
+            'admin' => $user->admin,
+            default => null,
+        };
+
+        // Buat token autentikasi Flutter.
         $token = $user->createToken('flutter-app')->plainTextToken;
 
         return response()->json([
@@ -144,8 +159,11 @@ class AuthController extends Controller
             'token' => $token,
             'user' => [
                 'id' => $user->id,
+                'id_nasabah' => $user->nasabah?->id_pengguna_nasabah,
+                'id_petugas' => $user->petugas?->id_pengguna_petugas,
                 'name' => $user->name,
                 'email' => $user->email,
+                'nama_lengkap' => $profile?->nama_lengkap ?? $user->name,
                 'role' => $user->role,
                 'status' => $user->status,
             ],
