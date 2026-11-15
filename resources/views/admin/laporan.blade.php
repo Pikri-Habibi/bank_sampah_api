@@ -562,8 +562,8 @@
                     </div>
 
                     <div class="laporan-summary-value">
-                        {{ number_format($totalBerat, 2, ',', '.') }}
-                        kg
+                        {{ number_format($totalBerat, 0, ',', '.') }}
+                        gram
                     </div>
 
                 </div>
@@ -659,7 +659,7 @@
                                     </th>
 
                                     <th>
-                                        Berat
+                                        Berat (Gram)
                                     </th>
 
                                     <th>
@@ -714,8 +714,8 @@
                                             {{-- BERAT --}}
 
                                             <td>
-                                                {{ number_format($detail->total_berat, 2, ',', '.') }}
-                                                kg
+                                                {{ number_format($detail->total_berat * 1000, 0, ',', '.') }}
+                                                gram
                                             </td>
 
 

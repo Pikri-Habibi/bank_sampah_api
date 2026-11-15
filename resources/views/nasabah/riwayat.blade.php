@@ -495,7 +495,7 @@
                                 </th>
 
                                 <th>
-                                    Berat
+                                    Berat (Gram)
                                 </th>
 
                                 <th>
@@ -510,19 +510,16 @@
 
                         </thead>
 
-
                         <tbody>
 
                             @foreach($transaksi as $setoran)
 
                                 @php
 
-                                    $totalBerat = $setoran->detailSetoran->sum('total_berat');
+                                    $totalBerat = $setoran->detailSetoran->sum('total_berat') * 1000;
 
                                     $totalNominal = $setoran->detailSetoran->sum(function ($detail) {
-
                                         return $detail->total_berat * $detail->harga_per_kg;
-
                                     });
 
                                 @endphp
@@ -569,16 +566,8 @@
                                     {{-- BERAT --}}
 
                                     <td class="berat">
-
-                                        {{ number_format(
-                                            $totalBerat,
-                                            2,
-                                            ',',
-                                            '.'
-                                        ) }}
-
-                                        kg
-
+                                        {{ number_format($totalBerat, 0, ',', '.') }}
+                                        gram
                                     </td>
 
 

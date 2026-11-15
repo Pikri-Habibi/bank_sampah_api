@@ -94,7 +94,7 @@ class PetugasSetoranController extends Controller
         $request->validate([
             'id_pengguna_nasabah' => 'required|exists:nasabah,id_pengguna_nasabah',
             'id_jenis_sampah' => 'required|exists:jenis_sampah,id_jenis_sampah',
-            'berat_kg' => 'required|numeric|min:0.1',
+            'berat_gram' => 'required|numeric|min:1',
         ]);
 
         $harga = $this->getActiveHarga($request->id_jenis_sampah);
@@ -104,7 +104,9 @@ class PetugasSetoranController extends Controller
         }
 
         $nasabah = Nasabah::findOrFail($request->id_pengguna_nasabah);
-        $total = (float) $request->berat_kg * (float) $harga->harga_per_kg;
+        $beratKg = (float) $request->berat_gram / 1000;
+
+        $total = $beratKg * (float) $harga->harga_per_kg;
 
         return view('petugas.setoran.preview', [
             'nasabah' => $nasabah,
@@ -132,7 +134,7 @@ class PetugasSetoranController extends Controller
                     'nasabah' => $item->nasabah?->nama_lengkap ?? $item->nasabah?->user?->name ?? '-',
                     'petugas' => $item->petugas?->nama_lengkap ?? $item->petugas?->user?->name ?? '-',
                     'jenis_sampah' => $details->pluck('jenisSampah.nama_sampah')->filter()->implode(', ') ?: '-',
-                    'berat' => $details->sum('total_berat'),
+                    'berat' => $details->sum('total_berat') * 1000,
                     'nominal' => $details->sum(fn ($detail) => (float) $detail->total_berat * (float) $detail->harga_per_kg),
                     'waktu' => Carbon::parse($item->created_at ?? $item->tgl_setoran ?? now()),
                     'status' => ucfirst($item->status ?? 'approved'),
@@ -174,13 +176,15 @@ class PetugasSetoranController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        $legacySingleItem = $request->filled('id_jenis_sampah') && $request->filled('berat_kg');
+        $legacySingleItem = $request->filled('id_jenis_sampah')
+            && $request->filled('berat_gram');
+
         $items = $request->input('items', []);
 
         if (empty($items) && $legacySingleItem) {
             $items = [[
                 'id_jenis_sampah' => $request->id_jenis_sampah,
-                'berat_kg' => $request->berat_kg,
+                'berat_gram' => $request->berat_gram,
             ]];
         }
 
@@ -190,7 +194,7 @@ class PetugasSetoranController extends Controller
             'id_pengguna_nasabah' => 'required|exists:nasabah,id_pengguna_nasabah',
             'items' => 'required|array|min:1',
             'items.*.id_jenis_sampah' => 'required|exists:jenis_sampah,id_jenis_sampah',
-            'items.*.berat_kg' => 'required|numeric|min:0.1',
+            'items.*.berat_gram' => 'required|numeric|min:1',
         ]);
 
         $petugas = $user->petugas;
@@ -229,13 +233,20 @@ class PetugasSetoranController extends Controller
                     throw new \Exception('Harga sampah belum tersedia untuk salah satu jenis sampah.');
                 }
 
-                $berat = (float) $detail['berat_kg'];
-                $subtotal = $berat * (float) $harga->harga_per_kg;
+                // Input berat menggunakan gram.
+                $beratGram = (float) $detail['berat_gram'];
 
+                // Konversi gram menjadi kilogram.
+                $beratKg = $beratGram / 1000;
+
+                // Hitung nilai berdasarkan harga per kilogram.
+                $subtotal = $beratKg * (float) $harga->harga_per_kg;
+
+                // Simpan berat dalam kilogram ke database.
                 DetailSetoran::create([
                     'id_setoran' => $setoran->id_setoran,
                     'id_jenis_sampah' => $detail['id_jenis_sampah'],
-                    'total_berat' => $berat,
+                    'total_berat' => $beratKg,
                     'harga_per_kg' => $harga->harga_per_kg,
                 ]);
 

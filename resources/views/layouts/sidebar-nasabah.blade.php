@@ -130,6 +130,7 @@
         flex-direction: column;
         padding: 24px 18px;
         box-sizing: border-box;
+        font-family: 'Segoe UI', Arial, sans-serif;
     }
 
     .brand-icon {
@@ -184,12 +185,6 @@
         background: #2f806b;
     }
 
-    .menu-item span:first-child {
-        width: 18px;
-        text-align: center;
-        font-size: 18px;
-    }
-
     .sidebar-bottom {
         margin-top: auto;
         border-top: 1px solid rgba(255,255,255,.15);
@@ -227,10 +222,104 @@
     .logout-nasabah {
         color: #d8ebe6;
         font-size: 13px;
+        margin-left: 12px;
     }
 
     .logout-nasabah:hover {
         color: rgb(235, 0, 0);
     }
+
+
+/* =====================================================
+   RESPONSIVE SIDEBAR NASABAH
+===================================================== */
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        width: 64px !important;
+        height: 100vh;
+        min-height: 100vh;
+        padding: 16px 10px;
+        align-items: center;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    /* HEADER */
+    .sidebar-header {
+        justify-content: center;
+        gap: 0;
+        width: 100%;
+        margin-bottom: 28px;
+    }
+
+    .sidebar-header > div:last-child {
+        display: none;
+    }
+
+    /* MENU */
+    .sidebar-menu {
+        width: 100%;
+    }
+
+    .sidebar-menu .menu-title {
+        display: none;
+    }
+
+    .sidebar-menu .menu-item {
+        width: 44px;
+        box-sizing: border-box;
+        justify-content: center;
+        padding: 12px;
+        gap: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .sidebar-menu .menu-item > span:not(.menu-icon) {
+        display: none;
+    }
+
+    .sidebar-menu .menu-icon {
+        width: 20px;
+        min-width: 20px;
+        font-size: 14px;
+    }
+
+    /* PROFIL */
+    .sidebar-bottom {
+        width: 100%;
+    }
+
+    .sidebar-bottom .profile-link .user-info {
+        justify-content: center;
+        gap: 0;
+    }
+
+    .sidebar-bottom .profile-link .user-info > div:last-child {
+        display: none;
+    }
+
+    /* LOGOUT */
+    .sidebar-bottom .logout-nasabah {
+        width: 100%;
+        margin-left: 0;
+        justify-content: center;
+    }
+
+    .sidebar-bottom .logout-nasabah span {
+        display: none;
+    }
+
+    /* KONTEN UTAMA */
+    .sidebar ~ .main,
+    .sidebar ~ main {
+        margin-left: 64px !important;
+        padding: 20px 16px;
+        min-width: 0;
+    }
+}
+
 
 </style> 

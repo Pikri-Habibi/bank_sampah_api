@@ -397,7 +397,7 @@ class UserApiController extends Controller
             ->where('s.id_pengguna_nasabah', $id)
             ->whereIn('s.status', ['selesai', 'approved'])
             ->selectRaw('COUNT(DISTINCT s.id_setoran) as total_setoran')
-            ->selectRaw('COALESCE(SUM(d.total_berat), 0) as total_sampah')
+            ->selectRaw('COALESCE(SUM(d.total_berat), 0) * 1000 as total_sampah')
             ->selectRaw(
                 'COALESCE(SUM(d.total_berat * d.harga_per_kg), 0) as pendapatan'
             )

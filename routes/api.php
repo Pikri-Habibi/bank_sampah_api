@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Route;
 // ========== API Login ==========
 Route::post('/login', [AuthController::class, 'apiLogin']);
 
+Route::post('/login/google', [AuthController::class, 'googleLogin']);
+
 // ========== API Dashboard Admin ==========
 Route::get(
     '/admin/dashboard',
@@ -98,7 +100,6 @@ Route::middleware('auth:sanctum')->group(function () {
         'riwayatNasabah'
     ]);
 });
-
 
 // ========== API Profil Nasabah ==========
 Route::middleware('auth:sanctum')->group(function () {

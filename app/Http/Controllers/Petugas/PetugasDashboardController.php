@@ -8,6 +8,7 @@ use App\Models\Penarikan;
 use App\Models\Setoran;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Models\NotifikasiPetugas;
 
 class PetugasDashboardController extends Controller
 {
@@ -21,8 +22,26 @@ class PetugasDashboardController extends Controller
 
         $petugas = $user->petugas;
 
-        $notifikasi = collect();
-        $jumlahNotifikasiBelumDibaca = 0;
+        if (!$petugas) {
+            abort(403, 'Profil petugas tidak ditemukan.');
+        }
+
+        // Ambil 10 notifikasi terbaru milik petugas.
+        $notifikasi = NotifikasiPetugas::where(
+            'id_pengguna_petugas',
+            $petugas->id_pengguna_petugas
+        )
+            ->latest()
+            ->take(10)
+            ->get();
+
+        // Hitung seluruh notifikasi yang belum dibaca.
+        $jumlahNotifikasiBelumDibaca = NotifikasiPetugas::where(
+            'id_pengguna_petugas',
+            $petugas->id_pengguna_petugas
+        )
+            ->where('dibaca', false)
+            ->count();
 
         $totalNasabah = Nasabah::count();
         $totalSaldo = (float) Nasabah::sum('saldo');
@@ -37,10 +56,11 @@ class PetugasDashboardController extends Controller
         $setoranHariIni = Setoran::whereDate('tgl_setoran', today())
             ->count();
 
+        // Card tetap menggunakan gram.
         $beratSampahHariIni = DB::table('setoran as s')
             ->join('detail_setoran as ds', 'ds.id_setoran', '=', 's.id_setoran')
             ->whereDate('s.tgl_setoran', today())
-            ->sum('ds.total_berat');
+            ->sum('ds.total_berat') * 1000;
 
         $nilaiSetoranHariIni = DB::table('setoran as s')
             ->join('detail_setoran as ds', 'ds.id_setoran', '=', 's.id_setoran')
@@ -48,7 +68,8 @@ class PetugasDashboardController extends Controller
             ->sum(DB::raw('ds.total_berat * ds.harga_per_kg'));
 
         // ==========================================
-        // SETORAN 7 HARI TERAKHIR
+        // GRAFIK SETORAN 7 HARI TERAKHIR
+        // Satuan: KG
         // ==========================================
 
         $setoran7HariData = DB::table('setoran as s')
@@ -78,8 +99,10 @@ class PetugasDashboardController extends Controller
                 ),
             ]);
         }
+
         // ==========================================
         // KOMPOSISI JENIS SAMPAH BULAN BERJALAN
+        // Satuan: KG
         // ==========================================
 
         $bulanKomposisi = request('bulan') ?: now()->format('Y-m');
@@ -101,13 +124,19 @@ class PetugasDashboardController extends Controller
 
         $setoranPerBulan = DB::table('setoran as s')
             ->join('detail_setoran as ds', 'ds.id_setoran', '=', 's.id_setoran')
-            ->selectRaw("DATE_FORMAT(s.tgl_setoran, '%Y-%m') as bulan, SUM(ds.total_berat * ds.harga_per_kg) as total_nilai")
+            ->selectRaw("
+                DATE_FORMAT(s.tgl_setoran, '%Y-%m') as bulan,
+                SUM(ds.total_berat * ds.harga_per_kg) as total_nilai
+            ")
             ->groupByRaw("DATE_FORMAT(s.tgl_setoran, '%Y-%m')")
             ->orderBy('bulan', 'asc')
             ->get();
 
         $jumlahTransaksiPerBulan = DB::table('setoran')
-            ->selectRaw("DATE_FORMAT(tgl_setoran, '%Y-%m') as bulan, COUNT(*) as total_transaksi")
+            ->selectRaw("
+                DATE_FORMAT(tgl_setoran, '%Y-%m') as bulan,
+                COUNT(*) as total_transaksi
+            ")
             ->groupByRaw("DATE_FORMAT(tgl_setoran, '%Y-%m')")
             ->orderBy('bulan', 'asc')
             ->get();

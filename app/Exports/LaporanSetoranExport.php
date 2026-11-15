@@ -66,7 +66,7 @@ class LaporanSetoranExport implements FromCollection, WithHeadings
                             $detail->jenisSampah->nama_sampah ?? '-',
 
                         'berat' =>
-                            $detail->total_berat,
+                            (float) $detail->total_berat * 1000,$detail->total_berat,
 
                         'harga_per_kg' =>
                             $detail->harga_per_kg,
@@ -87,7 +87,7 @@ class LaporanSetoranExport implements FromCollection, WithHeadings
             'Nasabah',
             'Petugas',
             'Jenis Sampah',
-            'Berat (Kg)',
+            'Berat (Gram)',
             'Harga / Kg',
             'Nominal',
         ];

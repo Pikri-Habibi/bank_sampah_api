@@ -7,7 +7,7 @@ use App\Models\Penarikan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use App\Models\Notifikasi;
+use App\Models\NotifikasiPetugas;
 use App\Models\Petugas;
 
 class PenarikanController extends Controller
@@ -87,7 +87,7 @@ class PenarikanController extends Controller
             $petugasList = Petugas::all();
 
             foreach ($petugasList as $petugas) {
-                Notifikasi::create([
+                NotifikasiPetugas::create([
                     'id_pengguna_petugas' => $petugas->id_pengguna_petugas,
                     'judul' => 'Pengajuan Penarikan Baru',
                     'pesan' => $nasabah->nama_lengkap

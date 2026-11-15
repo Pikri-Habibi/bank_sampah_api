@@ -336,7 +336,7 @@
                     </div>
 
                     <div class="stat-value">
-                        {{ number_format($totalBerat, 2, ',', '.') }} kg
+                        {{ number_format($totalBerat, 0, ',', '.') }} gram
                     </div>
 
                 </div>

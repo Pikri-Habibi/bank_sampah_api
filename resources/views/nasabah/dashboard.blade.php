@@ -801,7 +801,7 @@
                 </div>
 
                 <div class="card-value">
-                    {{ number_format($totalBerat, 2, ',', '.') }} kg
+                    {{ number_format($totalBerat, 0, ',', '.') }} gram
                 </div>
 
                 <div class="card-description">
@@ -854,52 +854,55 @@
 
             @if(count($statistikSampah) > 0)
 
+            @php
+                // Target maksimal statistik: 500.000 gram
+                $beratMaksimal = 500000;
+            @endphp
+
+            @foreach($statistikSampah as $namaSampah => $berat)
+
                 @php
-                    $beratMaksimal = 500;
+                    $persentase = $beratMaksimal > 0
+                        ? min(($berat / $beratMaksimal) * 100, 100)
+                        : 0;
                 @endphp
 
-                @foreach($statistikSampah as $namaSampah => $berat)
+                <div class="statistik-item">
 
-                    @php
-                        $persentase = $beratMaksimal > 0
-                            ? ($berat / $beratMaksimal) * 100
-                            : 0;
-                    @endphp
+                    <div class="statistik-info">
 
-                    <div class="statistik-item">
+                        <span class="statistik-nama">
+                            {{ $namaSampah }}
+                        </span>
 
-                        <div class="statistik-info">
-
-                            <span class="statistik-nama">
-                                {{ $namaSampah }}
-                            </span>
-
-                            <span class="statistik-berat">
-                                {{ number_format($berat, 2, ',', '.') }} / 500 kg
-                            </span>
-
-                        </div>
-
-                        <div class="statistik-bar">
-
-                            <div
-                                class="statistik-progress"
-                                style="width: {{ $persentase }}%;"
-                            ></div>
-
-                        </div>
+                        <span class="statistik-berat">
+                            {{ number_format($berat, 2, ',', '.') }}
+                            /
+                            {{ number_format($beratMaksimal, 0, ',', '.') }} gram
+                        </span>
 
                     </div>
 
-                @endforeach
+                    <div class="statistik-bar">
 
-            @else
+                        <div
+                            class="statistik-progress"
+                            style="width: {{ $persentase }}%;"
+                        ></div>
 
-                <div class="empty">
-                    Belum ada data setoran sampah.
+                    </div>
+
                 </div>
 
-            @endif
+            @endforeach
+
+        @else
+
+            <div class="empty">
+                Belum ada data setoran sampah.
+            </div>
+
+        @endif
 
         </div>
 
@@ -976,10 +979,10 @@
                                     <td>
 
                                         @php
-                                            $totalBerat = $setoran->detailSetoran->sum('total_berat');
+                                            $totalBerat = $setoran->detailSetoran->sum('total_berat') * 1000;
                                         @endphp
 
-                                        {{ number_format($totalBerat, 2, ',', '.') }} kg
+                                        {{ number_format($totalBerat, 2, ',', '.') }} gram
 
                                     </td>
 

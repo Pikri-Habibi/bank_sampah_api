@@ -46,10 +46,10 @@ class NasabahDashboardController extends Controller
         // Total jumlah transaksi
         $totalSetoran = $semuaTransaksi->count();
 
-        // Total berat seluruh sampah
+        // Total berat seluruh sampah (gram)
         $totalBerat = $semuaTransaksi->sum(function ($setoran) {
             return $setoran->detailSetoran->sum('total_berat');
-        });
+        }) * 1000;
 
         // Total pendapatan seluruh setoran
         $totalPendapatan = $semuaTransaksi->sum(function ($setoran) {
@@ -71,7 +71,7 @@ class NasabahDashboardController extends Controller
                     $statistikSampah[$namaSampah] = 0;
                 }
 
-                $statistikSampah[$namaSampah] += (float) $detail->total_berat;
+                $statistikSampah[$namaSampah] += (float) $detail->total_berat * 1000;
             }
         }
 
@@ -233,7 +233,7 @@ class NasabahDashboardController extends Controller
 
         $totalBerat = $setoran->sum(function ($transaksi) {
             return $transaksi->detailSetoran->sum('total_berat');
-        });
+        }) * 1000;
 
         $totalPendapatan = $setoran->sum(function ($transaksi) {
             return $transaksi->detailSetoran->sum(function ($detail) {

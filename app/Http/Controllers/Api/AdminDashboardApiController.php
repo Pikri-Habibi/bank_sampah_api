@@ -36,7 +36,7 @@ class AdminDashboardApiController extends Controller
                 DB::raw('LOWER(setoran.status)'),
                 ['approved', 'disetujui', 'selesai', 'completed']
             )
-            ->sum('detail_setoran.total_berat');
+            ->sum('detail_setoran.total_berat') * 1000;
 
         // ============================================================
         // TOTAL PETUGAS AKTIF
@@ -148,7 +148,7 @@ class AdminDashboardApiController extends Controller
                 'jenis_sampah.nama_sampah'
             )
             ->selectRaw(
-                'COALESCE(SUM(detail_setoran.total_berat), 0) as total_berat'
+                'COALESCE(SUM(detail_setoran.total_berat), 0) * 1000 as total_berat'
             )
             ->groupBy(
                 'jenis_sampah.id_jenis_sampah',

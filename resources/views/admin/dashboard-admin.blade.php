@@ -641,7 +641,7 @@
                 </div>
 
                 <div class="stat-value">
-                    {{ number_format($totalBeratSampah, 2, ',', '.') }} kg
+                    {{ number_format($totalBeratSampah, 0, ',', '.') }} gram
                 </div>
 
                 <div class="stat-description">
@@ -814,10 +814,10 @@
                         @php
                             $berat = $beratSampah[$index] ?? 0;
 
-                            // Target 10 ton = 10.000 kg
-                            $targetKg = 1000;
+                            // Target 1 ton = 1.000.000 gram
+                            $targetGram = 1000000;
 
-                            $persentase = min(($berat / $targetKg) * 100, 100);
+                            $persentase = min(($berat / $targetGram) * 100, 100);
                         @endphp
 
                         <div class="waste-item">
@@ -829,7 +829,7 @@
                                 </span>
 
                                 <span class="waste-value">
-                                    {{ number_format($berat, 2, ',', '.') }} kg / 1 ton
+                                    {{ number_format($berat, 0, ',', '.') }} gram / 1 ton
                                 </span>
 
                             </div>

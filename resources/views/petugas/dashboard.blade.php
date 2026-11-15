@@ -626,7 +626,7 @@
             <div class="card">
                 <div class="label">SAMPAH TERKUMPUL HARI INI</div>
                 <div class="value">
-                    {{ number_format($beratSampahHariIni, 2, ',', '.') }} kg
+                    {{ number_format($beratSampahHariIni, 0, ',', '.') }} gram
                 </div>
                 <div class="card-info">
                     Total berat sampah
@@ -729,7 +729,7 @@
 
                                     @php
                                         $totalBerat = $setoran->detailSetoran
-                                            ->sum('total_berat');
+                                            ->sum('total_berat') * 1000;
 
                                         $totalNominal = $setoran->detailSetoran
                                             ->sum(function ($detail) {
@@ -761,7 +761,7 @@
                                         </td>
 
                                         <td>
-                                            {{ number_format($totalBerat, 2, ',', '.') }} kg
+                                            {{ number_format($totalBerat, 0, ',', '.') }} gram
                                         </td>
 
                                         <td class="nominal">
@@ -796,6 +796,7 @@
 
         </div>
     </div>
+    
     <script>
         function toggleNotifications() {
             const dropdown = document.getElementById('notificationDropdown');
@@ -805,10 +806,8 @@
             }
 
             if (dropdown.classList.contains('show')) {
-                // Tutup dropdown
                 dropdown.classList.remove('show');
 
-                // Tandai semua notifikasi sebagai sudah dibaca
                 fetch("{{ route('petugas.notifikasi.baca') }}", {
                     method: 'POST',
                     headers: {
@@ -819,14 +818,12 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Hilangkan angka badge
                         const badge = document.querySelector('.notification-badge');
 
                         if (badge) {
                             badge.remove();
                         }
 
-                        // Hilangkan warna "belum dibaca"
                         const unreadItems =
                             document.querySelectorAll('.notification-item.unread');
 
@@ -840,10 +837,15 @@
                 });
 
             } else {
-                // Buka dropdown
                 dropdown.classList.add('show');
             }
         }
+
+        // ==========================================
+        // GRAFIK SETORAN 7 HARI TERAKHIR
+        // Satuan: KG
+        // ==========================================
+
         const setoran7HariData = @json($setoran7Hari);
 
         const labels = setoran7HariData.map(item => {
@@ -877,7 +879,6 @@
 
                         borderWidth: 3,
                         tension: 0.35,
-
                         fill: true,
 
                         pointRadius: 4,
@@ -896,6 +897,16 @@
                     plugins: {
                         legend: {
                             display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return Number(context.raw).toLocaleString('id-ID', {
+                                        maximumFractionDigits: 3
+                                    }) + ' kg';
+                                }
+                            }
                         }
                     },
 
@@ -903,9 +914,17 @@
                         y: {
                             beginAtZero: true,
 
+                            ticks: {
+                                callback: function(value) {
+                                    return Number(value).toLocaleString('id-ID', {
+                                        maximumFractionDigits: 3
+                                    });
+                                }
+                            },
+
                             title: {
                                 display: true,
-                                text: 'Berat (kg)'
+                                text: 'Berat (gram)'
                             }
                         },
 
@@ -918,6 +937,12 @@
                 }
             });
         }
+
+        // ==========================================
+        // GRAFIK KOMPOSISI JENIS SAMPAH
+        // Satuan: KG
+        // ==========================================
+
         const komposisiSampahData = @json($komposisiSampah);
 
         const labelsKomposisi = komposisiSampahData.map(
@@ -948,6 +973,7 @@
                     datasets: [{
                         label: 'Berat Sampah (kg)',
                         data: dataKomposisi,
+
                         backgroundColor: '#2c8069',
                         borderRadius: 6,
                         borderSkipped: false,
@@ -969,8 +995,9 @@
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    return Number(context.raw)
-                                        .toLocaleString('id-ID') + ' kg';
+                                    return Number(context.raw).toLocaleString('id-ID', {
+                                        maximumFractionDigits: 3
+                                    }) + ' kg';
                                 }
                             }
                         }
@@ -980,9 +1007,17 @@
                         x: {
                             beginAtZero: true,
 
+                            ticks: {
+                                callback: function(value) {
+                                    return Number(value).toLocaleString('id-ID', {
+                                        maximumFractionDigits: 3
+                                    });
+                                }
+                            },
+
                             title: {
                                 display: true,
-                                text: 'Berat (kg)'
+                                text: 'Berat (gram)'
                             }
                         },
 

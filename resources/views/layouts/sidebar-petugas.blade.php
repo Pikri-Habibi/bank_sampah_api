@@ -12,6 +12,9 @@
         padding: 24px 18px;
         box-sizing: border-box;
         z-index: 1000;
+
+        /* Tambahan */
+        font-family: 'Segoe UI', Arial, sans-serif;
     }
 
     .brand-icon {
@@ -114,11 +117,95 @@
     .logout-petugas {
         color: #d8ebe6;
         font-size: 13px;
+        margin-left: 12px;
     }
 
     .logout-petugas:hover {
         color: rgb(235, 0, 0);
     }
+
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 64px !important;
+        height: 100vh;
+        min-height: 100vh;
+        padding: 16px 10px;
+        align-items: center;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .sidebar-header {
+        justify-content: center;
+        gap: 0;
+        width: 100%;
+        margin-bottom: 28px;
+    }
+
+    .sidebar-header > div:last-child {
+        display: none;
+    }
+
+    .sidebar-menu {
+        width: 100%;
+    }
+
+    .sidebar-menu .menu-title {
+        display: none;
+    }
+
+    .sidebar-menu .menu-item {
+        width: 44px;
+        box-sizing: border-box;
+        justify-content: center;
+        padding: 12px;
+        gap: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .sidebar-menu .menu-item > span:not(.menu-icon) {
+        display: none;
+    }
+
+    .sidebar-menu .menu-icon {
+        width: 20px;
+        min-width: 20px;
+        font-size: 14px;
+    }
+
+    .sidebar-bottom {
+        width: 100%;
+    }
+
+    .sidebar-bottom .user-info {
+        justify-content: center;
+        gap: 0;
+    }
+
+    .sidebar-bottom .user-info > div:last-child {
+        display: none;
+    }
+
+    .sidebar-bottom .logout-petugas {
+        width: 100%;
+        margin-left: 0;
+        justify-content: center;
+    }
+
+    .sidebar-bottom .logout-petugas span {
+        display: none;
+    }
+
+    .sidebar ~ .main,
+    .sidebar ~ main {
+        margin-left: 64px !important;
+        padding: 20px 16px;
+        min-width: 0;
+    }
+}
+
 </style>
 
 

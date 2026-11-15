@@ -42,6 +42,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.process');
 
+    // Lupa Password dengan OTP Email
     Route::get('/forgot-password', fn () => view('auth.forgot-password'))
         ->name('password.request');
 
@@ -61,6 +62,13 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])
         ->middleware('throttle:6,1')
         ->name('password.update');
+
+    // Google OAuth
+    Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])
+        ->name('auth.google');
+
+    Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])
+        ->name('auth.google.callback');
 
 });
 

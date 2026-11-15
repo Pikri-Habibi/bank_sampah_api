@@ -376,8 +376,8 @@
 
 
                                 <td>
-                                    {{ number_format($berat, 2, ',', '.') }}
-                                    kg
+                                    {{ number_format($berat * 1000, 0, ',', '.') }}
+                                    gram
                                 </td>
 
 
@@ -410,7 +410,7 @@
                         </div>
 
                         <strong>
-                            {{ number_format($totalBerat, 2, ',', '.') }} kg
+                            {{ number_format($totalBerat * 1000, 0, ',', '.') }} gram
                         </strong>
 
                     </div>

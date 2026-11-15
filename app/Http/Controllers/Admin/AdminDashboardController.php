@@ -127,7 +127,7 @@ class AdminDashboardController extends Controller
                 $item->jenisSampah->nama_sampah ?? 'Tidak diketahui';
 
             $beratSampah[] = round(
-                (float) $item->total_berat,
+                (float) $item->total_berat * 1000,
                 2
             );
         }
@@ -137,7 +137,7 @@ class AdminDashboardController extends Controller
         // TOTAL BERAT SAMPAH
         // ==================================================
 
-        $totalBeratSampah = DetailSetoran::sum('total_berat');
+        $totalBeratSampah = DetailSetoran::sum('total_berat') * 1000;
 
 
         // ==================================================

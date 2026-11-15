@@ -537,21 +537,13 @@
         }
 
         /* ================= RESPONSIVE ================= */
-
+        
         @media (max-width: 900px) {
-            .sidebar {
-                transform: translateX(-100%);
-                transition: transform 0.3s;
-            }
-
-            .sidebar.open {
-                transform: translateX(0);
-            }
 
             .main {
-                margin-left: 0;
                 padding: 20px;
             }
+
         }
     </style>
 </head>

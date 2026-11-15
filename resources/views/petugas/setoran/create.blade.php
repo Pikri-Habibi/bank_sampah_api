@@ -9,6 +9,11 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
+    <link
+        href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css"
+        rel="stylesheet"
+    >
+
     <title>Setor Sampah - Bank Sampah Griya Ayu</title>
 
     <style>
@@ -388,7 +393,89 @@
                 opacity: 1;
                 transform: translateY(0) scale(1);
             }
+        }
 
+        /* =========================
+        TOM SELECT - NASABAH
+        ========================= */
+
+        .ts-wrapper {
+            width: 100%;
+            font-size: 13px;
+        }
+
+        .ts-wrapper.single .ts-control {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+
+            width: 100%;
+            height: 41px;
+            min-height: 41px;
+
+            padding: 0 13px;
+
+            border: 1px solid #d7e1df;
+            border-radius: 8px;
+
+            background: white;
+            box-shadow: none;
+
+            color: #253735;
+            font-size: 13px;
+        }
+
+        .ts-wrapper.single.focus .ts-control {
+            border-color: #2c8069;
+            box-shadow: 0 0 0 3px rgba(44, 128, 105, 0.08);
+        }
+
+        /* Input pencarian di dalam Tom Select */
+        .ts-wrapper.single .ts-control > input {
+            flex: 1 1 auto;
+
+            width: auto !important;
+            min-width: 1px !important;
+            max-width: 100%;
+
+            height: 18px !important;
+            min-height: 18px !important;
+
+            margin: 0 !important;
+            padding: 0 !important;
+
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+
+            background: transparent !important;
+
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 13px !important;
+            line-height: 18px !important;
+
+            color: #253735;
+            caret-color: #2c8069;
+        }
+
+        /* Dropdown pilihan nasabah */
+        .ts-wrapper .ts-dropdown {
+            margin-top: 5px;
+
+            border: 1px solid #d7e1df;
+            border-radius: 8px;
+
+            overflow: hidden;
+            font-size: 13px;
+        }
+
+        .ts-wrapper .ts-dropdown .option {
+            padding: 10px 13px;
+        }
+
+        .ts-wrapper .ts-dropdown .active {
+            background: #e8f7f1;
+            color: #246c59;
         }
     </style>
 </head>
@@ -468,22 +555,18 @@
                             Nasabah
                         </label>
 
-                        <select name="id_pengguna_nasabah" required>
-
-                            <option value="">
-                                Pilih nasabah
-                            </option>
+                        <select
+                            name="id_pengguna_nasabah"
+                            id="nasabahSelect"
+                            required
+                        >
+                            <option value="">Ketik nama nasabah untuk mencari...</option>
 
                             @foreach($nasabahList as $nasabah)
-
                                 <option value="{{ $nasabah->id_pengguna_nasabah }}">
-
                                     {{ $nasabah->user->name ?? $nasabah->nama_lengkap }}
-
                                 </option>
-
                             @endforeach
-
                         </select>
 
                     </div>
@@ -535,9 +618,9 @@
 
                                     <th>Jenis Sampah</th>
 
-                                    <th>Berat (Kg)</th>
+                                    <th>Berat (Gram)</th>
 
-                                    <th>Harga/Kg</th>
+                                    <th>Harga/Gram</th>
 
                                     <th>Subtotal</th>
 
@@ -618,7 +701,20 @@
          JAVASCRIPT
     ========================== -->
 
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
+
     <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new TomSelect('#nasabahSelect', {
+                create: false,
+                sortField: {
+                    field: 'text',
+                    direction: 'asc'
+                },
+                placeholder: 'Ketik nama nasabah untuk mencari...',
+                searchField: ['text']
+            });
+        });
 
         let nomorBaris = 0;
 
@@ -732,11 +828,11 @@
 
                     <input
                         type="number"
-                        name="items[${index}][berat_kg]"
+                        name="items[${index}][berat_gram]"
                         class="berat-sampah"
-                        min="0.01"
-                        step="0.01"
-                        placeholder="0"
+                        min="1"
+                        step="1"
+                        placeholder="Masukkan berat (gram)"
                         oninput="hitungSubtotal(this)"
                         required
                     >
@@ -822,7 +918,7 @@
                 Number(input.value || 0);
 
             const subtotal =
-                harga * berat;
+                harga * (berat / 1000);
 
 
             row.querySelector('.subtotal').textContent =
@@ -869,7 +965,7 @@
                         Number(input.value || 0);
 
 
-                    total += harga * berat;
+                    total += harga * (berat / 1000);
 
                 });
 

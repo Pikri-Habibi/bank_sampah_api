@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
-use App\Models\Notifikasi;
+use App\Models\NotifikasiPetugas;
 use Illuminate\Http\Request;
 
 class NotifikasiController extends Controller
@@ -18,7 +18,7 @@ class NotifikasiController extends Controller
 
         $petugas = $user->petugas;
 
-        Notifikasi::where(
+        NotifikasiPetugas::where(
             'id_pengguna_petugas',
             $petugas->id_pengguna_petugas
         )

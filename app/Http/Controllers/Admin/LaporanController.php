@@ -36,7 +36,7 @@ class LaporanController extends Controller
 
         $totalBerat = $setoran->sum(function ($item) {
             return $item->detailSetoran->sum('total_berat');
-        });
+        }) * 1000;
 
         $totalNominal = $setoran->sum(function ($item) {
             return $item->detailSetoran->sum(function ($detail) {

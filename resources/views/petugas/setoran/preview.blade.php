@@ -33,7 +33,7 @@
             @csrf
             <input type="hidden" name="id_pengguna_nasabah" value="{{ $nasabah->id_pengguna_nasabah }}">
             <input type="hidden" name="id_jenis_sampah" value="{{ $harga->id_jenis_sampah }}">
-            <input type="hidden" name="berat_kg" value="{{ request('berat_kg') }}">
+            <input type="hidden" name="berat_gram" value="{{ request('berat_gram') }}"> 
             <button class="btn" type="submit">Validasi & Simpan</button>
         </form>
 

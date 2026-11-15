@@ -44,7 +44,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-           background: url("{{ asset('assets/sampahtumbuhan.jpg') }}") center / cover no-repeat;
+           background: url("{{ asset('assets/images/sampahtumbuhan.jpg') }}") left center / cover no-repeat;
             opacity: 0.5;
         }
 
@@ -283,6 +283,51 @@
             border-left: 3px solid #c53030;
         }
 
+        .google-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        .google-divider::before,
+        .google-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        .btn-google {
+            width: 100%;
+            padding: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: white;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-google:hover {
+            background: #f9fafb;
+            border-color: #bdbdbd;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .google-icon {
+            width: 19px;
+            height: 19px;
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .login-container {
@@ -420,8 +465,8 @@
             <form action="{{ route('login.process') }}" method="POST">
                 @csrf
                 <div class="form-group">
-                    <label for="email">Username / Email</label>
-                    <input type="text" name="email" id="email" value="{{ old('email') }}" placeholder="Masukkan username atau email" required autofocus>
+                    <label for="email">Email</label>
+                    <input type="text" name="email" id="email" value="{{ old('email') }}" placeholder="Masukkan email" required autofocus>
                 </div>
 
                 <div class="form-group">
@@ -440,7 +485,25 @@
                 <button type="submit" class="btn-masuk">Masuk</button>
             </form>
 
-            <a href="{{ route('password.request') }}" class="forgot-link">Lupa password?</a>
+            <a href="{{ route('password.request') }}" class="forgot-link">
+                Lupa password?
+            </a>
+
+            <div class="google-divider">
+                atau masuk dengan
+            </div>
+
+            <a href="{{ route('auth.google') }}" class="btn-google">
+                <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.78 7.18l7.73 6C44.4 38.07 46.98 31.88 46.98 24.55z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.9 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+
+                <span>Masuk dengan Google</span>
+            </a>
+            
             <a href="{{ route('register') }}" class="register-link">Belum punya akun? Daftar sebagai nasabah</a>
 
             <div class="form-footer">

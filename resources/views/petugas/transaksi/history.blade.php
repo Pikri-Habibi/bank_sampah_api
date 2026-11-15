@@ -456,7 +456,9 @@
 
                 @if($transactions->isEmpty())
                     <div class="empty-state">
-                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-icon">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
                         <div class="empty-state-title">Belum ada transaksi</div>
                         <div class="empty-state-text">Riwayat transaksi akan muncul di sini setelah ada aktivitas.</div>
                     </div>
@@ -469,7 +471,7 @@
                                     <th>Jenis</th>
                                     <th>Nasabah</th>
                                     <th>Jenis Sampah</th>
-                                    <th>Berat</th>
+                                    <th>Berat (Gram)</th>
                                     <th>Nominal</th>
                                     <th>Status</th>
                                 </tr>
@@ -482,7 +484,8 @@
                                         <td><span class="jenis-transaksi">{{ $transaction['jenis_transaksi'] }}</span></td>
                                         <td>{{ $transaction['nasabah'] }}</td>
                                         <td>{{ $transaction['jenis_sampah'] }}</td>
-                                        <td class="berat">{{ is_numeric($transaction['berat']) ? number_format((float) $transaction['berat'], 2, ',', '.') . ' kg' : '-' }}</td>
+                                        <td class="berat">{{ is_numeric($transaction['berat']) 
+                                            ? number_format((float) $transaction['berat'], 0, ',', '.') . ' gram' : '-' }}</td>
                                         <td class="nominal">Rp {{ number_format((float) $transaction['nominal'], 0, ',', '.') }}</td>
                                         <td><span class="status status-{{ $statusClass }}">{{ $transaction['status'] }}</span></td>
                                     </tr>

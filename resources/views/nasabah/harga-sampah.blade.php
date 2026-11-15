@@ -178,7 +178,7 @@
                                 </div>
 
                                 <div class="harga-keterangan">
-                                    Harga per kilogram
+                                    Harga per gram
                                 </div>
 
                             </div>
@@ -196,7 +196,7 @@
                             ) }}
 
                             <span class="harga-satuan">
-                                / kg
+                                / gram
                             </span>
 
                         </div>

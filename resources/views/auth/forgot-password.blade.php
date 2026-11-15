@@ -44,7 +44,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: url("{{ asset('assets/sampahtumbuhan.jpg') }}") center / cover no-repeat;
+            background: url("{{ asset('assets/images/sampahtumbuhan.jpg') }}") left center / cover no-repeat;
             opacity: 0.5;
         }
 
@@ -382,27 +382,29 @@
 <body>
     <div class="login-container">
         <!-- Left Panel -->
-        <div class="left-panel">
-            <div class="left-panel-content">
-                <div class="brand-header">
-                    <svg class="recycle-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2L9.5 8.5L2 9.5L7.5 14.5L6 22L12 18L18 22L16.5 14.5L22 9.5L14.5 8.5L12 2Z" fill="white" opacity="0.9"/>
-                        <path d="M8 11L12 7L16 11M8 17L12 21L16 17" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+            <div class="left-panel">
+                <div class="left-panel-content">
+                    <div class="brand-icon">
+                        ♻
+                    </div>
+
                     <div class="brand-name">
                         Bank Sampah
-                        <span>Solusi Daur Ulang</span>
+                        <span>Griya Ayu</span>
+                    </div>
+
+                    <div class="tagline">
+                        Sampah hari ini,<br>berkah untuk esok
                     </div>
                 </div>
-                <p class="tagline">Kelola sampah dengan bijak untuk lingkungan yang lebih bersih.</p>
-            </div>
-            <div class="left-panel-bottom">
-                <svg class="bottom-recycle" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M7 19L4.5 14.5L7 10M17 19L19.5 14.5L17 10M12 2L9.5 7.5M12 2L14.5 7.5M9.5 7.5H14.5M4.5 14.5H19.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </div>
-        </div>
 
+                <div class="left-image"></div>
+
+                <div class="left-panel-bottom">
+                    <svg class="bottom-recycle" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    </svg>
+                </div>
+            </div>
         <!-- Right Panel -->
         <div class="right-panel">
             <div class="form-wrapper">
@@ -447,10 +449,7 @@
                 </a>
 
                 <div class="form-footer">
-                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2L9.5 8.5L2 9.5L7.5 14.5L6 22L12 18L18 22L16.5 14.5L22 9.5L14.5 8.5L12 2Z"/>
-                    </svg>
-                    <span>© 2026 Bank Sampah. Semua hak dilindungi.</span>
+                    <span>© 2026 SIRAYA. Hak cipta dilindungi.</span>
                 </div>
             </div>
         </div>
