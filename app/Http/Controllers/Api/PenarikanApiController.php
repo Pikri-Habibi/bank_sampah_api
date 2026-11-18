@@ -425,6 +425,140 @@ class PenarikanApiController extends Controller
         ]);
     }
 
+    // EDIT NOMINAL
+    public function updateNasabah(Request $request, $id, $idPenarikan)
+    {
+        $user = $request->user();
+
+        if (!$user || strtolower($user->role) !== 'nasabah') {
+            return response()->json([
+                'message' => 'Akses hanya untuk nasabah.',
+            ], 403);
+        }
+
+        $nasabahLogin = $user->nasabah;
+
+        if (
+            !$nasabahLogin ||
+            (int) $nasabahLogin->id_pengguna_nasabah !== (int) $id
+        ) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki akses ke data ini.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'nominal' => ['required', 'numeric', 'min:1000'],
+        ]);
+
+        try {
+            $hasil = DB::transaction(function () use (
+                $nasabahLogin,
+                $idPenarikan,
+                $validated
+            ) {
+                $nasabah = Nasabah::where(
+                    'id_pengguna_nasabah',
+                    $nasabahLogin->id_pengguna_nasabah
+                )->lockForUpdate()->first();
+
+                if (!$nasabah) {
+                    return [
+                        'success' => false,
+                        'status_code' => 404,
+                        'message' => 'Data nasabah tidak ditemukan.',
+                    ];
+                }
+
+                $penarikan = Penarikan::where(
+                    'id_penarikan',
+                    $idPenarikan
+                )
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$penarikan) {
+                    return [
+                        'success' => false,
+                        'status_code' => 404,
+                        'message' => 'Pengajuan penarikan tidak ditemukan.',
+                    ];
+                }
+
+                if (
+                    (int) $penarikan->id_pengguna_nasabah !==
+                    (int) $nasabah->id_pengguna_nasabah
+                ) {
+                    return [
+                        'success' => false,
+                        'status_code' => 403,
+                        'message' => 'Pengajuan ini bukan milik Anda.',
+                    ];
+                }
+
+                if (strtolower(trim($penarikan->status)) !== 'pending') {
+                    return [
+                        'success' => false,
+                        'status_code' => 422,
+                        'message' => 'Hanya pengajuan yang menunggu verifikasi yang bisa diedit.',
+                    ];
+                }
+
+                $nominalBaru = (float) $validated['nominal'];
+                $saldo = (float) $nasabah->saldo;
+
+                // Total pengajuan pending lainnya, tanpa pengajuan yang diedit.
+                $totalMenungguLainnya = (float) Penarikan::where(
+                    'id_pengguna_nasabah',
+                    $nasabah->id_pengguna_nasabah
+                )
+                    ->whereRaw('LOWER(TRIM(status)) = ?', ['pending'])
+                    ->where('id_penarikan', '!=', $penarikan->id_penarikan)
+                    ->sum('nominal');
+
+                $saldoTersedia = $saldo - $totalMenungguLainnya;
+
+                if ($nominalBaru > $saldoTersedia) {
+                    return [
+                        'success' => false,
+                        'status_code' => 422,
+                        'message' => 'Saldo tersedia tidak mencukupi.',
+                    ];
+                }
+
+                $penarikan->nominal = $nominalBaru;
+                $penarikan->save();
+
+                return [
+                    'success' => true,
+                    'data' => [
+                        'id_penarikan' => $penarikan->id_penarikan,
+                        'nominal' => (float) $penarikan->nominal,
+                        'status' => $penarikan->status,
+                        'saldo' => $saldo,
+                        'saldo_tersedia' => $saldoTersedia - $nominalBaru,
+                    ],
+                ];
+            });
+
+            if (!$hasil['success']) {
+                return response()->json([
+                    'message' => $hasil['message'],
+                ], $hasil['status_code']);
+            }
+
+            return response()->json([
+                'message' => 'Nominal penarikan berhasil diubah.',
+                'data' => $hasil['data'],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Terjadi kesalahan saat mengubah nominal penarikan.',
+            ], 500);
+        }
+    }
+
+
     /**
      * Nasabah membatalkan pengajuan yang masih pending.
      */
