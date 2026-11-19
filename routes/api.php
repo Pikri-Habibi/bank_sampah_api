@@ -98,6 +98,10 @@ Route::middleware('auth:sanctum')->group(function () {
         'batalkan'
     ]);
 
+    Route::put('/nasabah/{id}/penarikan/{idPenarikan}', [
+        PenarikanApiController::class, 'updateNasabah'
+    ]);
+
     // ========== API Riwayat Setoran Nasabah ==========
     Route::get('/nasabah/{id}/setoran', [
         SetoranApiController::class,
