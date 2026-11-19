@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\KeuanganController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Nasabah\HargaSampahController;
@@ -88,9 +89,16 @@ Route::middleware('auth')->group(function () {
     // --------------------------------------------------
     // ADMIN
     // --------------------------------------------------
+    Route::middleware('role:admin')->group(function () {
 
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('dashboard.admin');
+
+    // Manajemen Keuangan Bank Sampah (khusus Admin)
+    Route::get('/admin/keuangan', [KeuanganController::class, 'index'])
+        ->name('admin.keuangan.index');
+    Route::post('/admin/keuangan', [KeuanganController::class, 'store'])
+        ->name('admin.keuangan.store');
 
     // Laporan Setoran
     Route::get('/admin/laporan', [LaporanController::class, 'index'])
@@ -123,9 +131,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/kelola-pengguna/{id}', [UserController::class, 'destroy'])
         ->name('admin.users.destroy');
 
+    }); // akhir route khusus Admin
+
     // --------------------------------------------------
     // PETUGAS
     // --------------------------------------------------
+    Route::middleware('role:petugas')->group(function () {
 
     Route::get('/petugas/dashboard', [PetugasDashboardController::class, 'index'])
         ->name('petugas.dashboard');
@@ -162,9 +173,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/petugas/penarikan/{id}/verify', [PetugasPenarikanController::class, 'verify'])
         ->name('petugas.penarikan.verify');
 
+    }); // akhir route khusus Petugas
+
     // --------------------------------------------------
     // NASABAH,
     // --------------------------------------------------
+    Route::middleware('role:nasabah')->group(function () {
 
     Route::get('/nasabah/dashboard', [NasabahDashboardController::class, 'index'])
         ->name('nasabah.dashboard');
@@ -201,4 +215,5 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/nasabah/notifikasi/baca', [NasabahDashboardController::class, 'bacaNotifikasi'])
         ->name('nasabah.notifikasi.baca');
+    }); // akhir route khusus Nasabah
 });

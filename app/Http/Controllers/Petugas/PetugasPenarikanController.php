@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Petugas;
 use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
 use App\Models\Penarikan;
+use App\Models\Nasabah;
+use App\Services\KeuanganService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -109,58 +113,71 @@ class PetugasPenarikanController extends Controller
     public function verify(Request $request, $id)
     {
         $request->validate([
-            'kode_verifikasi' => 'required|string',
+            'kode_verifikasi' => ['required', 'digits:6'],
         ]);
 
-        $penarikan = Penarikan::with('nasabah')
-            ->findOrFail($id);
+        try {
+            DB::transaction(function () use ($request, $id) {
+                $penarikan = Penarikan::where('id_penarikan', $id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        if ($penarikan->status !== 'pending') {
-            return back()->withErrors([
-                'status' => 'Penarikan ini sudah diproses.',
-            ]);
+                if (strtolower(trim($penarikan->status)) !== 'pending') {
+                    throw ValidationException::withMessages([
+                        'status' => 'Penarikan ini sudah pernah diproses.',
+                    ]);
+                }
+
+                if (!hash_equals((string) $penarikan->kode_verifikasi, (string) $request->kode_verifikasi)) {
+                    throw ValidationException::withMessages([
+                        'kode_verifikasi' => 'Kode verifikasi salah.',
+                    ]);
+                }
+
+                $nasabah = Nasabah::where('id_pengguna_nasabah', $penarikan->id_pengguna_nasabah)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $nominal = (float) $penarikan->nominal;
+                if ((float) $nasabah->saldo < $nominal) {
+                    throw ValidationException::withMessages([
+                        'nominal' => 'Saldo nasabah tidak mencukupi.',
+                    ]);
+                }
+
+                // Kas dan saldo nasabah diperbarui dalam satu transaksi database.
+                KeuanganService::catat([
+                    'jenis_transaksi' => 'pengeluaran',
+                    'kategori' => 'penarikan_nasabah',
+                    'nominal' => $nominal,
+                    'tanggal_transaksi' => today(),
+                    'keterangan' => 'Pembayaran penarikan nasabah #' . $penarikan->id_penarikan,
+                    'id_user' => Auth::id(),
+                    'id_penarikan' => $penarikan->id_penarikan,
+                ]);
+
+                $nasabah->saldo = (float) $nasabah->saldo - $nominal;
+                $nasabah->save();
+
+                $penarikan->status = 'approved';
+                $penarikan->id_petugas = Auth::id();
+                $penarikan->tanggal_verifikasi = now();
+                $penarikan->save();
+
+                Notifikasi::create([
+                    'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
+                    'judul' => 'Penarikan Berhasil',
+                    'pesan' => 'Penarikan sebesar Rp ' . number_format($nominal, 0, ',', '.') . ' telah dibayarkan oleh petugas.',
+                    'tipe' => 'penarikan',
+                    'dibaca' => false,
+                ]);
+            });
+        } catch (ValidationException $e) {
+            throw $e;
         }
-
-        if ($penarikan->kode_verifikasi !== $request->kode_verifikasi) {
-            return back()->withErrors([
-                'kode_verifikasi' => 'Kode verifikasi salah.',
-            ]);
-        }
-
-        $nasabah = $penarikan->nasabah;
-
-        if (! $nasabah) {
-            return back()->withErrors([
-                'status' => 'Nasabah tidak ditemukan.',
-            ]);
-        }
-
-        if ((float) $nasabah->saldo < (float) $penarikan->nominal) {
-            return back()->withErrors([
-                'nominal' => 'Saldo nasabah tidak mencukupi.',
-            ]);
-        }
-
-        $nasabah->saldo -= $penarikan->nominal;
-        $nasabah->save();
-
-        $penarikan->status = 'approved';
-        $penarikan->id_petugas = Auth::id();
-        $penarikan->tanggal_verifikasi = now();
-        $penarikan->save();
-
-        Notifikasi::create([
-            'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
-            'judul' => 'Penarikan Disetujui',
-            'pesan' => 'Pengajuan penarikan sebesar Rp '.
-                number_format((float) $penarikan->nominal, 0, ',', '.').
-                ' telah disetujui oleh petugas.',
-            'tipe' => 'penarikan',
-            'dibaca' => false,
-        ]);
 
         return redirect()
             ->route('petugas.penarikan.index')
-            ->with('success', 'Penarikan berhasil diverifikasi.');
+            ->with('success', 'Penarikan berhasil diverifikasi. Kas dan saldo nasabah telah diperbarui.');
     }
 }

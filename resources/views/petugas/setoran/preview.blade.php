@@ -26,7 +26,7 @@
 
         <div class="row"><strong>Nasabah</strong><span>{{ $nasabah->nama_lengkap }}</span></div>
         <div class="row"><strong>Jenis Sampah</strong><span>{{ $harga->jenisSampah->nama_sampah ?? 'Jenis Sampah' }}</span></div>
-        <div class="row"><strong>Harga / kg</strong><span>Rp {{ number_format($harga->harga_per_kg, 0, ',', '.') }}</span></div>
+        <div class="row"><strong>Harga / gram</strong><span>Rp {{ number_format(((float) $harga->harga_per_kg / 1000), 2, ',', '.') }}</span></div>
         <div class="row"><strong>Total</strong><span>Rp {{ number_format($total, 0, ',', '.') }}</span></div>
 
         <form method="POST" action="{{ route('petugas.setoran.store') }}">

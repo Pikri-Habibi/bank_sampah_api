@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
@@ -14,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Mengaktifkan autentikasi berbasis sesi untuk API Sanctum
+        $middleware->statefulApi();
+
         // Pengalihan standar Laravel 11 untuk guest & authenticated users
         $middleware->redirectTo(
             guests: '/login',

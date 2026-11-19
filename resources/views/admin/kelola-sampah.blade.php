@@ -356,6 +356,16 @@
             border-color: #2d765d;
         }
 
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-btn:not(:disabled):hover {
+            border-color: #2d765d;
+            color: #2d765d;
+        }
+
         /* =========================
            MODAL
         ========================= */
@@ -826,20 +836,8 @@
                     Memuat data...
                 </div>
 
-                <div class="pagination">
-
-                    <button class="page-btn">
-                        ‹
-                    </button>
-
-                    <button class="page-btn active">
-                        1
-                    </button>
-
-                    <button class="page-btn">
-                        ›
-                    </button>
-
+                <div class="pagination" id="pagination">
+                    <!-- Tombol pagination dibuat melalui JavaScript -->
                 </div>
 
             </div>
@@ -1005,6 +1003,11 @@
         let jenisSampahData = [];
         let hargaData = [];
 
+        const DATA_PER_HALAMAN = 10;
+
+        let halamanAktif = 1;
+        let dataTerfilter = [];
+
 
         /*
         ==========================================
@@ -1067,7 +1070,7 @@
 
                 hargaData = result.data ?? result;
 
-                renderTable(hargaData);
+                filterData();
 
             } catch (error) {
 
@@ -1092,18 +1095,33 @@
         ==========================================
         */
 
-        function renderTable(data) {
+        function renderTable(data = dataTerfilter) {
 
             const tbody = document.getElementById('tableBody');
 
+            // Simpan data hasil pencarian dan filter
+            dataTerfilter = data;
+
             tbody.innerHTML = '';
 
-            if (data.length === 0) {
+            const totalData = dataTerfilter.length;
+
+            const totalHalaman = Math.ceil(
+                totalData / DATA_PER_HALAMAN
+            );
+
+            // Pastikan halaman aktif tidak melebihi jumlah halaman
+            if (halamanAktif > totalHalaman) {
+                halamanAktif = Math.max(1, totalHalaman);
+            }
+
+            // Jika tidak ada data
+            if (totalData === 0) {
 
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="6" class="empty">
-                            Belum ada data harga sampah.
+                            Tidak ada data yang ditemukan.
                         </td>
                     </tr>
                 `;
@@ -1111,11 +1129,25 @@
                 document.getElementById('tableInfo').textContent =
                     'Menampilkan 0 data';
 
+                renderPagination(totalHalaman);
+
                 return;
             }
 
+            // Hitung posisi data yang ditampilkan
+            const indeksAwal =
+                (halamanAktif - 1) * DATA_PER_HALAMAN;
 
-            data.forEach((item, index) => {
+            const indeksAkhir =
+                indeksAwal + DATA_PER_HALAMAN;
+
+            const dataHalaman = dataTerfilter.slice(
+                indeksAwal,
+                indeksAkhir
+            );
+
+            // Tampilkan data sesuai halaman aktif
+            dataHalaman.forEach((item, index) => {
 
                 const jenis = jenisSampahData.find(
                     j => j.id_jenis_sampah == item.id_jenis_sampah
@@ -1124,22 +1156,21 @@
                 const namaSampah =
                     jenis?.nama_sampah ?? 'Tidak diketahui';
 
-
-                const harga = Number(
-                    item.harga_per_kg ?? 0
-                ).toLocaleString('id-ID');
-
+                const harga = (
+                    Number(item.harga_per_kg ?? 0) / 1000
+                ).toLocaleString('id-ID', {
+                    maximumFractionDigits: 4
+                });
 
                 const statusAktif =
                     Number(item.status) === 1;
-
 
                 tbody.innerHTML += `
 
                     <tr>
 
                         <td>
-                            ${index + 1}
+                            ${indeksAwal + index + 1}
                         </td>
 
                         <td class="name">
@@ -1157,15 +1188,11 @@
                         <td>
 
                             <span class="status ${
-                                statusAktif
-                                ? 'active'
-                                : 'inactive'
+                                statusAktif ? 'active' : 'inactive'
                             }">
 
                                 ${
-                                    statusAktif
-                                    ? 'Aktif'
-                                    : 'Nonaktif'
+                                    statusAktif ? 'Aktif' : 'Nonaktif'
                                 }
 
                             </span>
@@ -1204,9 +1231,104 @@
 
             lucide.createIcons();
 
-            document.getElementById('tableInfo').textContent =
-                `Menampilkan 1 - ${data.length} dari ${data.length} data`;
+            // Informasi jumlah data
+            const dataPertama = indeksAwal + 1;
+            const dataTerakhir = Math.min(
+                indeksAkhir,
+                totalData
+            );
 
+            document.getElementById('tableInfo').textContent =
+                `Menampilkan ${dataPertama} - ${dataTerakhir} dari ${totalData} data`;
+
+            // Perbarui tombol pagination
+            renderPagination(totalHalaman);
+        }
+
+        function renderPagination(totalHalaman) {
+
+            const pagination = document.getElementById('pagination');
+
+            pagination.innerHTML = '';
+
+            // Jika hanya ada satu halaman, tombol tidak ditampilkan
+            if (totalHalaman <= 1) {
+                return;
+            }
+
+            // Tombol halaman sebelumnya
+            pagination.innerHTML += `
+                <button
+                    class="page-btn"
+                    onclick="ubahHalaman(${halamanAktif - 1})"
+                    ${halamanAktif === 1 ? 'disabled' : ''}
+                >
+                    ‹
+                </button>
+            `;
+
+            // Maksimal 5 nomor halaman ditampilkan
+            let halamanAwal = Math.max(1, halamanAktif - 2);
+
+            let halamanAkhir = Math.min(
+                totalHalaman,
+                halamanAwal + 4
+            );
+
+            halamanAwal = Math.max(
+                1,
+                halamanAkhir - 4
+            );
+
+            for (
+                let halaman = halamanAwal;
+                halaman <= halamanAkhir;
+                halaman++
+            ) {
+
+                pagination.innerHTML += `
+                    <button
+                        class="page-btn ${
+                            halaman === halamanAktif ? 'active' : ''
+                        }"
+                        onclick="ubahHalaman(${halaman})"
+                    >
+                        ${halaman}
+                    </button>
+                `;
+
+            }
+
+            // Tombol halaman berikutnya
+            pagination.innerHTML += `
+                <button
+                    class="page-btn"
+                    onclick="ubahHalaman(${halamanAktif + 1})"
+                    ${halamanAktif === totalHalaman ? 'disabled' : ''}
+                >
+                    ›
+                </button>
+            `;
+        }
+
+
+        // Pindah halaman
+        function ubahHalaman(halaman) {
+
+            const totalHalaman = Math.ceil(
+                dataTerfilter.length / DATA_PER_HALAMAN
+            );
+
+            if (
+                halaman < 1 ||
+                halaman > totalHalaman
+            ) {
+                return;
+            }
+
+            halamanAktif = halaman;
+
+            renderTable();
         }
 
 
@@ -1260,7 +1382,7 @@
                 return cocokNama && cocokStatus;
 
             });
-
+            halamanAktif = 1;
 
             renderTable(filtered);
 
@@ -1341,7 +1463,7 @@
 
 
             document.getElementById('harga').value =
-                item.harga_per_kg;
+                Number(item.harga_per_kg ?? 0) / 1000;
 
 
             document.getElementById('status').value =
@@ -1386,7 +1508,7 @@
 
             const data = {
                 nama_sampah: namaSampah,
-                harga_per_kg: harga,
+                harga_per_kg: Number(harga) * 1000,
                 status: status
             };
 
@@ -1407,7 +1529,7 @@
                             },
                             body: JSON.stringify({
                                 nama_sampah: namaSampah,
-                                harga_per_kg: harga,
+                                harga_per_kg: Number(harga) * 1000,
                                 status: status
                             })
                         }

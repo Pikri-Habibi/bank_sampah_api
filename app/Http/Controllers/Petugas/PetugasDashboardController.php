@@ -45,6 +45,7 @@ class PetugasDashboardController extends Controller
 
         $totalNasabah = Nasabah::count();
         $totalSaldo = (float) Nasabah::sum('saldo');
+        $saldoKas = (float) (DB::table('saldo_kas')->where('id', 1)->value('saldo_terkini') ?? 0);
 
         $pendingPenarikan = Penarikan::where('status', 'pending')->count();
         $transaksiDisetujui = Setoran::where('status', 'approved')->count();
@@ -156,6 +157,7 @@ class PetugasDashboardController extends Controller
         return view('petugas.dashboard', compact(
             'totalNasabah',
             'totalSaldo',
+            'saldoKas',
             'pendingPenarikan',
             'transaksiDisetujui',
             'setoranPerBulan',

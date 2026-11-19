@@ -290,6 +290,19 @@
         </a>
 
 
+        {{-- MANAJEMEN KEUANGAN --}}
+
+        <a
+            href="{{ route('admin.keuangan.index') }}"
+            class="menu-item {{ request()->routeIs('admin.keuangan.*') ? 'active' : '' }}"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-wallet"></i>
+            </span>
+            <span>Manajemen Keuangan</span>
+        </a>
+
+
         {{-- LAPORAN --}}
 
         <a

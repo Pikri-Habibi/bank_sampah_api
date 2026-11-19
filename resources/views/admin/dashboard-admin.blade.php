@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -24,20 +25,16 @@
             color: #172b27;
         }
 
-
-
-        /* =========================
-           MAIN CONTENT
-        ========================= */
+        /* MAIN CONTENT */
 
         .main {
             margin-left: 230px;
-            padding: 32px;
+            padding: 30px 32px;
             min-height: 100vh;
         }
 
         .page-header {
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
 
         .page-header h1 {
@@ -50,22 +47,16 @@
             font-size: 14px;
         }
 
-        /* =========================
-           ALERT
-        ========================= */
+        /* PERLU PERHATIAN */
 
         .attention {
             border: 1px solid #f2a51a;
             background: #fffaf0;
-
-            border-radius: 9px;
-
+            border-radius: 10px;
             padding: 14px 17px;
-
-            margin-bottom: 17px;
-
+            margin-bottom: 22px;
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             gap: 12px;
         }
 
@@ -78,50 +69,76 @@
             color: #a65300;
             font-size: 13px;
             font-weight: bold;
-            margin-bottom: 7px;
+            margin-bottom: 5px;
         }
 
         .attention-item {
             color: #3d6d5c;
             font-size: 12px;
-            margin-bottom: 4px;
         }
 
-        /* =========================
-           STATISTICS CARDS
-        ========================= */
+        .attention.safe {
+            border-color: #8bd5b3;
+            background: #effaf4;
+        }
+
+        .attention.safe .attention-icon,
+        .attention.safe .attention-title {
+            color: #16784f;
+        }
+
+        /* SECTION HEADER */
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 13px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #263b34;
+        }
+
+        .section-subtitle {
+            font-size: 11px;
+            color: #87918e;
+            margin-top: 4px;
+        }
+
+        /* MAIN STATISTICS */
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin-bottom: 17px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
         }
 
         .stat-card {
             background: white;
-            border-radius: 13px;
-
-            padding: 19px;
-
-            min-height: 125px;
-
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-
+            border-radius: 12px;
+            padding: 18px;
+            min-height: 122px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.045);
             position: relative;
         }
 
         .stat-title {
             color: #68736f;
             font-size: 12px;
-            margin-bottom: 15px;
+            margin-bottom: 17px;
+            padding-right: 35px;
         }
 
         .stat-value {
-            font-size: 25px;
+            font-size: 24px;
             font-weight: bold;
             color: #17212e;
-            margin-bottom: 9px;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
         }
 
         .stat-description {
@@ -129,26 +146,17 @@
             color: #12a36a;
         }
 
-        .stat-description.orange {
-            color: #f08a19;
-        }
-
         .stat-icon {
             position: absolute;
-
-            top: 18px;
-            right: 18px;
-
+            top: 16px;
+            right: 16px;
             width: 32px;
             height: 32px;
-
             border-radius: 9px;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
-            font-size: 17px;
+            font-size: 15px;
         }
 
         .icon-blue {
@@ -166,59 +174,78 @@
             color: #f18b20;
         }
 
-        /* STATUS AMAN */
-        .attention.safe {
-            border-color: #8bd5b3;
-            background: #effaf4;
+        /* SECONDARY STATISTICS */
+
+        .secondary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 26px;
         }
 
-        .attention.safe .attention-icon {
-            color: #16a56b;
+        .secondary-stat {
+            background: white;
+            border-radius: 11px;
+            padding: 15px 18px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
         }
 
-        .attention.safe .attention-title {
-            color: #16784f;
+        .secondary-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 15px;
         }
 
-        .attention.safe .attention-item {
-            color: #3d6d5c;
+        .secondary-label {
+            color: #7a8783;
+            font-size: 11px;
+            margin-bottom: 5px;
         }
 
-        /* =========================
-           CHARTS
-        ========================= */
+        .secondary-value {
+            font-size: 19px;
+            font-weight: bold;
+            color: #263b34;
+        }
+
+        /* CHARTS */
 
         .charts-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 16px;
-            margin-bottom: 17px;
+            margin-bottom: 23px;
         }
 
         .chart-card {
             background: white;
-            border-radius: 13px;
-
-            padding: 19px;
-
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.045);
+            min-width: 0;
         }
 
         .chart-title {
             font-size: 14px;
             font-weight: bold;
-            margin-bottom: 22px;
+            margin-bottom: 24px;
         }
 
         /* BAR CHART */
 
         .bar-chart {
-            height: 115px;
-
+            height: 145px;
             display: flex;
             align-items: flex-end;
             justify-content: space-around;
-
             border-bottom: 1px solid #e9eeec;
         }
 
@@ -229,10 +256,12 @@
             justify-content: flex-end;
             align-items: center;
             gap: 7px;
+            flex: 1;
         }
 
         .bar {
-            width: 25px;
+            width: 22px;
+            max-width: 65%;
             background: #4eb17f;
             border-radius: 4px 4px 0 0;
         }
@@ -247,81 +276,59 @@
             margin-bottom: -19px;
         }
 
-        /* LINE CHART */
+        /* WASTE TYPE CHART */
 
-        .line-chart {
-            height: 115px;
-            position: relative;
-            border-bottom: 1px solid #e9eeec;
+        .waste-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
         }
 
-        .line-grid {
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: #edf1ef;
-        }
-
-        .grid-1 {
-            top: 20%;
-        }
-
-        .grid-2 {
-            top: 50%;
-        }
-
-        .grid-3 {
-            top: 80%;
-        }
-
-        .line {
-            position: absolute;
-            left: 7%;
-            right: 7%;
-            top: 20px;
-            height: 75px;
-        }
-
-        .line svg {
+        .waste-item {
             width: 100%;
-            height: 100%;
-            overflow: visible;
         }
 
-        .line-path {
-            fill: none;
-            stroke: #4eb17f;
-            stroke-width: 2;
-        }
-
-        .line-point {
-            fill: #4eb17f;
-        }
-
-        .line-labels {
+        .waste-header {
             display: flex;
             justify-content: space-between;
-
-            margin-top: 8px;
-            padding: 0 8px;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 7px;
         }
 
-        .line-labels span {
+        .waste-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: #30433d;
+        }
+
+        .waste-value {
             font-size: 10px;
-            color: #7e8986;
+            color: #7a8783;
+            text-align: right;
         }
 
-        /* =========================
-           TRANSACTIONS
-        ========================= */
+        .waste-progress {
+            width: 100%;
+            height: 9px;
+            background: #edf2ef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .waste-progress-bar {
+            height: 100%;
+            background: #4eb17f;
+            border-radius: 10px;
+            min-width: 2px;
+        }
+
+        /* TRANSACTIONS */
 
         .transaction-card {
             background: white;
-            border-radius: 13px;
-
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.045);
             overflow: hidden;
         }
 
@@ -329,9 +336,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-
             padding: 19px;
-
             border-bottom: 1px solid #edf1ef;
         }
 
@@ -347,6 +352,10 @@
             font-weight: bold;
         }
 
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -358,21 +367,18 @@
 
         th {
             text-align: left;
-
             padding: 12px 19px;
-
             font-size: 10px;
             font-weight: normal;
-
             color: #697671;
+            white-space: nowrap;
         }
 
         td {
             padding: 14px 19px;
-
             font-size: 11px;
-
             border-top: 1px solid #edf1ef;
+            white-space: nowrap;
         }
 
         .customer {
@@ -391,17 +397,9 @@
 
         .badge {
             display: inline-block;
-
             padding: 5px 10px;
-
             border-radius: 20px;
-
             font-size: 9px;
-        }
-
-        .badge-pending {
-            background: #fff3e4;
-            color: #ef8a18;
         }
 
         .badge-approved {
@@ -409,102 +407,21 @@
             color: #20a269;
         }
 
-        /* =========================
-        WASTE TYPE CHART
-        ========================= */
+        /* RESPONSIVE */
 
-        .waste-row {
-            display: grid;
-            grid-template-columns: 100px 1fr 70px;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .waste-bar-wrapper {
-            height: 12px;
-            background: #edf3f0;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .waste-bar {
-            height: 100%;
-            background: #4eb17f;
-            border-radius: 10px;
-            min-width: 2px;
-        }
-
-        .waste-value {
-            font-size: 10px;
-            color: #65716d;
-            text-align: right;
-            font-weight: 600;
-        }
-
-        .waste-chart {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        .waste-item {
-            width: 100%;
-        }
-
-        .waste-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 7px;
-        }
-
-        .waste-name {
-            font-size: 12px;
-            font-weight: bold;
-            color: #30433d;
-        }
-
-        .waste-value {
-            font-size: 10px;
-            color: #7a8783;
-        }
-
-        .waste-progress {
-            width: 100%;
-            height: 9px;
-            background: #edf2ef;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .waste-progress-bar {
-            height: 100%;
-            background: #4eb17f;
-            border-radius: 10px;
-            min-width: 2px;
-        }
-
-        /* =========================
-           RESPONSIVE
-        ========================= */
-
-        @media (max-width: 1000px) {
-
+        @media (max-width: 1200px) {
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+        }
 
+        @media (max-width: 1000px) {
             .charts-grid {
                 grid-template-columns: 1fr;
             }
         }
 
         @media (max-width: 700px) {
-
-            .sidebar {
-                width: 190px;
-            }
-
             .main {
                 margin-left: 190px;
                 padding: 20px;
@@ -514,16 +431,12 @@
                 grid-template-columns: 1fr;
             }
 
+            .secondary-stats {
+                grid-template-columns: 1fr;
+            }
+
             .page-header h1 {
                 font-size: 23px;
-            }
-
-            table {
-                min-width: 650px;
-            }
-
-            .transaction-card {
-                overflow-x: auto;
             }
         }
     </style>
@@ -531,37 +444,18 @@
 
 <body>
 
-    <!-- =========================
-         SIDEBAR
-    ========================== -->
-
     @include('layouts.sidebar-admin')
-
-    <!-- =========================
-         MAIN CONTENT
-    ========================== -->
 
     <main class="main">
 
         <!-- HEADER -->
 
         <div class="page-header">
-
-            <h1>
-                Dashboard Admin
-            </h1>
-
-            <p>
-                Ringkasan aktivitas Bank Sampah Griya Ayu
-            </p>
-
+            <h1>Dashboard Admin</h1>
+            <p>Ringkasan aktivitas Bank Sampah Griya Ayu</p>
         </div>
 
-
-
-        <!-- =========================
-             PERLU PERHATIAN
-        ========================== -->
+        <!-- PERLU PERHATIAN -->
 
         <div class="attention {{ $penarikanMenunggu == 0 ? 'safe' : '' }}">
 
@@ -574,189 +468,170 @@
             </div>
 
             <div>
-
                 @if ($penarikanMenunggu > 0)
-
-                    <div class="attention-title">
-                        Perlu Perhatian
-                    </div>
+                    <div class="attention-title">Perlu Perhatian</div>
 
                     <div class="attention-item">
                         {{ $penarikanMenunggu }} penarikan menunggu diproses →
                     </div>
-
                 @else
-
-                    <div class="attention-title">
-                        Semua Aman
-                    </div>
+                    <div class="attention-title">Semua Aman</div>
 
                     <div class="attention-item">
                         Tidak ada pengajuan yang perlu diproses.
                     </div>
-
                 @endif
-
             </div>
 
         </div>
 
+        <!-- RINGKASAN UTAMA -->
 
-
-        <!-- =========================
-             STATISTICS
-        ========================== -->
+        <div class="section-header">
+            <div>
+                <div class="section-title">Ringkasan Utama</div>
+                <div class="section-subtitle">
+                    Kondisi keuangan dan operasional bank sampah
+                </div>
+            </div>
+        </div>
 
         <div class="stats-grid">
 
-            <!-- CARD 1 -->
+            <!-- KAS BANK SAMPAH -->
 
             <div class="stat-card">
-
-                <div class="stat-title">
-                    Total Nasabah Aktif
-                </div>
+                <div class="stat-title">Kas Bank Sampah</div>
 
                 <div class="stat-value">
-                    {{ $totalNasabahAktif }}
+                    Rp {{ number_format($saldoKas, 0, ',', '.') }}
                 </div>
 
-                <div class="stat-description">
-                    nasabah terdaftar
-                </div>
+                <div class="stat-description">uang tunai tersedia</div>
 
-                <div class="stat-icon icon-blue">
-                    ♧
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-wallet"></i>
                 </div>
-
             </div>
 
-
-            <!-- CARD 2 -->
+            <!-- SALDO NASABAH -->
 
             <div class="stat-card">
+                <div class="stat-title">Total Saldo Nasabah</div>
 
-                <div class="stat-title">
-                    Total Sampah Terkumpul
+                <div class="stat-value">
+                    Rp {{ number_format($totalSaldoNasabah, 0, ',', '.') }}
                 </div>
+
+                <div class="stat-description">hak saldo seluruh nasabah</div>
+
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+
+            <!-- BERAT SAMPAH -->
+
+            <div class="stat-card">
+                <div class="stat-title">Sampah Terkumpul</div>
 
                 <div class="stat-value">
                     {{ number_format($totalBeratSampah, 0, ',', '.') }} gram
                 </div>
 
-                <div class="stat-description">
-                    total berat seluruh setoran
-                </div>
+                <div class="stat-description">total berat seluruh setoran</div>
 
                 <div class="stat-icon icon-orange">
-                    ♻
+                    <i class="fa-solid fa-recycle"></i>
                 </div>
-
             </div>
 
-
-            <!-- CARD 3 -->
-
-            <div class="stat-card">
-
-                <div class="stat-title">
-                    Total Petugas Aktif
-                </div>
-
-                <div class="stat-value">
-                    {{ $totalPetugasAktif }}
-                </div>
-
-                <div class="stat-description">
-                    petugas aktif
-                </div>
-
-                <div class="stat-icon icon-orange">
-                    ▣
-                </div>
-
-            </div>
-
-
-            <!-- CARD 4 -->
+            <!-- NILAI SETORAN -->
 
             <div class="stat-card">
-
-                <div class="stat-title">
-                    Total Nilai Setoran
-                </div>
+                <div class="stat-title">Total Nilai Setoran</div>
 
                 <div class="stat-value">
                     Rp {{ number_format($totalPendapatan, 0, ',', '.') }}
                 </div>
 
-                <div class="stat-description">
-                    total nilai transaksi
-                </div>
+                <div class="stat-description">total nilai transaksi</div>
 
                 <div class="stat-icon icon-green">
-                    ↗
+                    <i class="fa-solid fa-arrow-trend-up"></i>
                 </div>
-
-            </div>
-
-
-            <!-- CARD 5 -->
-
-            <div class="stat-card">
-
-                <div class="stat-title">
-                    Penarikan Pending
-                </div>
-
-                <div class="stat-value">
-                    {{ $penarikanMenunggu }}
-                </div>
-
-                <div class="stat-description">
-                    perlu diproses
-                </div>
-
-                <div class="stat-icon icon-green">
-                    ↓
-                </div>
-
-            </div>
-
-
-            <!-- CARD 6 -->
-
-            <div class="stat-card">
-
-                <div class="stat-title">
-                    Transaksi Disetujui
-                </div>
-
-                <div class="stat-value">
-                    {{ $transaksiDisetujui }}
-                </div>
-
-                <div class="stat-description">
-                    sudah divalidasi
-                </div>
-
-                <div class="stat-icon icon-green">
-                    ✓
-                </div>
-
             </div>
 
         </div>
 
+        <!-- STATISTIK PENGGUNA DAN TRANSAKSI -->
 
+        <div class="section-header">
+            <div>
+                <div class="section-title">Statistik Aktivitas</div>
+                <div class="section-subtitle">
+                    Ringkasan pengguna dan transaksi
+                </div>
+            </div>
+        </div>
 
-        <!-- =========================
-             CHARTS
-        ========================== -->
+        <div class="secondary-stats">
+
+            <div class="secondary-stat">
+                <div class="secondary-icon icon-blue">
+                    <i class="fa-solid fa-user-group"></i>
+                </div>
+
+                <div>
+                    <div class="secondary-label">Nasabah Aktif</div>
+                    <div class="secondary-value">
+                        {{ $totalNasabahAktif }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="secondary-stat">
+                <div class="secondary-icon icon-orange">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+
+                <div>
+                    <div class="secondary-label">Petugas Aktif</div>
+                    <div class="secondary-value">
+                        {{ $totalPetugasAktif }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="secondary-stat">
+                <div class="secondary-icon icon-green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div>
+                    <div class="secondary-label">Setoran Berhasil</div>
+                    <div class="secondary-value">
+                        {{ $transaksiDisetujui }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- GRAFIK -->
+
+        <div class="section-header">
+            <div>
+                <div class="section-title">Statistik Bank Sampah</div>
+                <div class="section-subtitle">
+                    Perkembangan setoran dan jenis sampah
+                </div>
+            </div>
+        </div>
 
         <div class="charts-grid">
 
-            <!-- BAR CHART -->
+            <!-- GRAFIK NILAI SETORAN -->
 
             <div class="chart-card">
 
@@ -771,11 +646,12 @@
                     @endphp
 
                     @foreach ($grafikBulan as $index => $bulan)
+
                         @php
                             $nilai = $grafikNilaiSetoran[$index] ?? 0;
 
                             $tinggi = $nilaiMaksimal > 0
-                                ? ($nilai / $nilaiMaksimal) * 90
+                                ? ($nilai / $nilaiMaksimal) * 110
                                 : 0;
                         @endphp
 
@@ -792,15 +668,14 @@
                             </span>
 
                         </div>
+
                     @endforeach
 
                 </div>
 
             </div>
 
-
-
-            <!-- LINE CHART -->
+            <!-- GRAFIK BERAT SAMPAH -->
 
             <div class="chart-card">
 
@@ -811,13 +686,16 @@
                 <div class="waste-chart">
 
                     @foreach ($namaSampah as $index => $nama)
+
                         @php
                             $berat = $beratSampah[$index] ?? 0;
 
-                            // Target 1 ton = 1.000.000 gram
                             $targetGram = 1000000;
 
-                            $persentase = min(($berat / $targetGram) * 100, 100);
+                            $persentase = min(
+                                ($berat / $targetGram) * 100,
+                                100
+                            );
                         @endphp
 
                         <div class="waste-item">
@@ -835,16 +713,21 @@
                             </div>
 
                             <div class="waste-progress">
-
                                 <div
                                     class="waste-progress-bar"
                                     style="width: {{ $persentase }}%;"
                                 ></div>
-
                             </div>
 
                         </div>
+
                     @endforeach
+
+                    @if (count($namaSampah) === 0)
+                        <div style="text-align:center; color:#87918e; font-size:12px; padding:25px 0;">
+                            Belum ada data sampah.
+                        </div>
+                    @endif
 
                 </div>
 
@@ -852,11 +735,7 @@
 
         </div>
 
-
-
-        <!-- =========================
-            TRANSAKSI TERBARU
-        ========================= -->
+        <!-- TRANSAKSI TERBARU -->
 
         <div class="transaction-card">
 
@@ -872,106 +751,84 @@
 
             </div>
 
+            <div class="table-wrapper">
 
-            <table>
+                <table>
 
-                <thead>
-
-                    <tr>
-
-                        <th>
-                            No. Transaksi
-                        </th>
-
-                        <th>
-                            Nasabah
-                        </th>
-
-                        <th>
-                            Tanggal
-                        </th>
-
-                        <th>
-                            Nilai
-                        </th>
-
-                        <th>
-                            Status
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody>
-
-                    @forelse ($setoranTerbaru as $setoran)
-
-                        @php
-                            $nilaiSetoran = $setoran->detailSetoran->sum(function ($detail) {
-                                return (float) $detail->total_berat
-                                    * (float) $detail->harga_per_kg;
-                            });
-
-                            $nomorTransaksi = 'TRX-' .
-                                date('Ymd', strtotime($setoran->tgl_setoran)) .
-                                '-' .
-                                str_pad($setoran->id_setoran, 3, '0', STR_PAD_LEFT);
-                        @endphp
-
+                    <thead>
                         <tr>
-
-                            <td>
-                                {{ $nomorTransaksi }}
-                            </td>
-
-                            <td class="customer">
-                                {{ $setoran->nasabah->user->name ?? 'Tidak diketahui' }}
-                            </td>
-
-                            <td class="date">
-                                {{ date('d-m-Y', strtotime($setoran->tgl_setoran)) }}
-                            </td>
-
-                            <td class="transaction-value">
-                                Rp {{ number_format($nilaiSetoran, 0, ',', '.') }}
-                            </td>
-
-                            <td>
-
-                                <span class="badge badge-approved">
-                                    Disetujui
-                                </span>
-
-                            </td>
-
+                            <th>No. Transaksi</th>
+                            <th>Nasabah</th>
+                            <th>Tanggal</th>
+                            <th>Nilai</th>
+                            <th>Status</th>
                         </tr>
+                    </thead>
 
-                    @empty
+                    <tbody>
 
-                        <tr>
+                        @forelse ($setoranTerbaru as $setoran)
 
-                            <td
-                                colspan="5"
-                                style="
-                                    text-align: center;
-                                    color: #7b8783;
-                                    padding: 25px 19px;
-                                "
-                            >
-                                Belum ada transaksi setoran.
-                            </td>
+                            @php
+                                $nilaiSetoran = $setoran->detailSetoran->sum(function ($detail) {
+                                    return (float) $detail->total_berat
+                                        * (float) $detail->harga_per_kg;
+                                });
 
-                        </tr>
+                                $nomorTransaksi = 'TRX-' .
+                                    date('Ymd', strtotime($setoran->tgl_setoran)) .
+                                    '-' .
+                                    str_pad($setoran->id_setoran, 3, '0', STR_PAD_LEFT);
+                            @endphp
 
-                    @endforelse
+                            <tr>
 
-                </tbody>
+                                <td>
+                                    {{ $nomorTransaksi }}
+                                </td>
 
-            </table>
+                                <td class="customer">
+                                    {{ $setoran->nasabah->user->name ?? 'Tidak diketahui' }}
+                                </td>
+
+                                <td class="date">
+                                    {{ date('d-m-Y', strtotime($setoran->tgl_setoran)) }}
+                                </td>
+
+                                <td class="transaction-value">
+                                    Rp {{ number_format($nilaiSetoran, 0, ',', '.') }}
+                                </td>
+
+                                <td>
+                                    <span class="badge badge-approved">
+                                        Disetujui
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        @empty
+
+                            <tr>
+                                <td
+                                    colspan="5"
+                                    style="text-align:center; color:#7b8783; padding:25px 19px;"
+                                >
+                                    Belum ada transaksi setoran.
+                                </td>
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </div>
+
+    </main>
 
 </body>
 </html>

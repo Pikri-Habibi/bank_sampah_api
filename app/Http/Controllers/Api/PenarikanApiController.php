@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Nasabah;
 use App\Models\Penarikan;
+use App\Services\KeuanganService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -128,70 +129,60 @@ class PenarikanApiController extends Controller
         $user = $request->user();
 
         if (!$user || strtolower($user->role) !== 'petugas') {
-            return response()->json([
-                'message' => 'Akses hanya untuk petugas.',
-            ], 403);
+            return response()->json(['message' => 'Akses hanya untuk petugas.'], 403);
         }
 
         $petugas = $user->petugas;
-
         if (!$petugas) {
-            return response()->json([
-                'message' => 'Profil petugas tidak ditemukan.',
-            ], 403);
+            return response()->json(['message' => 'Profil petugas tidak ditemukan.'], 403);
         }
 
         $validated = $request->validate([
             'status' => ['required', 'in:Disetujui,Ditolak'],
+            'kode_verifikasi' => ['required_if:status,Disetujui', 'nullable', 'digits:6'],
         ]);
 
         try {
-            $hasil = DB::transaction(function () use (
-                $validated,
-                $id,
-                $petugas
-            ) {
+            $hasil = DB::transaction(function () use ($validated, $id, $petugas) {
                 $penarikan = Penarikan::where('id_penarikan', $id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
                 if (strtolower(trim($penarikan->status)) !== 'pending') {
-                    return [
-                        'success' => false,
-                        'status_code' => 422,
-                        'message' => 'Pengajuan ini sudah diproses.',
-                    ];
+                    return ['success' => false, 'status_code' => 422, 'message' => 'Pengajuan ini sudah diproses.'];
                 }
 
-                $nasabah = Nasabah::where(
-                    'id_pengguna_nasabah',
-                    $penarikan->id_pengguna_nasabah
-                )->lockForUpdate()->first();
+                $nasabah = Nasabah::where('id_pengguna_nasabah', $penarikan->id_pengguna_nasabah)
+                    ->lockForUpdate()
+                    ->first();
 
                 if (!$nasabah) {
-                    return [
-                        'success' => false,
-                        'status_code' => 404,
-                        'message' => 'Data nasabah tidak ditemukan.',
-                    ];
+                    return ['success' => false, 'status_code' => 404, 'message' => 'Data nasabah tidak ditemukan.'];
                 }
 
+                $disetujui = $validated['status'] === 'Disetujui';
                 $nominal = (float) $penarikan->nominal;
-                $saldo = (float) $nasabah->saldo;
 
-                if (
-                    $validated['status'] === 'Disetujui'
-                    && $saldo < $nominal
-                ) {
-                    return [
-                        'success' => false,
-                        'status_code' => 422,
-                        'message' => 'Saldo nasabah tidak mencukupi.',
-                    ];
-                }
+                if ($disetujui) {
+                    if (!hash_equals((string) $penarikan->kode_verifikasi, (string) $validated['kode_verifikasi'])) {
+                        return ['success' => false, 'status_code' => 422, 'message' => 'Kode verifikasi salah.'];
+                    }
 
-                if ($validated['status'] === 'Disetujui') {
-                    $nasabah->saldo = $saldo - $nominal;
+                    if ((float) $nasabah->saldo < $nominal) {
+                        return ['success' => false, 'status_code' => 422, 'message' => 'Saldo nasabah tidak mencukupi.'];
+                    }
+
+                    KeuanganService::catat([
+                        'jenis_transaksi' => 'pengeluaran',
+                        'kategori' => 'penarikan_nasabah',
+                        'nominal' => $nominal,
+                        'tanggal_transaksi' => today(),
+                        'keterangan' => 'Pembayaran penarikan nasabah #' . $penarikan->id_penarikan,
+                        'id_user' => $petugas->user_id,
+                        'id_penarikan' => $penarikan->id_penarikan,
+                    ]);
+
+                    $nasabah->saldo = (float) $nasabah->saldo - $nominal;
                     $nasabah->save();
                 }
 
@@ -200,20 +191,12 @@ class PenarikanApiController extends Controller
                 $penarikan->tanggal_verifikasi = now();
                 $penarikan->save();
 
-                $disetujui = $validated['status'] === 'Disetujui';
-
                 DB::table('notifikasi_nasabah')->insert([
                     'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
-                    'judul' => $disetujui
-                        ? 'Penarikan Disetujui'
-                        : 'Penarikan Ditolak',
+                    'judul' => $disetujui ? 'Penarikan Berhasil' : 'Penarikan Ditolak',
                     'pesan' => $disetujui
-                        ? 'Penarikan sebesar Rp'
-                            . number_format($nominal, 0, ',', '.')
-                            . ' telah disetujui petugas.'
-                        : 'Pengajuan penarikan sebesar Rp'
-                            . number_format($nominal, 0, ',', '.')
-                            . ' ditolak oleh petugas.',
+                        ? 'Penarikan sebesar Rp' . number_format($nominal, 0, ',', '.') . ' telah dibayarkan oleh petugas.'
+                        : 'Pengajuan penarikan sebesar Rp' . number_format($nominal, 0, ',', '.') . ' ditolak oleh petugas.',
                     'tipe' => 'penarikan',
                     'dibaca' => false,
                     'created_at' => now(),
@@ -224,9 +207,7 @@ class PenarikanApiController extends Controller
                     DB::table('notifikasi_nasabah')->insert([
                         'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                         'judul' => 'Saldo Berkurang',
-                        'pesan' => 'Saldo Anda telah berkurang sebesar Rp'
-                            . number_format($nominal, 0, ',', '.')
-                            . ' karena penarikan disetujui.',
+                        'pesan' => 'Saldo Anda telah berkurang sebesar Rp' . number_format($nominal, 0, ',', '.') . ' karena penarikan berhasil dibayarkan.',
                         'tipe' => 'saldo',
                         'dibaca' => false,
                         'created_at' => now(),
@@ -239,29 +220,27 @@ class PenarikanApiController extends Controller
                     'status' => $penarikan->status,
                     'saldo_baru' => (float) $nasabah->saldo,
                     'id_penarikan' => $penarikan->id_penarikan,
+                    'kas_baru' => (float) DB::table('saldo_kas')->where('id', 1)->value('saldo_terkini'),
                 ];
             });
 
             if (!$hasil['success']) {
-                return response()->json([
-                    'message' => $hasil['message'],
-                ], $hasil['status_code']);
+                return response()->json(['message' => $hasil['message']], $hasil['status_code']);
             }
 
             return response()->json([
                 'message' => $hasil['status'] === 'Disetujui'
-                    ? 'Penarikan berhasil disetujui.'
+                    ? 'Penarikan berhasil diverifikasi dan dicatat sebagai pengeluaran kas.'
                     : 'Pengajuan penarikan berhasil ditolak.',
                 'data' => [
                     'id_penarikan' => $hasil['id_penarikan'],
                     'status' => $hasil['status'],
                     'saldo_baru' => $hasil['saldo_baru'],
+                    'kas_baru' => $hasil['kas_baru'],
                 ],
             ]);
         } catch (ModelNotFoundException $e) {
-            return response()->json([
-                'message' => 'Pengajuan penarikan tidak ditemukan.',
-            ], 404);
+            return response()->json(['message' => 'Pengajuan penarikan tidak ditemukan.'], 404);
         }
     }
 

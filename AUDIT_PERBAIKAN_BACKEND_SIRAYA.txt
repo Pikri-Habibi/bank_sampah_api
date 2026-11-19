@@ -1,0 +1,65 @@
+AUDIT & PERBAIKAN BACKEND SIRAYA
+================================
+
+Perubahan dalam paket ini
+-------------------------
+1. Proteksi API Admin
+   - Endpoint dashboard Admin, CRUD jenis/harga sampah, CRUD pengguna,
+     serta notifikasi Admin sekarang berada di middleware auth:sanctum + role:admin.
+   - Endpoint laporan Admin tetap memakai middleware yang sama.
+
+2. Proteksi halaman web berdasarkan role
+   - Route Admin dibatasi role:admin.
+   - Route Petugas dibatasi role:petugas.
+   - Route Nasabah dibatasi role:nasabah.
+   - Seluruh route tersebut tetap berada di dalam middleware auth.
+
+3. Konsistensi harga sampah per gram
+   - Database lama tetap menggunakan kolom harga_per_kg agar data historis
+     dan perhitungan setoran yang sudah ada tidak perlu dimigrasikan.
+   - Halaman Kelola Sampah menerima harga per gram dan mengonversi ke nilai
+     per kg (x 1.000) sebelum mengirim ke API.
+   - Tabel Kelola Sampah menampilkan harga per gram (harga_per_kg / 1.000).
+   - Halaman harga Nasabah menampilkan harga per gram.
+   - Preview setoran Petugas menampilkan harga per gram.
+
+4. Penjualan ke Bank Sampah Induk di Manajemen Keuangan
+   - Form memasukkan harga per gram.
+   - Backend mengonversi harga per gram ke harga per kg untuk penyimpanan
+     dan menghitung subtotal dari berat_kg x harga_per_kg.
+   - Riwayat menampilkan kembali harga per gram.
+
+Catatan penting
+---------------
+- Struktur database tidak diubah dan tidak ada migration baru.
+- Nilai harga_per_kg yang sudah tersimpan tidak diubah.
+- API harga masih memakai nama field harga_per_kg dan mengembalikan nilai
+  per kg. Klien Flutter harus mengonversi /1.000 untuk tampilan per gram,
+  dan mengirim nilai per kg jika mengubah endpoint CRUD ini.
+- Endpoint API Admin kini memerlukan Bearer token Sanctum dengan user role
+  admin. Aplikasi web memakai session login dan role middleware.
+- Paket tidak menyertakan .env, .git, vendor, atau file log/cache runtime.
+
+Validasi yang dilakukan
+-----------------------
+- php -l berhasil untuk seluruh file PHP di app, routes, dan database.
+- php artisan route:list tidak dapat diselesaikan di lingkungan audit karena
+  ekstensi PHP DOM tidak tersedia (DOMDocument).
+- php artisan view:cache juga terhalang ekstensi DOM yang sama.
+- php artisan test tidak dapat dijalankan karena ekstensi PHP DOM, mbstring,
+  dan xmlwriter tidak tersedia di lingkungan audit.
+- Karena itu, paket ini perlu diuji di mesin Laragon pengguna, termasuk login
+  role Admin/Petugas/Nasabah, fetch halaman Kelola Sampah, CRUD harga, setoran,
+  penjualan induk, dan akses API memakai token.
+
+Pemasangan
+----------
+1. Backup folder project dan database terlebih dahulu.
+2. Ekstrak isi ZIP ke folder bank_sampah_api, izinkan overwrite file.
+3. Jangan menimpa .env lokal.
+4. Jalankan composer install hanya jika folder vendor lokal belum tersedia.
+5. Jalankan php artisan optimize:clear.
+6. Jalankan php artisan route:list. Jika berhasil, periksa middleware route.
+7. Jalankan php artisan serve dan lakukan pengujian manual.
+
+Jangan gunakan data saldo simulasi sebagai saldo pembukaan produksi.
