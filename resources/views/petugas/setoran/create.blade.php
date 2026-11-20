@@ -728,19 +728,17 @@
         |
         */
 
-        const jenisSampah = @json(
+        const jenisSampah = {{ Illuminate\Support\Js::from(
             $jenisSampah->map(function ($jenis) {
-
                 $harga = $jenis->harga->first();
 
                 return [
                     'id' => $jenis->id_jenis_sampah,
                     'nama' => $jenis->nama_sampah,
-                    'harga' => $harga ? (float) $harga->harga_per_kg : 0
+                    'harga' => $harga ? (float) $harga->harga_per_kg : 0,
                 ];
-
             })->values()
-        );
+        ) }};
 
 
         /*

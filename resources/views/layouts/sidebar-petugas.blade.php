@@ -1,3 +1,4 @@
+
 <style>
     .sidebar {
         width: 230px;
@@ -12,14 +13,27 @@
         padding: 24px 18px;
         box-sizing: border-box;
         z-index: 1000;
-
-        /* Tambahan */
         font-family: 'Segoe UI', Arial, sans-serif;
     }
 
+    /* LOGO */
     .brand-icon {
-        font-size: 30px;
-        line-height: 1;
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
+        background: white;
+        border-radius: 8px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .brand-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
     }
 
     .sidebar-header {
@@ -40,7 +54,7 @@
     }
 
     .menu-title {
-        margin-top:0px;
+        margin-top: 0;
         font-size: 11px;
         color: #8fb7ad;
         margin-bottom: 12px;
@@ -124,87 +138,101 @@
         color: rgb(235, 0, 0);
     }
 
+    /* =====================================================
+       RESPONSIVE SIDEBAR PETUGAS
+    ===================================================== */
 
-@media (max-width: 768px) {
-    .sidebar {
-        width: 64px !important;
-        height: 100vh;
-        min-height: 100vh;
-        padding: 16px 10px;
-        align-items: center;
-        overflow-x: hidden;
-        overflow-y: auto;
-    }
+    @media (max-width: 768px) {
 
-    .sidebar-header {
-        justify-content: center;
-        gap: 0;
-        width: 100%;
-        margin-bottom: 28px;
-    }
+        .sidebar {
+            width: 64px !important;
+            height: 100vh;
+            min-height: 100vh;
+            padding: 16px 10px;
+            align-items: center;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
 
-    .sidebar-header > div:last-child {
-        display: none;
-    }
+        /* Header */
+        .sidebar-header {
+            justify-content: center;
+            gap: 0;
+            width: 100%;
+            margin-bottom: 28px;
+        }
 
-    .sidebar-menu {
-        width: 100%;
-    }
+        .sidebar-header > div:last-child {
+            display: none;
+        }
 
-    .sidebar-menu .menu-title {
-        display: none;
-    }
+        .sidebar-header .brand-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+        }
 
-    .sidebar-menu .menu-item {
-        width: 44px;
-        box-sizing: border-box;
-        justify-content: center;
-        padding: 12px;
-        gap: 0;
-        margin-left: auto;
-        margin-right: auto;
-    }
+        /* Menu */
+        .sidebar-menu {
+            width: 100%;
+        }
 
-    .sidebar-menu .menu-item > span:not(.menu-icon) {
-        display: none;
-    }
+        .sidebar-menu .menu-title {
+            display: none;
+        }
 
-    .sidebar-menu .menu-icon {
-        width: 20px;
-        min-width: 20px;
-        font-size: 14px;
-    }
+        .sidebar-menu .menu-item {
+            width: 44px;
+            box-sizing: border-box;
+            justify-content: center;
+            padding: 12px;
+            gap: 0;
+            margin-left: auto;
+            margin-right: auto;
+        }
 
-    .sidebar-bottom {
-        width: 100%;
-    }
+        .sidebar-menu .menu-item > span:not(.menu-icon) {
+            display: none;
+        }
 
-    .sidebar-bottom .user-info {
-        justify-content: center;
-        gap: 0;
-    }
+        .sidebar-menu .menu-icon {
+            width: 20px;
+            min-width: 20px;
+            font-size: 14px;
+        }
 
-    .sidebar-bottom .user-info > div:last-child {
-        display: none;
-    }
+        /* User dan Logout */
+        .sidebar-bottom {
+            width: 100%;
+        }
 
-    .sidebar-bottom .logout-petugas {
-        width: 100%;
-        margin-left: 0;
-        justify-content: center;
-    }
+        .sidebar-bottom .user-info {
+            justify-content: center;
+            gap: 0;
+        }
 
-    .sidebar-bottom .logout-petugas span {
-        display: none;
-    }
+        .sidebar-bottom .user-info > div:last-child {
+            display: none;
+        }
 
-    .sidebar ~ .main,
-    .sidebar ~ main {
-        margin-left: 64px !important;
-        padding: 20px 16px;
-        min-width: 0;
+        .sidebar-bottom .logout-petugas {
+            width: 100%;
+            margin-left: 0;
+            justify-content: center;
+        }
+
+        .sidebar-bottom .logout-petugas span {
+            display: none;
+        }
+
+        /* Konten halaman */
+        .sidebar ~ .main,
+        .sidebar ~ main {
+            margin-left: 64px !important;
+            padding: 20px 16px;
+            min-width: 0;
+        }
     }
-}
 
 </style>
 
@@ -216,7 +244,10 @@
     <div class="sidebar-header">
 
         <div class="brand-icon">
-            <i class="fa-solid fa-building-columns"></i>
+            <img
+                src="{{ asset('assets/images/logo-griya-ayu-sidebar.png') }}"
+                alt="Logo Bank Sampah Griya Ayu"
+            >
         </div>
 
         <div>

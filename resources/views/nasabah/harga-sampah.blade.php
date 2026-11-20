@@ -189,8 +189,8 @@
                         <div class="harga-nilai">
 
                             Rp {{ number_format(
-                                $harga->harga_per_kg,
-                                0,
+                                ((float) $harga->harga_per_kg / 1000),
+                                2,
                                 ',',
                                 '.'
                             ) }}

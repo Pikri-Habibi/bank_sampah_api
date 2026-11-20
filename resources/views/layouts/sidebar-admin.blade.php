@@ -16,8 +16,23 @@
     }
 
     .brand-icon {
-        font-size: 30px;
-        line-height: 1;
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
+        background: white;
+        border-radius: 0;
+        border-radius: 8px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .brand-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
     }
 
     .sidebar-header {
@@ -210,6 +225,12 @@
         padding: 20px 16px;
         min-width: 0;
     }
+
+    .sidebar-header .brand-icon {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+    }
 }
 
 </style>
@@ -222,7 +243,10 @@
     <div class="sidebar-header">
 
         <div class="brand-icon">
-            <i class="fa-solid fa-building-columns"></i>
+            <img
+                src="{{ asset('assets/images/logo-griya-ayu-sidebar.png') }}"
+                alt="Logo Bank Sampah Griya Ayu"
+            >
         </div>
 
         <div>
@@ -287,6 +311,19 @@
             <span>
                 Manajemen Pengguna
             </span>
+        </a>
+
+
+        {{-- MANAJEMEN KEUANGAN --}}
+
+        <a
+            href="{{ route('admin.keuangan.index') }}"
+            class="menu-item {{ request()->routeIs('admin.keuangan.*') ? 'active' : '' }}"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-wallet"></i>
+            </span>
+            <span>Manajemen Keuangan</span>
         </a>
 
 

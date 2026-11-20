@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Laporan Setoran - Bank Sampah Griya Ayu</title>
+    <title>Laporan Penyerahan BSI - SIRAYA</title>
 
     <link
         rel="stylesheet"
@@ -12,10 +12,6 @@
     >
 
     <style>
-        /* =====================================================
-           RESET KHUSUS HALAMAN LAPORAN
-           ===================================================== */
-
         * {
             box-sizing: border-box;
         }
@@ -27,11 +23,6 @@
             color: #172b27;
             font-family: Arial, Helvetica, sans-serif;
         }
-
-
-        /* =====================================================
-           AREA UTAMA
-           ===================================================== */
 
         .laporan-main {
             margin-left: 230px;
@@ -45,19 +36,17 @@
             margin: 0 auto;
         }
 
-
-        /* =====================================================
-           HEADER
-           ===================================================== */
-
         .laporan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
             margin-bottom: 25px;
         }
 
         .laporan-header h1 {
             margin: 0 0 6px;
             font-size: 28px;
-            font-weight: 700;
             color: #153b38;
         }
 
@@ -67,231 +56,86 @@
             color: #71807d;
         }
 
-
-        /* =====================================================
-           FILTER
-           ===================================================== */
-
-        .laporan-filter {
-            background: #ffffff;
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 22px;
-            box-shadow: 0 3px 12px rgba(15, 60, 53, 0.06);
-        }
-
-        .laporan-filter-title {
-            margin: 0 0 16px;
-            font-size: 15px;
-            font-weight: 700;
-            color: #243b37;
-        }
-
-        .laporan-filter-form {
-            display: flex;
-            align-items: flex-end;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .laporan-field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .laporan-field label {
-            font-size: 12px;
-            font-weight: 600;
-            color: #536560;
-        }
-
-        .laporan-field input {
-            width: 190px;
-            height: 40px;
-            padding: 0 12px;
-            border: 1px solid #d9e2df;
-            border-radius: 8px;
-            background: #ffffff;
-            color: #263a36;
-            font-family: inherit;
-            outline: none;
-        }
-
-        .laporan-field input:focus {
-            border-color: #2d765d;
-            box-shadow: 0 0 0 3px rgba(45, 118, 93, 0.10);
-        }
-
-        /* =====================================================
-        TOMBOL FILTER & EXPORT
-        ===================================================== */
-
-        .laporan-btn-filter,
-        .btn-export {
-            height: 40px;
-            min-width: 125px;
-
-            padding: 0 18px;
-
+        .btn-tambah {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-
+            padding: 12px 18px;
+            background: #123d36;
+            color: white;
+            border: 1px solid #123d36;
             border-radius: 8px;
-
-            font-family: inherit;
             font-size: 13px;
             font-weight: 600;
-
-            line-height: 1;
             text-decoration: none;
             white-space: nowrap;
-
-            box-sizing: border-box;
-            cursor: pointer;
-
-            transition: all 0.2s ease;
+            transition: 0.2s;
         }
 
-
-        /* =====================================================
-        TOMBOL TAMPILKAN
-        ===================================================== */
-
-        .laporan-btn-filter {
-            background: #123d36;
-            color: #ffffff;
-            border: 1px solid #123d36;
-
-            box-shadow: 0 2px 6px rgba(18, 61, 54, 0.15);
-        }
-
-        .laporan-btn-filter:hover {
+        .btn-tambah:hover {
             background: #0d302b;
-            border-color: #0d302b;
-            color: #ffffff;
-
-            box-shadow: 0 4px 10px rgba(18, 61, 54, 0.22);
-
+            color: white;
             transform: translateY(-1px);
         }
-
-        .laporan-btn-filter:active {
-            transform: translateY(0);
-        }
-
-
-        /* =====================================================
-        TOMBOL EXPORT EXCEL
-        ===================================================== */
-
-        .btn-export {
-            background: #ffffff;
-            color: #123d36;
-
-            border: 1px solid #123d36;
-
-            box-shadow: none;
-        }
-
-        .btn-export:hover {
-            background: #f0f6f4;
-            color: #123d36;
-
-            border-color: #123d36;
-
-            box-shadow: 0 4px 10px rgba(18, 61, 54, 0.12);
-
-            transform: translateY(-1px);
-        }
-
-        .btn-export:active {
-            transform: translateY(0);
-        }
-
-
-        /* =====================================================
-        ICON TOMBOL
-        ===================================================== */
-
-        .laporan-btn-filter i,
-        .btn-export i {
-            font-size: 13px;
-        }
-
-
-        /* =====================================================
-           RINGKASAN
-           ===================================================== */
 
         .laporan-summary {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 18px;
             margin-bottom: 22px;
         }
 
-        .laporan-summary-card {
-            background: #ffffff;
+        .summary-card {
+            background: white;
             border-radius: 14px;
             padding: 20px;
             box-shadow: 0 3px 12px rgba(15, 60, 53, 0.06);
         }
 
-        .laporan-summary-label {
-            margin-bottom: 9px;
+        .summary-label {
+            margin-bottom: 10px;
             font-size: 12px;
             color: #7b8b88;
         }
 
-        .laporan-summary-value {
-            font-size: 24px;
+        .summary-value {
+            font-size: 27px;
             font-weight: 700;
             color: #153b38;
         }
 
-
-        /* =====================================================
-           TABEL
-           ===================================================== */
-
         .laporan-table-card {
-            background: #ffffff;
+            background: white;
             border-radius: 14px;
             padding: 22px;
             box-shadow: 0 3px 12px rgba(15, 60, 53, 0.06);
         }
 
         .laporan-table-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
             margin-bottom: 18px;
         }
 
         .laporan-table-title {
             margin: 0;
             font-size: 18px;
-            font-weight: 700;
             color: #172b2b;
         }
 
         .laporan-table-subtitle {
-            margin: 4px 0 0;
+            margin: 5px 0 0;
             font-size: 12px;
             color: #899693;
         }
 
-        .laporan-table-wrapper {
+        .table-wrapper {
             width: 100%;
             overflow-x: auto;
         }
 
         .laporan-table {
             width: 100%;
-            min-width: 900px;
+            min-width: 850px;
             border-collapse: collapse;
         }
 
@@ -300,18 +144,17 @@
         }
 
         .laporan-table th {
-            padding: 13px 14px;
+            padding: 14px;
             border-bottom: 1px solid #e5ece9;
             color: #536560;
             font-size: 11px;
-            font-weight: 700;
             text-align: left;
             text-transform: uppercase;
             white-space: nowrap;
         }
 
         .laporan-table td {
-            padding: 14px;
+            padding: 15px 14px;
             border-bottom: 1px solid #edf1f0;
             color: #344541;
             font-size: 13px;
@@ -326,15 +169,47 @@
             border-bottom: none;
         }
 
-        .laporan-nominal {
-            color: #16715e;
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
             font-weight: 700;
         }
 
+        .status-draft {
+            background: #fff4dc;
+            color: #9a6900;
+        }
 
-        /* =====================================================
-           DATA KOSONG
-           ===================================================== */
+        .status-siap {
+            background: #e2f0ff;
+            color: #23619a;
+        }
+
+        .status-selesai {
+            background: #e1f5e9;
+            color: #167346;
+        }
+
+        .btn-detail {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 7px;
+            background: #123d36;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-detail:hover {
+            background: #0d302b;
+            color: white;
+        }
 
         .laporan-empty {
             padding: 50px 20px;
@@ -346,11 +221,9 @@
             width: 48px;
             height: 48px;
             margin: 0 auto 12px;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             border-radius: 50%;
             background: #eef5f2;
             color: #6b8981;
@@ -368,251 +241,143 @@
             font-size: 12px;
         }
 
-        
+        .pagination-wrapper {
+            margin-top: 20px;
+        }
 
+        .pagination-wrapper nav {
+            display: flex;
+            justify-content: center;
+        }
 
-        /* =====================================================
-           RESPONSIVE
-           ===================================================== */
+        .pagination-wrapper svg {
+            width: 18px;
+        }
+
+        @media (max-width: 1000px) {
+            .laporan-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
 
         @media (max-width: 900px) {
-
             .laporan-main {
                 margin-left: 0;
                 padding: 25px 18px 40px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .laporan-header {
+                align-items: flex-start;
+                flex-direction: column;
             }
 
             .laporan-summary {
                 grid-template-columns: 1fr;
             }
 
-            .laporan-filter-form {
-                align-items: stretch;
-                flex-direction: column;
-            }
-
-            .laporan-field input {
+            .btn-tambah {
                 width: 100%;
-            }
-
-            .laporan-btn-filter {
-                width: 100%;
-            }
-
-            .header-top {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 20px;
-            }
-
-            .header-top {
-                display: flex;
-                align-items: flex-start;
-                justify-content: space-between;
-                gap: 20px;
             }
         }
     </style>
 </head>
 
-
 <body>
 
-    {{-- =====================================================
-         SIDEBAR
-         JANGAN DIUBAH
-         ===================================================== --}}
-
+    {{-- SIDEBAR --}}
     @include('layouts.sidebar-admin')
-
-
-    {{-- =====================================================
-         MAIN LAPORAN
-         ===================================================== --}}
 
     <main class="laporan-main">
 
         <div class="laporan-container">
 
+            {{-- HEADER --}}
+            <div class="laporan-header">
 
-            {{-- =================================================
-                 HEADER
-                 ================================================= --}}
+                <div>
+                    <h1>Laporan Penyerahan ke Bank Sampah Induk</h1>
 
-            <div class="header">
-
-                <div class="header-top">
-
-                    <div class="header">
-
-                        <h1>Laporan Setoran</h1>
-
-                        <p>
-                            Daftar transaksi setoran sampah yang tercatat dalam sistem
-                        </p>
-
-                    </div>
-
+                    <p>
+                        Pendataan stok sampah yang akan diserahkan kepada Bank Sampah Induk.
+                    </p>
                 </div>
 
-            </div>
-
-
-            {{-- =================================================
-                 FILTER TANGGAL
-                 ================================================= --}}
-
-            <div class="laporan-filter">
-
-                <div class="laporan-filter-title">
-                    Filter Laporan
-                </div>
-
-                <form
-                    action="{{ route('admin.laporan') }}"
-                    method="GET"
-                    class="laporan-filter-form"
+                <a
+                    href="{{ route('admin.laporan.create') }}"
+                    class="btn-tambah"
                 >
-
-                    <div class="laporan-field">
-
-                        <label for="tanggal_mulai">
-                            Tanggal Mulai
-                        </label>
-
-                        <input
-                            type="date"
-                            id="tanggal_mulai"
-                            name="tanggal_mulai"
-                            value="{{ request('tanggal_mulai') }}"
-                        >
-
-                    </div>
-
-
-                    <div class="laporan-field">
-
-                        <label for="tanggal_akhir">
-                            Tanggal Akhir
-                        </label>
-
-                        <input
-                            type="date"
-                            id="tanggal_akhir"
-                            name="tanggal_akhir"
-                            value="{{ request('tanggal_akhir') }}"
-                        >
-
-                    </div>
-
-
-                    <button
-                        type="submit"
-                        class="laporan-btn-filter"
-                    >
-                        <i class="fa-solid fa-filter"></i>
-                        Tampilkan
-                    </button>
-
-                    <a
-                        href="{{ route('admin.laporan.export.excel', [
-                            'tanggal_mulai' => request('tanggal_mulai'),
-                            'tanggal_akhir' => request('tanggal_akhir'),
-                        ]) }}"
-                        class="btn-export"
-                    >
-                        <i class="fa-solid fa-file-excel"></i>
-                        Export Excel
-                    </a>
-
-                </form>
+                    <i class="fa-solid fa-plus"></i>
+                    Buat Laporan
+                </a>
 
             </div>
 
 
-            {{-- =================================================
-                 RINGKASAN
-                 ================================================= --}}
-
+            {{-- RINGKASAN --}}
             <div class="laporan-summary">
 
-
-                {{-- TOTAL TRANSAKSI --}}
-
-                <div class="laporan-summary-card">
-
-                    <div class="laporan-summary-label">
-                        Total Transaksi
+                <div class="summary-card">
+                    <div class="summary-label">
+                        Total Laporan
                     </div>
 
-                    <div class="laporan-summary-value">
-                        {{ $totalTransaksi }}
+                    <div class="summary-value">
+                        {{ $totalLaporan }}
                     </div>
-
                 </div>
 
-
-                {{-- TOTAL BERAT --}}
-
-                <div class="laporan-summary-card">
-
-                    <div class="laporan-summary-label">
-                        Total Berat Sampah
+                <div class="summary-card">
+                    <div class="summary-label">
+                        Draft
                     </div>
 
-                    <div class="laporan-summary-value">
-                        {{ number_format($totalBerat, 0, ',', '.') }}
-                        gram
+                    <div class="summary-value">
+                        {{ $totalDraft }}
                     </div>
-
                 </div>
 
-
-                {{-- TOTAL NOMINAL --}}
-
-                <div class="laporan-summary-card">
-
-                    <div class="laporan-summary-label">
-                        Total Nominal
+                <div class="summary-card">
+                    <div class="summary-label">
+                        Siap Diserahkan
                     </div>
 
-                    <div class="laporan-summary-value">
-                        Rp {{ number_format($totalNominal, 0, ',', '.') }}
+                    <div class="summary-value">
+                        {{ $totalSiapDiserahkan }}
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-label">
+                        Sudah Diserahkan
                     </div>
 
+                    <div class="summary-value">
+                        {{ $totalSudahDiserahkan }}
+                    </div>
                 </div>
 
             </div>
 
 
-            {{-- =================================================
-                 TABEL LAPORAN
-                 ================================================= --}}
-
+            {{-- DAFTAR LAPORAN --}}
             <div class="laporan-table-card">
-
 
                 <div class="laporan-table-header">
 
-                    <div>
+                    <h2 class="laporan-table-title">
+                        Daftar Laporan Penyerahan
+                    </h2>
 
-                        <h2 class="laporan-table-title">
-                            Daftar Setoran
-                        </h2>
-
-                        <p class="laporan-table-subtitle">
-                            Riwayat transaksi setoran sampah
-                        </p>
-
-                    </div>
+                    <p class="laporan-table-subtitle">
+                        Riwayat pendataan stok sampah untuk Bank Sampah Induk.
+                    </p>
 
                 </div>
 
 
-                @if($setoran->isEmpty())
-
-                    {{-- DATA KOSONG --}}
+                @if($laporan->isEmpty())
 
                     <div class="laporan-empty">
 
@@ -621,129 +386,84 @@
                         </div>
 
                         <div class="laporan-empty-title">
-                            Belum ada data setoran
+                            Belum ada laporan penyerahan
                         </div>
 
                         <div class="laporan-empty-text">
-                            Data transaksi setoran akan muncul di sini.
+                            Klik tombol Buat Laporan untuk mulai mendata stok sampah.
                         </div>
 
                     </div>
 
                 @else
 
-                    {{-- TABEL --}}
-
-                    <div class="laporan-table-wrapper">
+                    <div class="table-wrapper">
 
                         <table class="laporan-table">
 
                             <thead>
-
                                 <tr>
-
-                                    <th>
-                                        Tanggal
-                                    </th>
-
-                                    <th>
-                                        Nasabah
-                                    </th>
-
-                                    <th>
-                                        Petugas
-                                    </th>
-
-                                    <th>
-                                        Jenis Sampah
-                                    </th>
-
-                                    <th>
-                                        Berat (Gram)
-                                    </th>
-
-                                    <th>
-                                        Harga / Kg
-                                    </th>
-
-                                    <th>
-                                        Nominal
-                                    </th>
-
+                                    <th>ID Laporan</th>
+                                    <th>Tanggal Pendataan</th>
+                                    <th>Jumlah Jenis Sampah</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
                                 </tr>
-
                             </thead>
-
 
                             <tbody>
 
-                                @foreach($setoran as $item)
+                                @foreach($laporan as $item)
 
-                                    @foreach($item->detailSetoran as $detail)
+                                    <tr>
 
-                                        <tr>
+                                        <td>
+                                            #{{ $item->id_laporan }}
+                                        </td>
 
-                                            {{-- TANGGAL --}}
+                                        <td>
+                                            {{ $item->tanggal_laporan->format('d/m/Y') }}
+                                        </td>
 
-                                            <td>
-                                                {{ \Carbon\Carbon::parse($item->tgl_setoran)->format('d/m/Y') }}
-                                            </td>
+                                        <td>
+                                            {{ $item->detail_laporan_count }} jenis
+                                        </td>
 
+                                        <td>
 
-                                            {{-- NASABAH --}}
+                                            @if($item->status === 'draft')
 
-                                            <td>
-                                                {{ $item->nasabah->nama_lengkap ?? '-' }}
-                                            </td>
+                                                <span class="status status-draft">
+                                                    Draft
+                                                </span>
 
+                                            @elseif($item->status === 'siap_diserahkan')
 
-                                            {{-- PETUGAS --}}
+                                                <span class="status status-siap">
+                                                    Siap Diserahkan
+                                                </span>
 
-                                            <td>
-                                                {{ $item->petugas->nama_lengkap ?? '-' }}
-                                            </td>
+                                            @else
 
+                                                <span class="status status-selesai">
+                                                    Sudah Diserahkan
+                                                </span>
 
-                                            {{-- JENIS SAMPAH --}}
+                                            @endif
 
-                                            <td>
-                                                {{ $detail->jenisSampah->nama_sampah ?? '-' }}
-                                            </td>
+                                        </td>
 
+                                        <td>
+                                            <a
+                                                href="{{ route('admin.laporan.show', $item->id_laporan) }}"
+                                                class="btn-detail"
+                                            >
+                                                <i class="fa-solid fa-eye"></i>
+                                                Detail
+                                            </a>
+                                        </td>
 
-                                            {{-- BERAT --}}
-
-                                            <td>
-                                                {{ number_format($detail->total_berat * 1000, 0, ',', '.') }}
-                                                gram
-                                            </td>
-
-
-                                            {{-- HARGA --}}
-
-                                            <td>
-                                                Rp
-                                                {{ number_format($detail->harga_per_kg, 0, ',', '.') }}
-                                            </td>
-
-
-                                            {{-- NOMINAL --}}
-
-                                            <td class="laporan-nominal">
-
-                                                Rp
-                                                {{ number_format(
-                                                    $detail->total_berat * $detail->harga_per_kg,
-                                                    0,
-                                                    ',',
-                                                    '.'
-                                                ) }}
-
-                                            </td>
-
-                                        </tr>
-
-                                    @endforeach
+                                    </tr>
 
                                 @endforeach
 
@@ -751,6 +471,10 @@
 
                         </table>
 
+                    </div>
+
+                    <div class="pagination-wrapper">
+                        {{ $laporan->links() }}
                     </div>
 
                 @endif

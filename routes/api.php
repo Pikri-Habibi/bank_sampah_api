@@ -19,30 +19,34 @@ Route::post('/login', [AuthController::class, 'apiLogin']);
 
 Route::post('/login/google', [AuthController::class, 'googleLogin']);
 
-// ========== API Dashboard Admin ==========
-Route::get(
-    '/admin/dashboard',
-    [AdminDashboardApiController::class, 'dashboard']
-);
+// ========== API ADMIN (khusus admin terautentikasi) ==========
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    // ========== API Dashboard Admin ==========
+    Route::get(
+        '/admin/dashboard',
+        [AdminDashboardApiController::class, 'dashboard']
+    );
 
-// ========== API Jenis Sampah ==========
-Route::get('/jenis-sampah', [JenisSampahController::class, 'index']);
-Route::post('/jenis-sampah', [JenisSampahController::class, 'store']);
-Route::put('/jenis-sampah/{id}', [JenisSampahController::class, 'update']);
-Route::delete('/jenis-sampah/{id}', [JenisSampahController::class, 'destroy']);
-Route::post('/jenis-sampah-dengan-harga', [JenisSampahController::class, 'storeWithHarga']);
+    // ========== API Jenis Sampah ==========
+    Route::get('/jenis-sampah', [JenisSampahController::class, 'index']);
+    Route::post('/jenis-sampah', [JenisSampahController::class, 'store']);
+    Route::put('/jenis-sampah/{id}', [JenisSampahController::class, 'update']);
+    Route::delete('/jenis-sampah/{id}', [JenisSampahController::class, 'destroy']);
+    Route::post('/jenis-sampah-dengan-harga', [JenisSampahController::class, 'storeWithHarga']);
 
-// ========== API Harga Sampah ==========
-Route::post('/harga-sampah', [HargaSampahController::class, 'store']);
-Route::get('/harga-sampah', [HargaSampahController::class, 'index']);
-Route::put('/harga-sampah/{id}', [HargaSampahController::class, 'update']);
-Route::delete('/harga-sampah/{id}', [HargaSampahController::class, 'destroy']);
+    // ========== API Harga Sampah ==========
+    Route::post('/harga-sampah', [HargaSampahController::class, 'store']);
+    Route::get('/harga-sampah', [HargaSampahController::class, 'index']);
+    Route::put('/harga-sampah/{id}', [HargaSampahController::class, 'update']);
+    Route::delete('/harga-sampah/{id}', [HargaSampahController::class, 'destroy']);
 
-// ========== API Manajemen Pengguna ==========
-Route::get('/pengguna', [UserApiController::class, 'index']);
-Route::post('/pengguna', [UserApiController::class, 'store']);
-Route::put('/pengguna/{id}', [UserApiController::class, 'update']);
-Route::delete('/pengguna/{id}', [UserApiController::class, 'destroy']);
+    // ========== API Manajemen Pengguna ==========
+    Route::get('/pengguna', [UserApiController::class, 'index']);
+    Route::post('/pengguna', [UserApiController::class, 'store']);
+    Route::put('/pengguna/{id}', [UserApiController::class, 'update']);
+    Route::delete('/pengguna/{id}', [UserApiController::class, 'destroy']);
+
+});
 
 // ========== API Laporan Setoran Admin ==========
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
@@ -133,6 +137,8 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // ========== API Notifikasi Admin ==========
-Route::get('/admin/notifikasi', [NotifikasiAdminApiController::class, 'index']);
-Route::put('/admin/notifikasi/{idNotifikasi}/dibaca', [NotifikasiAdminApiController::class, 'tandaiDibaca']);
-Route::put('/admin/notifikasi/dibaca-semua', [NotifikasiAdminApiController::class, 'tandaiSemuaDibaca']);
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/admin/notifikasi', [NotifikasiAdminApiController::class, 'index']);
+    Route::put('/admin/notifikasi/{idNotifikasi}/dibaca', [NotifikasiAdminApiController::class, 'tandaiDibaca']);
+    Route::put('/admin/notifikasi/dibaca-semua', [NotifikasiAdminApiController::class, 'tandaiSemuaDibaca']);
+});

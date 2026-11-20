@@ -498,7 +498,7 @@
                     <input
                         type="number"
                         name="nominal"
-                        min="1000"
+                        min="10000"
                         step="500"
                         value="{{ old('nominal') }}"
                         placeholder="Masukkan nominal penarikan"
@@ -506,7 +506,7 @@
                     >
 
                     <div class="form-help">
-                        Minimal penarikan Rp 1.000.
+                        Minimal penarikan Rp 10.000.
                     </div>
 
                 </div>

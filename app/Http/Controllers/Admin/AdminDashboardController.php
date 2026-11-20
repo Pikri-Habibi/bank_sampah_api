@@ -13,6 +13,9 @@ class AdminDashboardController extends Controller
 {
     public function index()
     {
+        $saldoKas = (float) (DB::table('saldo_kas')->where('id', 1)->value('saldo_terkini') ?? 0);
+        $totalSaldoNasabah = (float) DB::table('nasabah')->sum('saldo');
+
         // ==================================================
         // CARD DASHBOARD
         // ==================================================
@@ -168,6 +171,8 @@ class AdminDashboardController extends Controller
         // ==================================================
 
         return view('admin.dashboard-admin', compact(
+            'saldoKas',
+            'totalSaldoNasabah',
             'totalNasabahAktif',
             'totalPetugasAktif',
             'transaksiDisetujui',

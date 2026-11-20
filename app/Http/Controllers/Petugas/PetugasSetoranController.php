@@ -70,20 +70,12 @@ class PetugasSetoranController extends Controller
         }
 
         $nasabahList = Nasabah::with('user')->get();
+
         $jenisSampah = JenisSampah::with(['harga' => function ($query) {
-            $query->where(function ($subQuery) {
-                $subQuery->where('status', true)
-                    ->orWhere('status', 1)
-                    ->orWhere('status', 'aktif')
-                    ->orWhere('status', 'active');
-            })->latest('tanggal_berlaku');
+            $query->where('status', 1)
+                ->latest('tanggal_berlaku');
         }])
-            ->where(function ($query) {
-                $query->where('status', true)
-                    ->orWhere('status', 1)
-                    ->orWhere('status', 'aktif')
-                    ->orWhere('status', 'active');
-            })
+            ->where('status', 1)
             ->get();
 
         return view('petugas.setoran.create', compact('nasabahList', 'jenisSampah'));

@@ -602,6 +602,20 @@
 
         <div class="cards">
 
+            {{-- KAS BANK SAMPAH --}}
+            <div class="card">
+                <div class="label">KAS BANK SAMPAH</div>
+                <div class="value">Rp {{ number_format($saldoKas, 0, ',', '.') }}</div>
+                <div class="card-info">Kas tunai tersedia</div>
+            </div>
+
+            {{-- TOTAL SALDO NASABAH --}}
+            <div class="card">
+                <div class="label">TOTAL SALDO NASABAH</div>
+                <div class="value">Rp {{ number_format($totalSaldo, 0, ',', '.') }}</div>
+                <div class="card-info">Hak saldo seluruh nasabah</div>
+            </div>
+
             {{-- NASABAH --}}
             <div class="card">
                 <div class="label">NASABAH AKTIF</div>

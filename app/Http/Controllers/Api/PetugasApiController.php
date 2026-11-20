@@ -29,6 +29,8 @@ class PetugasApiController extends Controller
         // ==========================================
 
         $totalNasabah = Nasabah::count();
+        $totalSaldoNasabah = (float) Nasabah::sum('saldo');
+        $saldoKas = (float) (\Illuminate\Support\Facades\DB::table('saldo_kas')->where('id', 1)->value('saldo_terkini') ?? 0);
 
         $setoranHariIni = Setoran::whereDate(
             'tgl_setoran',
@@ -150,10 +152,11 @@ class PetugasApiController extends Controller
             'success' => true,
             'data' => [
                 'total_nasabah' => $totalNasabah,
+                'total_saldo_nasabah' => $totalSaldoNasabah,
+                'kas_bank_sampah' => $saldoKas,
 
                 'total_setoran' => Setoran::count(),
                 'total_penarikan' => Penarikan::count(),
-
                 'setoran_hari_ini' => $setoranHariIni,
                 'penarikan_hari_ini' => $penarikanHariIni,
 

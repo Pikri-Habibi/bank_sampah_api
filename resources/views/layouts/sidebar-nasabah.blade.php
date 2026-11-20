@@ -1,36 +1,66 @@
+
 <aside class="sidebar">
+
+    {{-- HEADER --}}
+
     <div class="sidebar-header">
+
         <div class="brand-icon">
-            <i class="fa-solid fa-building-columns"></i>
+            <img
+                src="{{ asset('assets/images/logo-griya-ayu-sidebar.png') }}"
+                alt="Logo Bank Sampah Griya Ayu"
+            >
         </div>
 
         <div>
             <h2>Bank Sampah</h2>
             <p>Griya Ayu</p>
         </div>
+
     </div>
 
+
+    {{-- MENU --}}
+
     <div class="sidebar-menu">
+
         <p class="menu-title">MENU NASABAH</p>
 
-        <a href="{{ route('nasabah.dashboard') }}"
-           class="menu-item {{ request()->routeIs('nasabah.dashboard') ? 'active' : '' }}">
+
+        {{-- DASHBOARD --}}
+
+        <a
+            href="{{ route('nasabah.dashboard') }}"
+            class="menu-item {{ request()->routeIs('nasabah.dashboard') ? 'active' : '' }}"
+        >
             <span class="menu-icon">
                 <i class="fa-solid fa-house"></i>
             </span>
+
             <span>Dashboard</span>
         </a>
 
-        <a href="{{ route('nasabah.penarikan.create') }}"
-           class="menu-item {{ request()->routeIs('nasabah.penarikan.*') ? 'active' : '' }}">
+
+        {{-- PENARIKAN SALDO --}}
+
+        <a
+            href="{{ route('nasabah.penarikan.create') }}"
+            class="menu-item {{ request()->routeIs('nasabah.penarikan.*') ? 'active' : '' }}"
+        >
             <span class="menu-icon">
                 <i class="fa-solid fa-money-bill-transfer"></i>
             </span>
+
             <span>Penarikan Saldo</span>
         </a>
 
-        <a href="{{ route('nasabah.riwayat') }}"
-           class="menu-item {{ request()->routeIs('nasabah.riwayat') ? 'active' : '' }}">
+
+        {{-- RIWAYAT TRANSAKSI --}}
+
+        <a
+            href="{{ route('nasabah.riwayat') }}"
+            class="menu-item {{ request()->routeIs('nasabah.riwayat') ? 'active' : '' }}"
+        >
             <span class="menu-icon">
                 <i class="fa-solid fa-clock-rotate-left"></i>
             </span>
@@ -38,30 +68,51 @@
             <span>Riwayat Transaksi</span>
         </a>
 
-        <a href="{{ route('nasabah.harga-sampah') }}"
-            class="menu-item {{ request()->routeIs('nasabah.harga-sampah') ? 'active' : '' }}">
-                <span class="menu-icon">
-                    <i class="fa-solid fa-coins"></i>
-                </span>
-                <span>Harga Sampah</span>
-            </a>
+
+        {{-- HARGA SAMPAH --}}
+
+        <a
+            href="{{ route('nasabah.harga-sampah') }}"
+            class="menu-item {{ request()->routeIs('nasabah.harga-sampah') ? 'active' : '' }}"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-coins"></i>
+            </span>
+
+            <span>Harga Sampah</span>
+        </a>
+
     </div>
 
+
+    {{-- PROFIL + LOGOUT --}}
+
     <div class="sidebar-bottom">
+
+        {{-- PROFIL NASABAH --}}
+
         <a href="{{ route('nasabah.profil') }}" class="profile-link">
 
             <div class="user-info">
+
                 <div class="user-avatar">
                     {{ strtoupper(substr(auth()->user()->name ?? 'N', 0, 1)) }}
                 </div>
 
                 <div>
-                    <strong>{{ auth()->user()->name ?? 'Nasabah' }}</strong>
+                    <strong>
+                        {{ auth()->user()->name ?? 'Nasabah' }}
+                    </strong>
+
                     <small>Nasabah</small>
                 </div>
+
             </div>
 
         </a>
+
+
+        {{-- LOGOUT --}}
 
         <form
             action="{{ route('logout') }}"
@@ -87,37 +138,23 @@
 
                 <i class="fa-solid fa-right-from-bracket"></i>
 
-                <span>
-                    Keluar
-                </span>
+                <span>Keluar</span>
 
             </button>
 
         </form>
+
     </div>
+
 </aside>
 
+
 <style>
-    .menu-icon {
-        width: 20px;
-        min-width: 20px;
 
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    /* =====================================================
+       SIDEBAR NASABAH
+    ===================================================== */
 
-        font-size: 14px;
-    }
-    
-    .profile-link {
-        color: inherit;
-        text-decoration: none;
-        display: block;
-    }
-
-    .profile-link:hover {
-        opacity: 0.85;
-    }
     .sidebar {
         width: 230px;
         min-height: 100vh;
@@ -130,23 +167,40 @@
         flex-direction: column;
         padding: 24px 18px;
         box-sizing: border-box;
+        z-index: 1000;
         font-family: 'Segoe UI', Arial, sans-serif;
     }
 
+
+    /* LOGO */
+
     .brand-icon {
-        font-size: 30px;
-        line-height: 1;
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
+        background: white;
+        border-radius: 8px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
     }
+
+    .brand-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+
+    /* HEADER */
 
     .sidebar-header {
         display: flex;
         align-items: center;
         gap: 12px;
         margin-bottom: 35px;
-    }
-
-    .logo-icon {
-        font-size: 30px;
     }
 
     .sidebar-header h2 {
@@ -159,10 +213,19 @@
         font-size: 14px;
     }
 
+
+    /* MENU */
+
     .menu-title {
+        margin-top: 0;
         font-size: 11px;
         color: #8fb7ad;
         margin-bottom: 12px;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-direction: column;
     }
 
     .menu-item {
@@ -183,6 +246,28 @@
 
     .menu-item.active {
         background: #2f806b;
+    }
+
+    .menu-icon {
+        width: 20px;
+        min-width: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+
+    /* PROFIL */
+
+    .profile-link {
+        color: inherit;
+        text-decoration: none;
+        display: block;
+    }
+
+    .profile-link:hover {
+        opacity: 0.85;
     }
 
     .sidebar-bottom {
@@ -219,6 +304,9 @@
         font-size: 11px;
     }
 
+
+    /* LOGOUT */
+
     .logout-nasabah {
         color: #d8ebe6;
         font-size: 13px;
@@ -230,96 +318,114 @@
     }
 
 
-/* =====================================================
-   RESPONSIVE SIDEBAR NASABAH
-===================================================== */
+    /* =====================================================
+       RESPONSIVE SIDEBAR NASABAH
+    ===================================================== */
 
-@media (max-width: 768px) {
+    @media (max-width: 768px) {
 
-    .sidebar {
-        width: 64px !important;
-        height: 100vh;
-        min-height: 100vh;
-        padding: 16px 10px;
-        align-items: center;
-        overflow-x: hidden;
-        overflow-y: auto;
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 64px !important;
+            height: 100vh;
+            min-height: 100vh;
+            padding: 16px 10px;
+            align-items: center;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+
+        /* HEADER */
+
+        .sidebar-header {
+            justify-content: center;
+            gap: 0;
+            width: 100%;
+            margin-bottom: 28px;
+        }
+
+        .sidebar-header > div:last-child {
+            display: none;
+        }
+
+        .sidebar-header .brand-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+        }
+
+
+        /* MENU */
+
+        .sidebar-menu {
+            width: 100%;
+        }
+
+        .sidebar-menu .menu-title {
+            display: none;
+        }
+
+        .sidebar-menu .menu-item {
+            width: 44px;
+            box-sizing: border-box;
+            justify-content: center;
+            padding: 12px;
+            gap: 0;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .sidebar-menu .menu-item > span:not(.menu-icon) {
+            display: none;
+        }
+
+        .sidebar-menu .menu-icon {
+            width: 20px;
+            min-width: 20px;
+            font-size: 14px;
+        }
+
+
+        /* PROFIL */
+
+        .sidebar-bottom {
+            width: 100%;
+        }
+
+        .sidebar-bottom .profile-link .user-info {
+            justify-content: center;
+            gap: 0;
+        }
+
+        .sidebar-bottom .profile-link .user-info > div:last-child {
+            display: none;
+        }
+
+
+        /* LOGOUT */
+
+        .sidebar-bottom .logout-nasabah {
+            width: 100%;
+            margin-left: 0;
+            justify-content: center;
+        }
+
+        .sidebar-bottom .logout-nasabah span {
+            display: none;
+        }
+
+
+        /* KONTEN UTAMA */
+
+        .sidebar ~ .main,
+        .sidebar ~ main {
+            margin-left: 64px !important;
+            padding: 20px 16px;
+            min-width: 0;
+        }
+
     }
 
-    /* HEADER */
-    .sidebar-header {
-        justify-content: center;
-        gap: 0;
-        width: 100%;
-        margin-bottom: 28px;
-    }
-
-    .sidebar-header > div:last-child {
-        display: none;
-    }
-
-    /* MENU */
-    .sidebar-menu {
-        width: 100%;
-    }
-
-    .sidebar-menu .menu-title {
-        display: none;
-    }
-
-    .sidebar-menu .menu-item {
-        width: 44px;
-        box-sizing: border-box;
-        justify-content: center;
-        padding: 12px;
-        gap: 0;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .sidebar-menu .menu-item > span:not(.menu-icon) {
-        display: none;
-    }
-
-    .sidebar-menu .menu-icon {
-        width: 20px;
-        min-width: 20px;
-        font-size: 14px;
-    }
-
-    /* PROFIL */
-    .sidebar-bottom {
-        width: 100%;
-    }
-
-    .sidebar-bottom .profile-link .user-info {
-        justify-content: center;
-        gap: 0;
-    }
-
-    .sidebar-bottom .profile-link .user-info > div:last-child {
-        display: none;
-    }
-
-    /* LOGOUT */
-    .sidebar-bottom .logout-nasabah {
-        width: 100%;
-        margin-left: 0;
-        justify-content: center;
-    }
-
-    .sidebar-bottom .logout-nasabah span {
-        display: none;
-    }
-
-    /* KONTEN UTAMA */
-    .sidebar ~ .main,
-    .sidebar ~ main {
-        margin-left: 64px !important;
-        padding: 20px 16px;
-        min-width: 0;
-    }
-}
-
-
-</style> 
+</style>

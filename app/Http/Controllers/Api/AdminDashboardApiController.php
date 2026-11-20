@@ -13,6 +13,9 @@ class AdminDashboardApiController extends Controller
 
     public function dashboard()
     {
+        $saldoKas = (float) (DB::table('saldo_kas')->where('id', 1)->value('saldo_terkini') ?? 0);
+        $totalSaldoNasabah = (float) DB::table('nasabah')->sum('saldo');
+
         // ============================================================
         // NASABAH AKTIF
         // ============================================================
@@ -259,6 +262,8 @@ class AdminDashboardApiController extends Controller
             'success' => true,
 
             'data' => [
+                'kas_bank_sampah' => $saldoKas,
+                'total_saldo_nasabah' => $totalSaldoNasabah,
                 'nasabah_aktif' => $nasabahAktif,
 
                 'total_sampah_terkumpul' => (float) $totalSampahTerkumpul,

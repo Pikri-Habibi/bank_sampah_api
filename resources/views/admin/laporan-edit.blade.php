@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Laporan Penyerahan - SIRAYA</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f4f7f6;
+            color: #172b27;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .laporan-main {
+            margin-left: 230px;
+            min-height: 100vh;
+            padding: 35px 40px 50px;
+        }
+
+        .laporan-container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header { margin-bottom: 25px; }
+
+        .header h1 {
+            margin: 0 0 7px;
+            color: #153b38;
+            font-size: 27px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #71807d;
+            font-size: 14px;
+        }
+
+        .form-card {
+            padding: 25px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(15, 60, 53, 0.06);
+        }
+
+        .section-title {
+            margin: 0 0 20px;
+            color: #153b38;
+            font-size: 17px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .field label {
+            color: #536560;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .field input {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #d9e2df;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .field input:focus {
+            border-color: #2d765d;
+            box-shadow: 0 0 0 3px rgba(45, 118, 93, 0.10);
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .jenis-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .jenis-table thead { background: #f5f8f7; }
+
+        .jenis-table th {
+            padding: 13px;
+            color: #536560;
+            font-size: 11px;
+            text-align: left;
+            text-transform: uppercase;
+            border-bottom: 1px solid #e5ece9;
+        }
+
+        .jenis-table td {
+            padding: 13px;
+            border-bottom: 1px solid #edf1f0;
+            font-size: 13px;
+        }
+
+        .jenis-table input {
+            width: 130px;
+            height: 37px;
+            padding: 0 10px;
+            border: 1px solid #d9e2df;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        .jenis-table input:focus { border-color: #2d765d; }
+
+        .berat-otomatis {
+            color: #536560;
+            font-weight: 600;
+        }
+
+        .subtotal {
+            color: #16715e;
+            font-weight: 700;
+        }
+
+        .total-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .total-card {
+            width: 320px;
+            padding: 18px;
+            background: #f5f8f7;
+            border-radius: 10px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .total-row:last-child {
+            margin-bottom: 0;
+            padding-top: 12px;
+            border-top: 1px solid #dce6e2;
+            font-weight: 700;
+            color: #153b38;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .btn-back {
+            color: #536560;
+            background: white;
+            border-color: #d9e2df;
+        }
+
+        .btn-save {
+            color: white;
+            background: #123d36;
+            border-color: #123d36;
+        }
+
+        .btn-save:hover { background: #0d302b; }
+
+        .empty {
+            padding: 35px;
+            text-align: center;
+            color: #899693;
+        }
+
+        .error-message {
+            margin-bottom: 18px;
+            padding: 13px 15px;
+            color: #a12b2b;
+            background: #fff0f0;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .laporan-main {
+                margin-left: 0;
+                padding: 25px 18px 40px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-card { padding: 17px; }
+            .action-buttons { flex-direction: column; }
+            .btn { width: 100%; }
+            .total-card { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+    @include('layouts.sidebar-admin')
+
+    <main class="laporan-main">
+        <div class="laporan-container">
+
+            <div class="header">
+                <h1>Edit Laporan Penyerahan</h1>
+                <p>
+                    Perbarui data stok sampah yang akan diserahkan kepada Bank Sampah Induk.
+                </p>
+            </div>
+
+            <form action="{{ route('admin.laporan.update', $laporan->id_laporan) }}"
+                method="POST">
+
+                @csrf
+                @method('PUT')
+
+                <div class="form-card">
+
+                    <h2 class="section-title">Informasi Laporan</h2>
+
+                    @if($errors->any())
+                        <div class="error-message">
+                            <strong>Periksa kembali data berikut:</strong>
+                            <ul>
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <div class="field">
+                        <label for="tanggal_laporan">Tanggal Pendataan</label>
+                        <input
+                            type="date"
+                            id="tanggal_laporan"
+                            name="tanggal_laporan"
+                            value="{{ old('tanggal_laporan', $laporan->tanggal_laporan->format('Y-m-d')) }}"
+                            required
+                        >
+                    </div>
+
+                    <h2 class="section-title">Rincian Stok Sampah</h2>
+
+                    <div class="table-wrapper">
+                        <table class="jenis-table">
+                            <thead>
+                                <tr>
+                                    <th>Jenis Sampah</th>
+                                    <th>Berat Otomatis (Kg)</th>
+                                    <th>Berat Final (Kg)</th>
+                                    <th>Harga BSI / Kg</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @forelse($jenisSampah as $index => $jenis)
+                                    <tr>
+                                        <td>
+                                            {{ $jenis->nama_sampah }}
+
+                                            <input
+                                                type="hidden"
+                                                name="items[{{ $index }}][id_jenis_sampah]"
+                                                value="{{ $jenis->id_jenis_sampah }}"
+                                            >
+                                        </td>
+
+                                        <td class="berat-otomatis">
+                                            {{ number_format($jenis->berat_otomatis, 3, ',', '.') }}
+
+                                            <input
+                                                type="hidden"
+                                                name="items[{{ $index }}][berat_otomatis]"
+                                                value="{{ $jenis->berat_otomatis }}"
+                                            >
+                                        </td>
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                class="input-berat"
+                                                name="items[{{ $index }}][berat_kg]"
+                                                value="{{ old("items.$index.berat_kg", $jenis->berat_kg) }}"
+                                                min="0"
+                                                step="0.001"
+                                                required
+                                            >
+                                        </td>
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                class="input-harga"
+                                                name="items[{{ $index }}][harga_per_kg]"
+                                                value="{{ old("items.$index.harga_per_kg", $jenis->harga_per_kg) }}"
+                                                min="0"
+                                                step="0.01"
+                                                required
+                                            >
+                                        </td>
+
+                                        <td class="subtotal">
+                                            Rp <span class="subtotal-value">0</span>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="empty">
+                                            Belum ada jenis sampah aktif.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="total-section">
+                        <div class="total-card">
+                            <div class="total-row">
+                                <span>Total Berat</span>
+                                <strong id="total-berat">0 Kg</strong>
+                            </div>
+
+                            <div class="total-row">
+                                <span>Total Nominal</span>
+                                <strong id="total-nominal">Rp 0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <a href="{{ route('admin.laporan.show', $laporan->id_laporan) }}"
+                            class="btn btn-back">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            Kembali
+                        </a>
+
+                        <button type="submit" class="btn btn-save">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Simpan Perubahan
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        function formatAngka(angka, desimal = 0) {
+            return Number(angka).toLocaleString('id-ID', {
+                minimumFractionDigits: desimal,
+                maximumFractionDigits: desimal
+            });
+        }
+
+        function hitungTotal() {
+            let totalBerat = 0;
+            let totalNominal = 0;
+
+            document.querySelectorAll('.jenis-table tbody tr').forEach(row => {
+                const inputBerat = row.querySelector('.input-berat');
+                const inputHarga = row.querySelector('.input-harga');
+
+                if (!inputBerat || !inputHarga) return;
+
+                const berat = parseFloat(inputBerat.value) || 0;
+                const harga = parseFloat(inputHarga.value) || 0;
+                const subtotal = berat * harga;
+
+                row.querySelector('.subtotal-value').textContent =
+                    formatAngka(subtotal);
+
+                totalBerat += berat;
+                totalNominal += subtotal;
+            });
+
+            document.getElementById('total-berat').textContent =
+                formatAngka(totalBerat, 3) + ' Kg';
+
+            document.getElementById('total-nominal').textContent =
+                'Rp ' + formatAngka(totalNominal);
+        }
+
+        document.querySelectorAll('.input-berat, .input-harga')
+            .forEach(input => {
+                input.addEventListener('input', hitungTotal);
+            });
+
+        hitungTotal();
+    </script>
+
+</body>
+</html>
