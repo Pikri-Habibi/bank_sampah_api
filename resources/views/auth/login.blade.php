@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Bank Sampah Griya Ayu</title>
+
     <style>
         * {
             margin: 0;
@@ -44,7 +46,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-           background: url("{{ asset('assets/images/sampahtumbuhan.jpg') }}") left center / cover no-repeat;
+            background: url("{{ asset('assets/images/sampahtumbuhan.jpg') }}") left center / cover no-repeat;
             opacity: 0.5;
         }
 
@@ -59,10 +61,15 @@
             gap: 12px;
         }
 
-        .recycle-icon {
-            width: 48px;
-            height: 48px;
-            fill: white;
+        /* Logo Bank Sampah */
+        .login-brand-logo {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            background: white;
+            border-radius: 8px;
+            padding: 3px;
+            flex-shrink: 0;
         }
 
         .brand-name {
@@ -86,33 +93,6 @@
             line-height: 1.5;
             margin-top: 20px;
             max-width: 280px;
-        }
-
-        .left-image {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 60%;
-
-            opacity: 0.85;
-        }
-
-        .left-panel-bottom {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            padding-bottom: 20px;
-        }
-
-        .bottom-recycle {
-            width: 60px;
-            height: 60px;
-            fill: white;
-            opacity: 0.9;
         }
 
         /* Right Panel - Form */
@@ -207,7 +187,7 @@
         .btn-masuk {
             width: 100%;
             padding: 14px;
-            background:#153834;
+            background: #153834;
             color: white;
             border: none;
             border-radius: 8px;
@@ -265,12 +245,6 @@
             gap: 8px;
             color: #6c757d;
             font-size: 12px;
-        }
-
-        .form-footer svg {
-            width: 20px;
-            height: 20px;
-            fill: #2d6a4f;
         }
 
         .error {
@@ -340,6 +314,11 @@
                 flex: none;
             }
 
+            .login-brand-logo {
+                width: 44px;
+                height: 44px;
+            }
+
             .brand-name {
                 font-size: 18px;
             }
@@ -349,10 +328,6 @@
                 margin-top: 12px;
             }
 
-            .left-image {
-                display: none;
-            }
-
             .right-panel {
                 padding: 32px 24px;
                 flex: 1;
@@ -360,11 +335,6 @@
 
             .form-header h1 {
                 font-size: 24px;
-            }
-
-            .bottom-recycle {
-                width: 40px;
-                height: 40px;
             }
         }
 
@@ -378,13 +348,17 @@
                 gap: 8px;
             }
 
-            .recycle-icon {
-                width: 36px;
-                height: 36px;
+            .login-brand-logo {
+                width: 40px;
+                height: 40px;
             }
 
             .brand-name {
                 font-size: 16px;
+            }
+
+            .brand-name span {
+                font-size: 12px;
             }
 
             .tagline {
@@ -421,36 +395,40 @@
         }
     </style>
 </head>
+
 <body>
 
 <div class="login-container">
+
     <!-- Left Panel -->
     <div class="left-panel">
         <div class="left-panel-content">
 
-        <div class="brand-icon">
-            ♻
+            <div class="brand-header">
+                <img
+                    src="{{ asset('assets/images/logo-griya-ayu.png') }}"
+                    alt="Logo Bank Sampah Griya Ayu"
+                    class="login-brand-logo"
+                >
 
                 <div class="brand-name">
                     Bank Sampah
                     <span>Griya Ayu</span>
                 </div>
             </div>
-            <div class="tagline">
-                Sampah hari ini,<br>berkah untuk esok
-            </div>
-        </div>
-        <div class="left-image"></div>
-        <div class="left-panel-bottom">
-            <svg class="bottom-recycle" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
 
-            </svg>
+            <div class="tagline">
+                Sampah hari ini,<br>
+                berkah untuk esok
+            </div>
+
         </div>
     </div>
 
     <!-- Right Panel -->
     <div class="right-panel">
         <div class="form-wrapper">
+
             <div class="form-header">
                 <h1>Selamat Datang</h1>
                 <p>Silakan masuk untuk melanjutkan</p>
@@ -464,17 +442,46 @@
 
             <form action="{{ route('login.process') }}" method="POST">
                 @csrf
+
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="text" name="email" id="email" value="{{ old('email') }}" placeholder="Masukkan email" required autofocus>
+                    <input
+                        type="text"
+                        name="email"
+                        id="email"
+                        value="{{ old('email') }}"
+                        placeholder="Masukkan email"
+                        required
+                        autofocus
+                    >
                 </div>
 
                 <div class="form-group">
                     <label for="password">Password</label>
+
                     <div class="input-wrapper">
-                        <input type="password" name="password" id="password" placeholder="Masukkan password" required>
-                        <button type="button" class="toggle-password" onclick="togglePassword()">
-                            <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <input
+                            type="password"
+                            name="password"
+                            id="password"
+                            placeholder="Masukkan password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword()"
+                        >
+                            <svg
+                                id="eye-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                 <circle cx="12" cy="12" r="3"></circle>
                             </svg>
@@ -482,7 +489,9 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-masuk">Masuk</button>
+                <button type="submit" class="btn-masuk">
+                    Masuk
+                </button>
             </form>
 
             <a href="{{ route('password.request') }}" class="forgot-link">
@@ -503,18 +512,18 @@
 
                 <span>Masuk dengan Google</span>
             </a>
-            
-            <a href="{{ route('register') }}" class="register-link">Belum punya akun? Daftar sebagai nasabah</a>
+
+            <a href="{{ route('register') }}" class="register-link">
+                Belum punya akun? Daftar sebagai nasabah
+            </a>
 
             <div class="form-footer">
-
-        <div class="brand-icon">
-            ♻
-        </div>
                 <span>Bank Sampah Griya Ayu</span>
             </div>
+
         </div>
     </div>
+
 </div>
 
 <script>
@@ -524,9 +533,11 @@
 
         if (passwordInput.type === 'password') {
             passwordInput.type = 'text';
+
             eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
         } else {
             passwordInput.type = 'password';
+
             eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
         }
     }
