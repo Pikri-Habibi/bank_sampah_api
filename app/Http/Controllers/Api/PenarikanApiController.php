@@ -21,6 +21,8 @@ class PenarikanApiController extends Controller
             'bulan' => ['nullable', 'integer', 'between:1,12'],
             'tahun' => ['nullable', 'integer', 'digits:4'],
             'status' => ['nullable', 'string', 'max:50'],
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_akhir' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:20'],
         ]);
@@ -39,6 +41,22 @@ class PenarikanApiController extends Controller
                 fn ($query, $status) => $query->whereRaw(
                     'LOWER(status) = ?',
                     [strtolower($status)]
+                )
+            )
+            -> when(
+                $validated['tanggal_mulai'] ?? null,
+                fn ($query, $tanggal) => $query->whereDate(
+                    'tanggal_verifikasi',
+                    '>=',
+                    $tanggal
+                )
+            )
+            ->when(
+                $validated['tanggal_akhir'] ?? null,
+                fn ($query, $tanggal) => $query->whereDate(
+                    'tanggal_verifikasi',
+                    '<=',
+                    $tanggal
                 )
             )
             ->orderByDesc('tgl_pengajuan')

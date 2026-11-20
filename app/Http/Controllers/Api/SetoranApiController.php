@@ -163,7 +163,7 @@ class SetoranApiController extends Controller
             $request->merge([
                 'items' => [[
                     'id_jenis_sampah' => $request->input('id_jenis_sampah'),
-                    'total_berat' => $request->input('total_berat'),
+                    'berat_gram' => $request->input('berat_gram'),
                 ]],
             ]);
         }
@@ -182,7 +182,7 @@ class SetoranApiController extends Controller
                     'distinct',
                     'exists:jenis_sampah,id_jenis_sampah',
                 ],
-                'items.*.total_berat' => [
+                'items.*.berat_gram' => [
                     'required',
                     'numeric',
                     'min:1',
@@ -216,7 +216,7 @@ class SetoranApiController extends Controller
                     }
 
                     // Input dari aplikasi menggunakan gram.
-                    $beratGram = (float) $item['total_berat'];
+                    $beratGram = (float) $item['berat_gram'];
 
                     // Konversi gram menjadi kilogram untuk perhitungan.
                     $berat = $beratGram / 1000;
