@@ -134,6 +134,12 @@
             box-shadow: 0 0 0 3px rgba(45, 118, 93, 0.08);
         }
 
+        .form-help {
+            margin-top: 7px;
+            font-size: 12px;
+            color: #879691;
+        }
+
         .kode-info {
             font-size: 12px;
             color: #71847f;
@@ -191,6 +197,11 @@
             background: #25644f;
         }
 
+        .btn-primary:disabled {
+            background: #95b8ac;
+            cursor: not-allowed;
+        }
+
         .btn-secondary {
             background: white;
             color: #374b48;
@@ -206,7 +217,6 @@
         ===================================================== */
 
         @media (max-width: 700px) {
-
             .main {
                 margin-left: 190px;
                 padding: 20px;
@@ -228,115 +238,81 @@
 {{-- SIDEBAR NASABAH --}}
 @include('layouts.sidebar-nasabah')
 
+@php
+    $saldoUtama = (float) ($nasabah->saldo ?? 0);
+    $pendingLain = (float) \App\Models\Penarikan::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
+        ->where('status', 'pending')
+        ->where('id_penarikan', '!=', $penarikan->id_penarikan)
+        ->sum('nominal');
+    $batasMaksimal = max(0, $saldoUtama - $pendingLain);
+@endphp
 
 <main class="main">
 
     {{-- HEADER --}}
     <div class="page-header">
-
-        <h1>
-            Edit Penarikan
-        </h1>
-
-        <p>
-            Ubah nominal pengajuan penarikan saldo Anda
-        </p>
-
+        <h1>Edit Penarikan</h1>
+        <p>Ubah nominal pengajuan penarikan saldo Anda</p>
     </div>
-
 
     {{-- ERROR --}}
     @if($errors->any())
-
         <div class="alert-error">
-
             @foreach($errors->all() as $error)
-
-                <div>
-                    {{ $error }}
-                </div>
-
+                <div>{{ $error }}</div>
             @endforeach
-
         </div>
-
     @endif
-
 
     {{-- FORM --}}
     <div class="card">
 
-        <h2 class="card-title">
-            Edit Nominal Penarikan
-        </h2>
-
-        <p class="card-description">
-            Perbarui nominal pengajuan penarikan Anda.
-        </p>
-
+        <h2 class="card-title">Edit Nominal Penarikan</h2>
+        <p class="card-description">Perbarui nominal pengajuan penarikan Anda.</p>
 
         {{-- SALDO --}}
         <div class="saldo-box">
-
-            <div class="saldo-label">
-                Saldo Anda Saat Ini
-            </div>
-
+            <div class="saldo-label">Batas Maksimal Penarikan untuk Pengajuan Ini</div>
             <div class="saldo-value">
-                Rp {{ number_format(
-                    $nasabah->saldo ?? 0,
-                    0,
-                    ',',
-                    '.'
-                ) }}
+                Rp {{ number_format($batasMaksimal, 0, ',', '.') }}
             </div>
-
         </div>
-
 
         <form
             method="POST"
-            action="{{ route(
-                'nasabah.penarikan.update',
-                $penarikan->id_penarikan
-            ) }}"
+            action="{{ route('nasabah.penarikan.update', $penarikan->id_penarikan) }}"
+            onsubmit="const btn = this.querySelector('button[type=submit]'); btn.disabled = true; btn.innerText = 'Menyimpan...';"
         >
-
             @csrf
             @method('PUT')
 
-
             <div class="form-group">
-
-                <label class="form-label">
+                <label class="form-label" for="nominal">
                     Nominal Penarikan
                 </label>
 
                 <input
+                    id="nominal"
                     type="number"
                     name="nominal"
-                    min="1000"
-                    step="1000"
-                    value="{{ old('nominal', $penarikan->nominal) }}"
+                    min="10000"
+                    max="{{ (int) $batasMaksimal }}"
+                    step="500"
+                    value="{{ (int) old('nominal', $penarikan->nominal) }}"
                     required
                 >
 
+                <div class="form-help">
+                    Minimal penarikan Rp 10.000 (kelipatan Rp 500).
+                </div>
             </div>
-
 
             <div class="kode-info">
-
                 Kode verifikasi tetap:
-
-                <strong>
-                    {{ $penarikan->kode_verifikasi }}
-                </strong>
-
+                <strong>{{ $penarikan->kode_verifikasi }}</strong>
             </div>
 
-
             <div class="buttons">
-
                 <a
                     href="{{ route('nasabah.penarikan.create') }}"
                     class="btn btn-secondary"
@@ -350,7 +326,6 @@
                 >
                     Simpan Perubahan
                 </button>
-
             </div>
 
         </form>

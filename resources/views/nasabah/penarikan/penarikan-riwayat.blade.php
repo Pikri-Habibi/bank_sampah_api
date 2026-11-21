@@ -2,9 +2,7 @@
 <html lang="id">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link
         rel="stylesheet"
@@ -14,7 +12,6 @@
     <title>Riwayat Penarikan - Bank Sampah Griya Ayu</title>
 
     <style>
-
         * {
             box-sizing: border-box;
         }
@@ -59,15 +56,21 @@
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
         }
 
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
+            min-width: 500px;
         }
 
         th {
             text-align: left;
             font-size: 11px;
-            font-weight: normal;
+            font-weight: bold;
             color: #7c8d89;
             padding: 11px 8px;
             border-bottom: 1px solid #edf1ef;
@@ -84,9 +87,10 @@
             border-bottom: none;
         }
 
-        .nominal {
+        .kode {
             font-weight: bold;
             color: #2d765d;
+            letter-spacing: 1px;
         }
 
         .status {
@@ -113,9 +117,10 @@
         }
 
         .empty {
+            text-align: center;
             color: #879691;
             font-size: 13px;
-            padding: 10px 0;
+            padding: 25px 0;
         }
 
         .nominal-keluar {
@@ -123,110 +128,77 @@
             color: #d95353;
         }
 
+        @media (max-width: 700px) {
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+        }
     </style>
-
 </head>
-
 
 <body>
 
     {{-- SIDEBAR --}}
     @include('layouts.sidebar-nasabah')
 
-
     <main class="main">
 
         <div class="content">
 
             <div class="page-header">
-
-                <h1>
-                    Riwayat Penarikan
-                </h1>
-
-                <p>
-                    Daftar seluruh pengajuan penarikan saldo Anda.
-                </p>
-
+                <h1>Riwayat Penarikan</h1>
+                <p>Daftar seluruh pengajuan penarikan saldo Anda.</p>
             </div>
-
 
             <div class="card">
 
                 @if($penarikan->count() > 0)
 
-                    <table>
+                    <div class="table-responsive">
+                        <table>
 
-                        <thead>
-
-                            <tr>
-                                <th>Kode Penarikan</th>
-                                <th>Tanggal</th>
-                                <th>Nominal</th>
-                                <th>Status</th>
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody>
-
-                            @foreach($penarikan as $item)
-
+                            <thead>
                                 <tr>
-
-                                    <td>
-                                        {{ $item->kode_verifikasi }}
-                                    </td>
-
-
-                                    <td>
-                                        {{ \Carbon\Carbon::parse($item->tgl_pengajuan)->format('d/m/Y') }}
-                                    </td>
-
-
-                                    <td class="nominal-keluar">
-                                        − Rp {{ number_format($item->nominal, 0, ',', '.') }}
-                                    </td>
-
-
-                                    <td>
-
-                                        @if($item->status === 'pending')
-
-                                            <span class="status status-pending">
-                                                Menunggu
-                                            </span>
-
-                                        @elseif($item->status === 'approved')
-
-                                            <span class="status status-approved">
-                                                Disetujui
-                                            </span>
-
-                                        @elseif($item->status === 'rejected')
-
-                                            <span class="status status-rejected">
-                                                Ditolak
-                                            </span>
-
-                                        @else
-
-                                            <span class="status">
-                                                {{ ucfirst($item->status) }}
-                                            </span>
-
-                                        @endif
-
-                                    </td>
-
+                                    <th>Kode Penarikan</th>
+                                    <th>Tanggal</th>
+                                    <th>Nominal</th>
+                                    <th>Status</th>
                                 </tr>
+                            </thead>
 
-                            @endforeach
+                            <tbody>
+                                @foreach($penarikan as $item)
+                                    <tr>
+                                        <td class="kode">
+                                            {{ $item->kode_verifikasi ?? '-' }}
+                                        </td>
 
-                        </tbody>
+                                        <td>
+                                            {{ $item->tgl_pengajuan ? \Carbon\Carbon::parse($item->tgl_pengajuan)->format('d/m/Y') : '-' }}
+                                        </td>
 
-                    </table>
+                                        <td class="nominal-keluar">
+                                            − Rp {{ number_format((float) $item->nominal, 0, ',', '.') }}
+                                        </td>
+
+                                        <td>
+                                            @if($item->status === 'pending')
+                                                <span class="status status-pending">Menunggu</span>
+                                            @elseif($item->status === 'approved')
+                                                <span class="status status-approved">Disetujui</span>
+                                            @elseif($item->status === 'rejected')
+                                                <span class="status status-rejected">Ditolak</span>
+                                            @else
+                                                <span class="status">{{ ucfirst($item->status) }}</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+
+                        </table>
+                    </div>
 
                 @else
 

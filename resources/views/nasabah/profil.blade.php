@@ -2,9 +2,7 @@
 <html lang="id">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link
         rel="stylesheet"
@@ -14,7 +12,6 @@
     <title>Profil Nasabah - Bank Sampah Griya Ayu</title>
 
     <style>
-
         * {
             box-sizing: border-box;
         }
@@ -71,14 +68,13 @@
         .profile-avatar {
             width: 65px;
             height: 65px;
+            flex-shrink: 0;
             border-radius: 50%;
             background: #4eb37f;
             color: white;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             font-size: 25px;
             font-weight: bold;
         }
@@ -153,7 +149,6 @@
             background: white;
             border-radius: 12px;
             padding: 20px;
-
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
         }
 
@@ -170,7 +165,6 @@
         }
 
         @media (max-width: 800px) {
-
             .main {
                 margin-left: 0;
                 padding: 20px;
@@ -180,180 +174,88 @@
             .stats-grid {
                 grid-template-columns: 1fr;
             }
-
         }
-
     </style>
-
 </head>
-
 
 <body>
 
     {{-- SIDEBAR --}}
     @include('layouts.sidebar-nasabah')
 
-
     <main class="main">
 
         <div class="content">
 
             {{-- HEADER --}}
-
             <div class="page-header">
-
-                <h1>
-                    Profil Nasabah
-                </h1>
-
-                <p>
-                    Informasi akun dan ringkasan aktivitas Anda.
-                </p>
-
+                <h1>Profil Nasabah</h1>
+                <p>Informasi akun dan ringkasan aktivitas Anda.</p>
             </div>
 
-
             {{-- PROFILE --}}
-
             <div class="profile-card">
 
                 <div class="profile-header">
-
                     <div class="profile-avatar">
-
-                        {{ strtoupper(
-                            substr(
-                                $nasabah->nama_lengkap ?? 'N',
-                                0,
-                                1
-                            )
-                        ) }}
-
+                        {{ mb_strtoupper(mb_substr(trim($nasabah->nama_lengkap ?? 'N'), 0, 1)) }}
                     </div>
 
-
                     <div>
-
                         <div class="profile-name">
-
                             {{ $nasabah->nama_lengkap ?? '-' }}
-
                         </div>
 
                         <div class="profile-role">
-
                             Nasabah Bank Sampah Griya Ayu
-
                         </div>
-
                     </div>
-
                 </div>
 
-
-                <h2 class="section-title">
-                    Informasi Akun
-                </h2>
-
+                <h2 class="section-title">Informasi Akun</h2>
 
                 <div class="info-grid">
-
                     <div class="info-box">
-
-                        <span class="info-label">
-                            Nama Lengkap
-                        </span>
-
-                        <span class="info-value">
-
-                            {{ $nasabah->nama_lengkap ?? '-' }}
-
-                        </span>
-
+                        <span class="info-label">Nama Lengkap</span>
+                        <span class="info-value">{{ $nasabah->nama_lengkap ?? '-' }}</span>
                     </div>
 
-
                     <div class="info-box">
-
-                        <span class="info-label">
-                            Status
-                        </span>
-
-                        <span class="info-value">
-                            Nasabah Aktif
-                        </span>
-
+                        <span class="info-label">Status</span>
+                        <span class="info-value">Nasabah Aktif</span>
                     </div>
-
                 </div>
 
-
                 {{-- SALDO --}}
-
                 <div class="balance-card">
-
-                    <div class="balance-label">
-                        Saldo Saat Ini
-                    </div>
-
+                    <div class="balance-label">Saldo Saat Ini</div>
                     <div class="balance-value">
-
-                        Rp {{ number_format(
-                            $nasabah->saldo ?? 0,
-                            0,
-                            ',',
-                            '.'
-                        ) }}
-
+                        Rp {{ number_format((float) ($nasabah->saldo ?? 0), 0, ',', '.') }}
                     </div>
-
                 </div>
 
             </div>
 
-
             {{-- STATISTIK --}}
-
             <div class="stats-grid">
-
                 <div class="stat-card">
-
-                    <div class="stat-label">
-                        Total Setoran
-                    </div>
-
-                    <div class="stat-value">
-                        {{ $totalSetoran }}
-                    </div>
-
+                    <div class="stat-label">Total Setoran</div>
+                    <div class="stat-value">{{ $totalSetoran }}</div>
                 </div>
 
-
                 <div class="stat-card">
-
-                    <div class="stat-label">
-                        Total Berat Sampah
-                    </div>
-
+                    <div class="stat-label">Total Berat Sampah</div>
                     <div class="stat-value">
-                        {{ number_format($totalBerat, 0, ',', '.') }} gram
+                        {{ number_format((float) $totalBerat, 0, ',', '.') }} gram
                     </div>
-
                 </div>
 
-
                 <div class="stat-card">
-
-                    <div class="stat-label">
-                        Total Pendapatan
-                    </div>
-
+                    <div class="stat-label">Total Pendapatan</div>
                     <div class="stat-value">
-                        Rp {{ number_format($totalPendapatan, 0, ',', '.') }}
+                        Rp {{ number_format((float) $totalPendapatan, 0, ',', '.') }}
                     </div>
-
                 </div>
-
             </div>
 
         </div>

@@ -34,6 +34,10 @@
         }
 
         .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
             margin-bottom: 25px;
         }
 
@@ -50,14 +54,8 @@
         }
 
         /* =====================================================
-        NOTIFIKASI
+           NOTIFIKASI
         ===================================================== */
-
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
 
         .notification-wrapper {
             position: relative;
@@ -65,26 +63,18 @@
 
         .notification-button {
             position: relative;
-
             width: 42px;
             height: 42px;
-
             border: none;
             border-radius: 10px;
-
             background: white;
             color: #2d765d;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             font-size: 18px;
-
             cursor: pointer;
-
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
-
             transition: 0.2s;
         }
 
@@ -92,30 +82,21 @@
             background: #eaf5f1;
         }
 
-        /* BULATAN MERAH */
         .notification-badge {
             position: absolute;
-
             top: -4px;
             right: -4px;
-
             min-width: 17px;
             height: 17px;
-
             padding: 0 4px;
-
             border-radius: 50%;
-
             background: #e53935;
             color: white;
-
             font-size: 9px;
             font-weight: bold;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             border: 2px solid #f4f8f7;
         }
 
@@ -123,20 +104,14 @@
             position: absolute;
             top: 50px;
             right: 0;
-
             width: 350px;
-
+            max-width: calc(100vw - 40px);
             background: white;
             border-radius: 12px;
-
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-
             padding: 0;
-
             display: none;
-
             z-index: 1000;
-
             overflow: hidden;
         }
 
@@ -146,12 +121,9 @@
 
         .notification-header {
             padding: 15px 17px;
-
             font-size: 14px;
             font-weight: bold;
-
             color: #17332e;
-
             border-bottom: 1px solid #edf1ef;
         }
 
@@ -162,11 +134,7 @@
 
         .notification-item {
             padding: 14px 17px;
-
             border-bottom: 1px solid #edf1ef;
-
-            cursor: pointer;
-
             transition: background 0.2s;
         }
 
@@ -186,25 +154,20 @@
 
         .notification-message {
             margin-top: 5px;
-
             font-size: 12px;
             line-height: 1.5;
-
             color: #71847f;
         }
 
         .notification-time {
             margin-top: 7px;
-
             font-size: 10px;
             color: #9aa9a5;
         }
 
         .notification-empty {
             padding: 25px 17px;
-
             text-align: center;
-
             font-size: 12px;
             color: #879691;
         }
@@ -314,6 +277,11 @@
            TABLE
         ===================================================== */
 
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -323,7 +291,7 @@
             text-align: left;
             font-size: 11px;
             color: #7c8d89;
-            font-weight: normal;
+            font-weight: bold;
             padding: 10px 8px;
             border-bottom: 1px solid #edf1ef;
         }
@@ -345,7 +313,7 @@
         }
 
         /* =====================================================
-        STATISTIK SAMPAH
+           STATISTIK SAMPAH
         ===================================================== */
 
         .statistik-item {
@@ -494,10 +462,9 @@
            RESPONSIVE
         ===================================================== */
 
-        @media (max-width: 1000px) {
-
+        @media (max-width: 1100px) {
             .cards {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, 1fr);
             }
 
             .content-grid {
@@ -506,57 +473,48 @@
         }
 
         @media (max-width: 700px) {
-
             .main {
                 margin-left: 190px;
                 padding: 20px;
             }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* =====================================================
-        POPUP SUCCESS
+           POPUP SUCCESS
         ===================================================== */
 
         .popup-overlay {
             position: fixed;
             inset: 0;
-
             background: rgba(15, 40, 35, 0.45);
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             z-index: 9999;
         }
 
         .popup-box {
             width: 380px;
             max-width: calc(100% - 40px);
-
             background: white;
-
             border-radius: 16px;
-
             padding: 26px;
-
             text-align: center;
-
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
         }
 
         .popup-icon {
             width: 52px;
             height: 52px;
-
             margin: 0 auto 15px;
-
             border-radius: 50%;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             font-size: 25px;
             font-weight: bold;
         }
@@ -568,33 +526,25 @@
 
         .popup-title {
             margin-bottom: 8px;
-
             font-size: 18px;
             font-weight: bold;
-
             color: #17332e;
         }
 
         .popup-message {
             margin-bottom: 22px;
-
             color: #71847f;
-
             font-size: 13px;
             line-height: 1.5;
         }
 
         .popup-button {
             min-width: 90px;
-
             padding: 10px 16px;
-
             border: none;
             border-radius: 8px;
-
             font-size: 13px;
             font-weight: bold;
-
             cursor: pointer;
         }
 
@@ -613,33 +563,20 @@
     {{-- POPUP SUCCESS --}}
     @if(session('success'))
         <div class="popup-overlay show" id="successPopup">
-
             <div class="popup-box">
-
-                <div class="popup-icon success">
-                    ✓
-                </div>
-
-                <div class="popup-title">
-                    Berhasil
-                </div>
-
-                <div class="popup-message">
-                    {{ session('success') }}
-                </div>
-
+                <div class="popup-icon success">✓</div>
+                <div class="popup-title">Berhasil</div>
+                <div class="popup-message">{{ session('success') }}</div>
                 <button
+                    type="button"
                     class="popup-button primary"
                     onclick="closeSuccessPopup()"
                 >
                     OK
                 </button>
-
             </div>
-
         </div>
     @endif
-
 
     {{-- =====================================================
          MAIN CONTENT
@@ -651,93 +588,65 @@
         <div class="page-header">
 
             <div>
-
-                <h1>
-                    Dashboard Nasabah
-                </h1>
-
+                <h1>Dashboard Nasabah</h1>
                 <p>
                     Selamat datang,
-                    {{ $nasabah->user->name ?? Auth::user()->name ?? 'Nasabah' }}.
+                    {{ $nasabah->nama_lengkap ?? $nasabah->user->name ?? Auth::user()->name ?? 'Nasabah' }}.
                     Berikut ringkasan aktivitas tabungan Anda.
                 </p>
-
             </div>
-
 
             {{-- NOTIFIKASI --}}
+            <div class="notification-wrapper" id="notificationWrapper">
 
-            <div class="notification-wrapper">
+                <button
+                    type="button"
+                    class="notification-button"
+                    onclick="toggleNotifications()"
+                    aria-label="Notifikasi"
+                >
+                    <i class="fa-solid fa-bell"></i>
 
-            <button
-                type="button"
-                class="notification-button"
-                onclick="toggleNotifications()"
-            >
+                    @if($jumlahNotifikasiBelumDibaca > 0)
+                        <span class="notification-badge" id="notificationBadge">
+                            {{ $jumlahNotifikasiBelumDibaca }}
+                        </span>
+                    @endif
+                </button>
 
-                <i class="fa-solid fa-bell"></i>
+                {{-- DROPDOWN NOTIFIKASI --}}
+                <div
+                    class="notification-dropdown"
+                    id="notificationDropdown"
+                >
+                    <div class="notification-header">
+                        Notifikasi
+                    </div>
 
-                @if($jumlahNotifikasiBelumDibaca > 0)
-
-                    <span class="notification-badge">
-                        {{ $jumlahNotifikasiBelumDibaca }}
-                    </span>
-
-                @endif
-
-            </button>
-
-
-            {{-- DROPDOWN NOTIFIKASI --}}
-
-            <div
-                class="notification-dropdown"
-                id="notificationDropdown"
-            >
-
-                <div class="notification-header">
-                    Notifikasi
-                </div>
-
-
-                <div class="notification-list">
-
-                    @forelse($notifikasi as $item)
-
-                        <div
-                            class="notification-item {{ !$item->dibaca ? 'unread' : '' }}"
-                        >
-
-                            <div class="notification-title">
-                                {{ $item->judul }}
+                    <div class="notification-list">
+                        @forelse($notifikasi as $item)
+                            <div class="notification-item {{ !$item->dibaca ? 'unread' : '' }}">
+                                <div class="notification-title">
+                                    {{ $item->judul }}
+                                </div>
+                                <div class="notification-message">
+                                    {{ $item->pesan }}
+                                </div>
+                                <div class="notification-time">
+                                    {{ optional($item->created_at)->format('d M Y, H:i') }}
+                                </div>
                             </div>
-
-                            <div class="notification-message">
-                                {{ $item->pesan }}
+                        @empty
+                            <div class="notification-empty">
+                                Belum ada notifikasi.
                             </div>
-
-                            <div class="notification-time">
-                                {{ $item->created_at->format('d M Y, H:i') }}
-                            </div>
-
-                        </div>
-
-                    @empty
-
-                        <div class="notification-empty">
-                            Belum ada notifikasi.
-                        </div>
-
-                    @endforelse
-
+                        @endforelse
+                    </div>
                 </div>
 
             </div>
 
         </div>
-
-        </div>
-
 
         {{-- =================================================
             SUMMARY CARDS
@@ -747,167 +656,105 @@
 
             {{-- SALDO --}}
             <div class="card">
-
                 <div class="card-icon icon-green">
                     <i class="fa-solid fa-wallet"></i>
                 </div>
-
-                <div class="card-label">
-                    Saldo Saat Ini
-                </div>
-
+                <div class="card-label">Saldo Saat Ini</div>
                 <div class="card-value">
-                    Rp {{ number_format($saldo, 0, ',', '.') }}
+                    Rp {{ number_format((float) $saldo, 0, ',', '.') }}
                 </div>
-
-                <div class="card-description">
-                    Saldo yang tersedia
-                </div>
-
+                <div class="card-description">Saldo yang tersedia</div>
             </div>
-
 
             {{-- TOTAL SETORAN --}}
             <div class="card">
-
                 <div class="card-icon icon-blue">
                     <i class="fa-solid fa-recycle"></i>
                 </div>
-
-                <div class="card-label">
-                    Total Setoran
-                </div>
-
-                <div class="card-value">
-                    {{ $totalSetoran }}
-                </div>
-
-                <div class="card-description">
-                    Seluruh transaksi setoran
-                </div>
-
+                <div class="card-label">Total Setoran</div>
+                <div class="card-value">{{ $totalSetoran }}</div>
+                <div class="card-description">Seluruh transaksi setoran</div>
             </div>
-
 
             {{-- TOTAL BERAT --}}
             <div class="card">
-
                 <div class="card-icon icon-orange">
                     <i class="fa-solid fa-trash-can"></i>
                 </div>
-
-                <div class="card-label">
-                    Total Sampah
-                </div>
-
+                <div class="card-label">Total Sampah</div>
                 <div class="card-value">
-                    {{ number_format($totalBerat, 0, ',', '.') }} gram
+                    {{ number_format((float) $totalBerat, 0, ',', '.') }} gram
                 </div>
-
-                <div class="card-description">
-                    Total berat sampah disetor
-                </div>
-
+                <div class="card-description">Total berat sampah disetor</div>
             </div>
-
 
             {{-- TOTAL PENDAPATAN --}}
             <div class="card">
-
                 <div class="card-icon icon-green">
                     <i class="fa-solid fa-money-bill-wave"></i>
                 </div>
-
-                <div class="card-label">
-                    Total Pendapatan
-                </div>
-
+                <div class="card-label">Total Pendapatan</div>
                 <div class="card-value">
-                    Rp {{ number_format($totalPendapatan, 0, ',', '.') }}
+                    Rp {{ number_format((float) $totalPendapatan, 0, ',', '.') }}
                 </div>
-
-                <div class="card-description">
-                    Total hasil seluruh setoran
-                </div>
-
+                <div class="card-description">Total hasil seluruh setoran</div>
             </div>
 
         </div>
 
-
         {{-- =================================================
-             CONTENT
+             STATISTIK SETORAN
         ================================================== --}}
-
-        {{-- STATISTIK SETORAN --}}
 
         <div class="panel statistik-panel">
 
             <div class="panel-header">
-
                 <div class="panel-title">
                     <i class="fa-solid fa-chart-column"></i>
                     Statistik Setoran {{ now()->year }}
                 </div>
-
             </div>
 
             @if(count($statistikSampah) > 0)
-
-            @php
-                // Target maksimal statistik: 500.000 gram
-                $beratMaksimal = 500000;
-            @endphp
-
-            @foreach($statistikSampah as $namaSampah => $berat)
-
                 @php
-                    $persentase = $beratMaksimal > 0
-                        ? min(($berat / $beratMaksimal) * 100, 100)
-                        : 0;
+                    // Target maksimal statistik: 500.000 gram
+                    $beratMaksimal = 500000;
                 @endphp
 
-                <div class="statistik-item">
+                @foreach($statistikSampah as $namaSampah => $berat)
+                    @php
+                        $persentase = $beratMaksimal > 0
+                            ? min(((float) $berat / $beratMaksimal) * 100, 100)
+                            : 0;
+                    @endphp
 
-                    <div class="statistik-info">
+                    <div class="statistik-item">
+                        <div class="statistik-info">
+                            <span class="statistik-nama">{{ $namaSampah }}</span>
+                            <span class="statistik-berat">
+                                {{ number_format((float) $berat, 2, ',', '.') }}
+                                /
+                                {{ number_format($beratMaksimal, 0, ',', '.') }} gram
+                            </span>
+                        </div>
 
-                        <span class="statistik-nama">
-                            {{ $namaSampah }}
-                        </span>
-
-                        <span class="statistik-berat">
-                            {{ number_format($berat, 2, ',', '.') }}
-                            /
-                            {{ number_format($beratMaksimal, 0, ',', '.') }} gram
-                        </span>
-
+                        <div class="statistik-bar">
+                            <div
+                                class="statistik-progress"
+                                style="width: {{ $persentase }}%;"
+                            ></div>
+                        </div>
                     </div>
-
-                    <div class="statistik-bar">
-
-                        <div
-                            class="statistik-progress"
-                            style="width: {{ $persentase }}%;"
-                        ></div>
-
-                    </div>
-
+                @endforeach
+            @else
+                <div class="empty">
+                    Belum ada data setoran sampah.
                 </div>
-
-            @endforeach
-
-        @else
-
-            <div class="empty">
-                Belum ada data setoran sampah.
-            </div>
-
-        @endif
+            @endif
 
         </div>
 
         <div class="content-grid">
-
 
             {{-- =================================================
                  TRANSAKSI TERBARU
@@ -916,106 +763,68 @@
             <div class="panel">
 
                 <div class="panel-header">
-
-                    <div class="panel-title">
-                        Transaksi Setoran Terbaru
-                    </div>
-
-                    <a
-                        href="{{ route('nasabah.riwayat') }}"
-                        class="panel-link"
-                    >
+                    <div class="panel-title">Transaksi Setoran Terbaru</div>
+                    <a href="{{ route('nasabah.riwayat') }}" class="panel-link">
                         Lihat semua
                     </a>
-
                 </div>
 
-
                 @if($transaksiTerakhir->count() > 0)
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-                                <th>Tanggal</th>
-                                <th>Jenis Sampah</th>
-                                <th>Berat</th>
-                                <th>Nominal</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            @foreach($transaksiTerakhir as $setoran)
-
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
                                 <tr>
-
-                                    <td>
-                                        {{ $setoran->tgl_setoran }}
-                                    </td>
-
-                                    <td>
-
-                                        @if($setoran->detailSetoran->count())
-
-                                            @foreach($setoran->detailSetoran as $detail)
-
-                                                {{ $detail->jenisSampah->nama_sampah ?? '-' }}
-
-                                                @if(!$loop->last)
-                                                    ,
-                                                @endif
-
-                                            @endforeach
-
-                                        @else
-                                            -
-                                        @endif
-
-                                    </td>
-
-                                    <td>
-
-                                        @php
-                                            $totalBerat = $setoran->detailSetoran->sum('total_berat') * 1000;
-                                        @endphp
-
-                                        {{ number_format($totalBerat, 2, ',', '.') }} gram
-
-                                    </td>
-
-                                    <td class="nominal">
-
-                                        @php
-                                            $totalNominal = $setoran->detailSetoran->sum(function ($detail) {
-                                                return $detail->total_berat * $detail->harga_per_kg;
-                                            });
-                                        @endphp
-
-                                        Rp {{ number_format($totalNominal, 0, ',', '.') }}
-
-                                    </td>
-
+                                    <th>Tanggal</th>
+                                    <th>Jenis Sampah</th>
+                                    <th>Berat</th>
+                                    <th>Nominal</th>
                                 </tr>
+                            </thead>
 
-                            @endforeach
+                            <tbody>
+                                @foreach($transaksiTerakhir as $setoran)
+                                    <tr>
+                                        <td>
+                                            {{ $setoran->tgl_setoran ? \Carbon\Carbon::parse($setoran->tgl_setoran)->format('d/m/Y') : '-' }}
+                                        </td>
 
-                        </tbody>
+                                        <td>
+                                            @if($setoran->detailSetoran->count())
+                                                @foreach($setoran->detailSetoran as $detail)
+                                                    {{ $detail->jenisSampah->nama_sampah ?? '-' }}@if(!$loop->last), @endif
+                                                @endforeach
+                                            @else
+                                                -
+                                            @endif
+                                        </td>
 
-                    </table>
+                                        <td>
+                                            @php
+                                                $beratSetoran = $setoran->detailSetoran->sum('total_berat') * 1000;
+                                            @endphp
+                                            {{ number_format($beratSetoran, 2, ',', '.') }} gram
+                                        </td>
 
+                                        <td class="nominal">
+                                            @php
+                                                $totalNominal = $setoran->detailSetoran->sum(function ($detail) {
+                                                    return (float) $detail->total_berat * (float) $detail->harga_per_kg;
+                                                });
+                                            @endphp
+                                            Rp {{ number_format($totalNominal, 0, ',', '.') }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 @else
-
                     <div class="empty">
                         Belum ada transaksi setoran.
                     </div>
-
                 @endif
 
             </div>
-
 
             {{-- =================================================
                  RIGHT CONTENT
@@ -1025,101 +834,54 @@
 
                 {{-- ACTION PENARIKAN --}}
                 <div class="action-card">
-
-                    <h3>
-                        Butuh uang dari saldo?
-                    </h3>
-
+                    <h3>Butuh uang dari saldo?</h3>
                     <p>
                         Ajukan penarikan saldo tabungan Anda
                         melalui menu penarikan.
                     </p>
-
-                    <a
-                        href="{{ route('nasabah.penarikan.create') }}"
-                        class="action-button"
-                    >
+                    <a href="{{ route('nasabah.penarikan.create') }}" class="action-button">
                         Ajukan Penarikan
                     </a>
-
                 </div>
-
 
                 {{-- PENARIKAN TERBARU --}}
                 <div class="panel">
 
                     <div class="panel-header">
-
-                        <div class="panel-title">
-                            Penarikan Terbaru
-                        </div>
-
-                        <a
-                            href="{{ route('nasabah.riwayat') }}"
-                            class="panel-link"
-                        >
+                        <div class="panel-title">Penarikan Terbaru</div>
+                        <a href="{{ route('nasabah.riwayat') }}" class="panel-link">
                             Riwayat
                         </a>
-
                     </div>
 
-
                     @if($penarikanTerakhir->count() > 0)
-
                         @foreach($penarikanTerakhir as $penarikan)
-
                             <div class="withdrawal-item">
-
                                 <div class="withdrawal-top">
-
                                     <span class="withdrawal-code">
                                         {{ $penarikan->kode_penarikan }}
                                     </span>
 
-
                                     @if($penarikan->status === 'pending')
-
-                                        <span class="status status-pending">
-                                            Menunggu
-                                        </span>
-
+                                        <span class="status status-pending">Menunggu</span>
                                     @elseif($penarikan->status === 'approved')
-
-                                        <span class="status status-approved">
-                                            Disetujui
-                                        </span>
-
+                                        <span class="status status-approved">Disetujui</span>
                                     @elseif($penarikan->status === 'rejected')
-
-                                        <span class="status status-rejected">
-                                            Ditolak
-                                        </span>
-
+                                        <span class="status status-rejected">Ditolak</span>
                                     @else
-
-                                        <span class="status">
-                                            {{ ucfirst($penarikan->status) }}
-                                        </span>
-
+                                        <span class="status">{{ ucfirst($penarikan->status) }}</span>
                                     @endif
-
                                 </div>
-
 
                                 <div class="withdrawal-value">
-                                    Rp {{ number_format($penarikan->nominal, 0, ',', '.') }}
+                                    Rp {{ number_format((float) $penarikan->nominal, 0, ',', '.') }}
                                 </div>
-
                             </div>
-
                         @endforeach
-
                     @else
-
                         <div class="empty">
                             Belum ada pengajuan penarikan.
                         </div>
-
                     @endif
 
                 </div>
@@ -1131,35 +893,21 @@
     </main>
 
     <script>
-
-    function closeSuccessPopup() {
-
-        const popup = document.getElementById('successPopup');
-
-        if (popup) {
-            popup.remove();
+        function closeSuccessPopup() {
+            const popup = document.getElementById('successPopup');
+            if (popup) {
+                popup.remove();
+            }
         }
 
-    }
+        function markNotificationsAsRead() {
+            const badge = document.getElementById('notificationBadge');
+            if (!badge) {
+                return;
+            }
 
-    function toggleNotifications() {
-
-        const dropdown = document.getElementById('notificationDropdown');
-
-        if (!dropdown) {
-            return;
-        }
-
-        // Jika dropdown sedang terbuka
-        if (dropdown.classList.contains('show')) {
-
-            // Tutup dropdown
-            dropdown.classList.remove('show');
-
-            // Tandai notifikasi sebagai sudah dibaca
             fetch("{{ route('nasabah.notifikasi.baca') }}", {
                 method: 'POST',
-
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
                     'Accept': 'application/json'
@@ -1167,44 +915,46 @@
             })
             .then(response => response.json())
             .then(data => {
-
                 if (data.success) {
-
-                    // Hilangkan badge merah
-                    const badge = document.querySelector('.notification-badge');
-
-                    if (badge) {
-                        badge.remove();
-                    }
-
-                    // Setelah dropdown ditutup,
-                    // ubah notifikasi menjadi tampilan sudah dibaca
-                    const unreadItems =
-                        document.querySelectorAll('.notification-item.unread');
-
-                    unreadItems.forEach(item => {
+                    badge.remove();
+                    document.querySelectorAll('.notification-item.unread').forEach(item => {
                         item.classList.remove('unread');
                     });
-
                 }
-
             })
             .catch(error => {
-                console.error(
-                    'Gagal menandai notifikasi:',
-                    error
-                );
+                console.error('Gagal menandai notifikasi:', error);
             });
-
-        } else {
-
-            // Buka dropdown
-            dropdown.classList.add('show');
-
         }
 
-    }
+        function closeNotificationDropdown() {
+            const dropdown = document.getElementById('notificationDropdown');
+            if (dropdown && dropdown.classList.contains('show')) {
+                dropdown.classList.remove('show');
+                markNotificationsAsRead();
+            }
+        }
 
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notificationDropdown');
+            if (!dropdown) {
+                return;
+            }
+
+            if (dropdown.classList.contains('show')) {
+                closeNotificationDropdown();
+            } else {
+                dropdown.classList.add('show');
+            }
+        }
+
+        // Tutup dropdown otomatis jika user klik di luar area notifikasi
+        document.addEventListener('click', function (event) {
+            const wrapper = document.getElementById('notificationWrapper');
+            if (wrapper && !wrapper.contains(event.target)) {
+                closeNotificationDropdown();
+            }
+        });
     </script>
 
 </body>

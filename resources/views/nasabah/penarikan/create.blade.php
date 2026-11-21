@@ -109,6 +109,12 @@
             color: #2d765d;
         }
 
+        .saldo-note {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #5b706b;
+        }
+
         /* =====================================================
            FORM
         ===================================================== */
@@ -176,6 +182,11 @@
 
         .btn-primary:hover {
             background: #25644f;
+        }
+
+        .btn-primary:disabled {
+            background: #95b8ac;
+            cursor: not-allowed;
         }
 
         .btn-edit {
@@ -356,12 +367,12 @@
             font-weight: bold;
             color: #d95353;
         }
+
         /* =====================================================
            RESPONSIVE
         ===================================================== */
 
         @media (max-width: 1000px) {
-
             .main {
                 margin-left: 230px;
                 padding: 25px;
@@ -373,17 +384,12 @@
         }
 
         @media (max-width: 700px) {
-
             .main {
                 margin-left: 190px;
                 padding: 20px;
             }
 
-            .pengajuan-header {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
+            .pengajuan-header,
             .pengajuan-footer {
                 align-items: flex-start;
                 flex-direction: column;
@@ -410,6 +416,11 @@
 {{-- SIDEBAR NASABAH --}}
 @include('layouts.sidebar-nasabah')
 
+@php
+    $saldoUtama = (float) ($nasabah->saldo ?? 0);
+    $totalPending = (float) $penarikanList->where('status', 'pending')->sum('nominal');
+    $saldoTersedia = max(0, $saldoUtama - $totalPending);
+@endphp
 
 <main class="main">
 
@@ -417,88 +428,65 @@
 
         {{-- HEADER --}}
         <div class="page-header">
-
-            <h1>
-                Pengajuan Penarikan
-            </h1>
-
-            <p>
-                Kelola pengajuan penarikan saldo Anda
-            </p>
-
+            <h1>Pengajuan Penarikan</h1>
+            <p>Kelola pengajuan penarikan saldo Anda</p>
         </div>
-
 
         {{-- ERROR --}}
         @if($errors->any())
-
             <div class="alert-error">
-
                 @foreach($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach
-
             </div>
-
         @endif
-
 
         {{-- SUCCESS --}}
         @if(session('success'))
-
             <div class="alert-success">
                 {{ session('success') }}
             </div>
-
         @endif
-
 
         {{-- FORM PENARIKAN --}}
         <div class="card">
 
             <div class="card-header">
-
-                <h2 class="card-title">
-                    Ajukan Penarikan
-                </h2>
-
-                <p class="card-description">
-                    Masukkan nominal saldo yang ingin Anda tarik
-                </p>
-
+                <h2 class="card-title">Ajukan Penarikan</h2>
+                <p class="card-description">Masukkan nominal saldo yang ingin Anda tarik</p>
             </div>
-
 
             <div class="saldo-box">
-
-                <div class="saldo-label">
-                    Saldo Saat Ini
-                </div>
-
+                <div class="saldo-label">Saldo Tersedia untuk Ditarik</div>
                 <div class="saldo-value">
-                    Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}
+                    Rp {{ number_format($saldoTersedia, 0, ',', '.') }}
                 </div>
-
+                @if($totalPending > 0)
+                    <div class="saldo-note">
+                        Total saldo: Rp {{ number_format($saldoUtama, 0, ',', '.') }}
+                        (Rp {{ number_format($totalPending, 0, ',', '.') }} sedang dalam pengajuan pending)
+                    </div>
+                @endif
             </div>
-
 
             <form
                 method="POST"
                 action="{{ route('nasabah.penarikan.store') }}"
+                onsubmit="const btn = this.querySelector('button[type=submit]'); btn.disabled = true; btn.innerText = 'Memproses...';"
             >
-
                 @csrf
 
                 <div class="form-group">
-
-                    <label class="form-label">
+                    <label class="form-label" for="nominal">
                         Nominal Penarikan
                     </label>
 
                     <input
+                        id="nominal"
                         type="number"
                         name="nominal"
                         min="10000"
+                        max="{{ (int) $saldoTersedia }}"
                         step="500"
                         value="{{ old('nominal') }}"
                         placeholder="Masukkan nominal penarikan"
@@ -506,206 +494,120 @@
                     >
 
                     <div class="form-help">
-                        Minimal penarikan Rp 10.000.
+                        Minimal penarikan Rp 10.000 (kelipatan Rp 500).
                     </div>
-
                 </div>
 
                 <button
                     type="submit"
                     class="btn btn-primary"
+                    {{ $saldoTersedia < 10000 ? 'disabled' : '' }}
                 >
                     Ajukan Penarikan
                 </button>
-
             </form>
 
         </div>
-
 
         {{-- DAFTAR PENGAJUAN --}}
         <div class="card">
 
             <div class="card-header">
-
-                <h2 class="card-title">
-                    Pengajuan Saya
-                </h2>
-
-                <p class="card-description">
-                    Daftar pengajuan penarikan yang pernah Anda buat
-                </p>
-
+                <h2 class="card-title">Pengajuan Saya</h2>
+                <p class="card-description">Daftar pengajuan penarikan yang pernah Anda buat</p>
             </div>
 
-
             @if($penarikanList->count() > 0)
-
                 @foreach($penarikanList as $penarikan)
-
                     <div class="pengajuan">
 
                         <div class="pengajuan-header">
-
                             <h3 class="pengajuan-title">
                                 Pengajuan #{{ $penarikan->id_penarikan }}
                             </h3>
 
                             @if($penarikan->status === 'pending')
-
-                                <span class="status status-pending">
-                                    Pending
-                                </span>
-
+                                <span class="status status-pending">Pending</span>
                             @elseif($penarikan->status === 'approved')
-
-                                <span class="status status-approved">
-                                    Approved
-                                </span>
-
+                                <span class="status status-approved">Approved</span>
                             @elseif($penarikan->status === 'rejected')
-
-                                <span class="status status-rejected">
-                                    Rejected
-                                </span>
-
+                                <span class="status status-rejected">Rejected</span>
                             @else
-
-                                <span class="status">
-                                    {{ ucfirst($penarikan->status) }}
-                                </span>
-
+                                <span class="status">{{ ucfirst($penarikan->status) }}</span>
                             @endif
-
                         </div>
 
-
                         <div class="data-grid">
-
                             <div class="data-box">
-
-                                <span class="data-label">
-                                    Nominal
-                                </span>
-
+                                <span class="data-label">Nominal</span>
                                 <span class="data-value">
-                                    Rp {{ number_format(
-                                        (float) $penarikan->nominal,
-                                        0,
-                                        ',',
-                                        '.'
-                                    ) }}
+                                    Rp {{ number_format((float) $penarikan->nominal, 0, ',', '.') }}
                                 </span>
-
                             </div>
 
-
                             <div class="data-box">
-
-                                <span class="data-label">
-                                    Kode Verifikasi
-                                </span>
-
+                                <span class="data-label">Kode Verifikasi</span>
                                 <span class="data-value kode">
                                     {{ $penarikan->kode_verifikasi }}
                                 </span>
-
                             </div>
 
-
                             <div class="data-box">
-
-                                <span class="data-label">
-                                    Tanggal Pengajuan
-                                </span>
-
+                                <span class="data-label">Tanggal Pengajuan</span>
                                 <span class="data-value">
                                     {{ \Carbon\Carbon::parse($penarikan->tgl_pengajuan)->format('d/m/Y') }}
                                 </span>
-
                             </div>
-
                         </div>
 
-
                         @if($penarikan->status === 'pending')
-
                             <div class="pengajuan-footer">
-
                                 <div class="pending-info">
                                     Pengajuan masih menunggu verifikasi petugas.
                                 </div>
 
                                 <div class="action-buttons">
-
                                     <a
-                                        href="{{ route(
-                                            'nasabah.penarikan.edit',
-                                            $penarikan->id_penarikan
-                                        ) }}"
+                                        href="{{ route('nasabah.penarikan.edit', $penarikan->id_penarikan) }}"
                                         class="btn btn-edit"
                                     >
                                         ✎ Edit
                                     </a>
 
-
                                     <form
                                         method="POST"
-                                        action="{{ route(
-                                            'nasabah.penarikan.destroy',
-                                            $penarikan->id_penarikan
-                                        ) }}"
+                                        action="{{ route('nasabah.penarikan.destroy', $penarikan->id_penarikan) }}"
                                         onsubmit="return confirm('Yakin ingin menghapus pengajuan penarikan ini?')"
                                     >
-
                                         @csrf
                                         @method('DELETE')
 
-                                        <button
-                                            type="submit"
-                                            class="btn btn-danger"
-                                        >
+                                        <button type="submit" class="btn btn-danger">
                                             🗑 Hapus
                                         </button>
-
                                     </form>
-
                                 </div>
-
                             </div>
-
                         @elseif($penarikan->status === 'approved')
-
                             <div class="pengajuan-footer">
-
                                 <div class="pending-info">
                                     Penarikan telah diverifikasi oleh petugas.
                                 </div>
-
                             </div>
-
                         @elseif($penarikan->status === 'rejected')
-
                             <div class="pengajuan-footer">
-
                                 <div class="pending-info">
                                     Pengajuan penarikan ditolak.
                                 </div>
-
                             </div>
-
                         @endif
 
                     </div>
-
                 @endforeach
-
             @else
-
                 <div class="empty">
                     Belum ada pengajuan penarikan.
                 </div>
-
             @endif
 
         </div>

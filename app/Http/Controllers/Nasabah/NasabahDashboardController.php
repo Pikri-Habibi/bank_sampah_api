@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Setoran;
 use App\Models\Penarikan;
 use App\Models\Notifikasi;
-use Illuminate\Http\Request;
 
 class NasabahDashboardController extends Controller
 {
-    public function index()
+    /**
+     * Helper untuk memastikan user adalah nasabah yang valid
+     */
+    private function getAuthenticatedNasabah()
     {
         $user = auth()->user();
 
@@ -18,29 +20,22 @@ class NasabahDashboardController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        $nasabah = $user->nasabah;
-
-        if (!$nasabah) {
+        if (!$user->nasabah) {
             abort(403, 'Akun ini belum terdaftar sebagai nasabah.');
         }
 
+        return $user->nasabah;
+    }
+
+    public function index()
+    {
+        $nasabah = $this->getAuthenticatedNasabah();
         $saldo = (float) ($nasabah->saldo ?? 0);
 
-        // Semua transaksi setoran nasabah
+        // Ambil semua transaksi nasabah
         $semuaTransaksi = Setoran::with('detailSetoran.jenisSampah')
-            ->where(
-                'id_pengguna_nasabah',
-                $nasabah->id_pengguna_nasabah
-            )
-            ->get();
-
-            // Transaksi khusus untuk statistik tahun berjalan
-        $transaksiStatistik = Setoran::with('detailSetoran.jenisSampah')
-            ->where(
-                'id_pengguna_nasabah',
-                $nasabah->id_pengguna_nasabah
-            )
-            ->whereYear('tgl_setoran', now()->year)
+            ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
+            ->orderByDesc('tgl_setoran')
             ->get();
 
         // Total jumlah transaksi
@@ -54,181 +49,102 @@ class NasabahDashboardController extends Controller
         // Total pendapatan seluruh setoran
         $totalPendapatan = $semuaTransaksi->sum(function ($setoran) {
             return $setoran->detailSetoran->sum(function ($detail) {
-                return $detail->total_berat * $detail->harga_per_kg;
+                return (float) $detail->total_berat * (float) $detail->harga_per_kg;
             });
         });
 
-        // Statistik berat sampah berdasarkan jenis
+        // Statistik berat sampah tahun berjalan (filter dari collection agar tidak query 2x)
         $statistikSampah = [];
+        $transaksiTahunIni = $semuaTransaksi->filter(function ($setoran) {
+            return \Carbon\Carbon::parse($setoran->tgl_setoran)->year === now()->year;
+        });
 
-        foreach ($transaksiStatistik as $setoran){
-
+        foreach ($transaksiTahunIni as $setoran) {
             foreach ($setoran->detailSetoran as $detail) {
-
                 $namaSampah = $detail->jenisSampah->nama_sampah ?? 'Tidak diketahui';
-
-                if (!isset($statistikSampah[$namaSampah])) {
-                    $statistikSampah[$namaSampah] = 0;
-                }
-
-                $statistikSampah[$namaSampah] += (float) $detail->total_berat * 1000;
+                $statistikSampah[$namaSampah] = ($statistikSampah[$namaSampah] ?? 0) + ((float) $detail->total_berat * 1000);
             }
         }
 
-        // 5 transaksi setoran terbaru
-        $transaksiTerakhir = $semuaTransaksi
-            ->sortByDesc('tgl_setoran')
-            ->take(5);
+        // 5 transaksi setoran terbaru (sudah urut desc dari query)
+        $transaksiTerakhir = $semuaTransaksi->take(5);
 
         // 5 pengajuan penarikan terbaru
-        $penarikanTerakhir = Penarikan::where(
-            'id_pengguna_nasabah',
-            $nasabah->id_pengguna_nasabah
-        )
+        $penarikanTerakhir = Penarikan::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->orderByDesc('tgl_pengajuan')
             ->take(5)
             ->get();
 
-        // Notifikasi terbaru
-        $notifikasi = $nasabah->notifikasi()
-            ->latest()
-            ->take(10)
-            ->get();
+        // Notifikasi terbaru & jumlah belum dibaca
+        $notifikasi = $nasabah->notifikasi()->latest()->take(10)->get();
+        $jumlahNotifikasiBelumDibaca = $nasabah->notifikasi()->where('dibaca', false)->count();
 
-        // Jumlah notifikasi yang belum dibaca
-        $jumlahNotifikasiBelumDibaca = $nasabah->notifikasi()
-            ->where('dibaca', false)
-            ->count();
-
-        return view(
-            'nasabah.dashboard',
-            compact(
-                'nasabah',
-                'saldo',
-                'totalSetoran',
-                'totalBerat',
-                'totalPendapatan',
-                'transaksiTerakhir',
-                'penarikanTerakhir',
-                'statistikSampah',
-                'notifikasi',
-                'jumlahNotifikasiBelumDibaca'
-            )
-        );
+        return view('nasabah.dashboard', compact(
+            'nasabah',
+            'saldo',
+            'totalSetoran',
+            'totalBerat',
+            'totalPendapatan',
+            'transaksiTerakhir',
+            'penarikanTerakhir',
+            'statistikSampah',
+            'notifikasi',
+            'jumlahNotifikasiBelumDibaca'
+        ));
     }
 
     public function bacaNotifikasi()
     {
-        $user = auth()->user();
+        $nasabah = $this->getAuthenticatedNasabah();
 
-        if (!$user || $user->role !== 'nasabah') {
-            abort(403, 'Akses ditolak.');
-        }
+        Notifikasi::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
+            ->where('dibaca', false)
+            ->update(['dibaca' => true]);
 
-        $nasabah = $user->nasabah;
-
-        if (!$nasabah) {
-            abort(403, 'Akun ini belum terdaftar sebagai nasabah.');
-        }
-
-        Notifikasi::where(
-            'id_pengguna_nasabah',
-            $nasabah->id_pengguna_nasabah
-        )
-        ->where('dibaca', false)
-        ->update([
-            'dibaca' => true
-        ]);
-
-        return response()->json([
-            'success' => true
-        ]);
+        return response()->json(['success' => true]);
     }
 
     public function riwayat()
     {
-        $user = auth()->user();
-
-        if (!$user || $user->role !== 'nasabah') {
-            abort(403, 'Akses ditolak.');
-        }
-
-        $nasabah = $user->nasabah;
-
-        if (!$nasabah) {
-            abort(403, 'Akun ini belum terdaftar sebagai nasabah.');
-        }
+        $nasabah = $this->getAuthenticatedNasabah();
 
         $transaksi = Setoran::with('detailSetoran.jenisSampah')
             ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->orderByDesc('tgl_setoran')
             ->get();
 
-        $penarikan = Penarikan::where(
-            'id_pengguna_nasabah',
-            $nasabah->id_pengguna_nasabah
-        )
+        $penarikan = Penarikan::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->orderByDesc('tgl_pengajuan')
             ->get();
 
-        return view(
-            'nasabah.riwayat',
-            compact(
-                'nasabah',
-                'transaksi',
-                'penarikan'
-            )
-        );
+        return view('nasabah.riwayat', compact('nasabah', 'transaksi', 'penarikan'));
     }
 
     public function detail($id)
     {
-        $user = auth()->user();
+        $nasabah = $this->getAuthenticatedNasabah();
 
-        if (!$user || $user->role !== 'nasabah') {
-            abort(403, 'Akses ditolak.');
-        }
-
-        $nasabah = $user->nasabah;
-
-        if (!$nasabah) {
-            abort(403, 'Akun ini belum terdaftar sebagai nasabah.');
+        // Pastikan $id hanya angka untuk mencegah input aneh di URL
+        if (!ctype_digit((string) $id)) {
+            abort(404);
         }
 
         $transaksi = Setoran::with('detailSetoran.jenisSampah')
             ->where('id_setoran', $id)
-            ->where(
-                'id_pengguna_nasabah',
-                $nasabah->id_pengguna_nasabah
-            )
+            ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->firstOrFail();
 
-        return view(
-            'nasabah.detail-transaksi',
-            compact('nasabah', 'transaksi')
-        );
+        return view('nasabah.detail-transaksi', compact('nasabah', 'transaksi'));
     }
 
     public function profil()
     {
-        $user = auth()->user();
+        $nasabah = $this->getAuthenticatedNasabah();
 
-        if (!$user || $user->role !== 'nasabah') {
-            abort(403, 'Akses ditolak.');
-        }
-
-        $nasabah = $user->nasabah;
-
-        if (!$nasabah) {
-            abort(403, 'Akun ini belum terdaftar sebagai nasabah.');
-        }
-
-        $setoran = Setoran::with('detailSetoran.jenisSampah')
-            ->where(
-                'id_pengguna_nasabah',
-                $nasabah->id_pengguna_nasabah
-            )
+        $setoran = Setoran::with('detailSetoran')
+            ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->get();
+
         $totalSetoran = $setoran->count();
 
         $totalBerat = $setoran->sum(function ($transaksi) {
@@ -237,18 +153,10 @@ class NasabahDashboardController extends Controller
 
         $totalPendapatan = $setoran->sum(function ($transaksi) {
             return $transaksi->detailSetoran->sum(function ($detail) {
-                return $detail->total_berat * $detail->harga_per_kg;
+                return (float) $detail->total_berat * (float) $detail->harga_per_kg;
             });
         });
 
-        return view(
-            'nasabah.profil',
-            compact(
-                'nasabah',
-                'totalSetoran',
-                'totalBerat',
-                'totalPendapatan'
-            )
-        );
+        return view('nasabah.profil', compact('nasabah', 'totalSetoran', 'totalBerat', 'totalPendapatan'));
     }
 }

@@ -55,9 +55,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-
+            gap: 15px;
             padding: 18px 5px;
-
             border-bottom: 1px solid #edf1ef;
         }
 
@@ -74,16 +73,13 @@
         .harga-icon {
             width: 42px;
             height: 42px;
-
+            flex-shrink: 0;
             border-radius: 10px;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             background: #e6f5ed;
             color: #2d765d;
-
             font-size: 18px;
         }
 
@@ -103,6 +99,8 @@
             font-size: 17px;
             font-weight: bold;
             color: #2d765d;
+            text-align: right;
+            white-space: nowrap;
         }
 
         .harga-satuan {
@@ -114,21 +112,35 @@
         .info-harga {
             margin-top: 18px;
             padding: 13px 15px;
-
             border-radius: 10px;
-
             background: #f1f8f5;
             color: #52746a;
-
             font-size: 12px;
             line-height: 1.5;
         }
 
         .empty {
-            padding: 20px 0;
-
+            text-align: center;
+            padding: 25px 0;
             color: #879691;
             font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+
+            .harga-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .harga-nilai {
+                padding-left: 56px;
+                text-align: left;
+            }
         }
     </style>
 </head>
@@ -138,23 +150,16 @@
     {{-- SIDEBAR NASABAH --}}
     @include('layouts.sidebar-nasabah')
 
-
     <main class="main">
 
         {{-- HEADER --}}
         <div class="page-header">
-
-            <h1>
-                Harga Sampah
-            </h1>
-
+            <h1>Harga Sampah</h1>
             <p>
                 Harga pembelian sampah yang berlaku saat ini
                 di Bank Sampah Griya Ayu.
             </p>
-
         </div>
-
 
         {{-- DAFTAR HARGA --}}
         <div class="harga-panel">
@@ -162,47 +167,30 @@
             @if($hargaSampah->count() > 0)
 
                 @foreach($hargaSampah as $harga)
-
                     <div class="harga-item">
 
                         <div class="harga-info">
-
                             <div class="harga-icon">
                                 <i class="fa-solid fa-tags"></i>
                             </div>
 
                             <div>
-
                                 <div class="harga-nama">
-                                    {{ $harga->jenisSampah->nama_sampah }}
+                                    {{ $harga->jenisSampah->nama_sampah ?? 'Jenis Sampah Tidak Diketahui' }}
                                 </div>
 
                                 <div class="harga-keterangan">
-                                    Harga per gram
+                                    Harga per gram (Rp {{ number_format((float) $harga->harga_per_kg, 0, ',', '.') }} / kg)
                                 </div>
-
                             </div>
-
                         </div>
 
-
                         <div class="harga-nilai">
-
-                            Rp {{ number_format(
-                                ((float) $harga->harga_per_kg / 1000),
-                                2,
-                                ',',
-                                '.'
-                            ) }}
-
-                            <span class="harga-satuan">
-                                / gram
-                            </span>
-
+                            Rp {{ number_format(((float) $harga->harga_per_kg / 1000), 2, ',', '.') }}
+                            <span class="harga-satuan">/ gram</span>
                         </div>
 
                     </div>
-
                 @endforeach
 
             @else
@@ -213,14 +201,10 @@
 
             @endif
 
-
             <div class="info-harga">
-
                 <i class="fa-solid fa-circle-info"></i>
-
                 Harga sampah dapat berubah sesuai
                 kebijakan Bank Sampah Griya Ayu.
-
             </div>
 
         </div>

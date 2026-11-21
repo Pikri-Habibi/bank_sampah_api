@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Nasabah;
 
 use App\Http\Controllers\Controller;
 use App\Models\HargaSampah;
-use Illuminate\Support\Facades\DB;
 
 class HargaSampahController extends Controller
 {
