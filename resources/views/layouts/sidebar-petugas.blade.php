@@ -1,5 +1,14 @@
+{{-- Anti-flash: terapkan class dark-mode sebelum halaman dirender --}}
+<script>
+    if (localStorage.getItem('griya_ayu_theme') === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+    }
+</script>
 
 <style>
+    /* =====================================================
+       SIDEBAR PETUGAS
+    ===================================================== */
     .sidebar {
         width: 230px;
         min-height: 100vh;
@@ -14,6 +23,7 @@
         box-sizing: border-box;
         z-index: 1000;
         font-family: 'Segoe UI', Arial, sans-serif;
+        transition: background-color 0.95s ease-in-out;
     }
 
     /* LOGO */
@@ -75,6 +85,7 @@
         border-radius: 9px;
         margin-bottom: 6px;
         font-size: 14px;
+        transition: background-color 0.2s ease;
     }
 
     .menu-item:hover {
@@ -94,10 +105,49 @@
         font-size: 14px;
     }
 
+    /* TOMBOL MODE GELAP DI SIDEBAR */
+    .theme-toggle-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.08);
+        color: #e6f4f0;
+        font-size: 13px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background-color 0.25s ease, transform 0.2s ease, border-color 0.25s ease;
+    }
+
+    .theme-toggle-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+    .theme-toggle-btn:active {
+        transform: scale(0.97);
+    }
+
+    .theme-icon-wrap {
+        width: 20px;
+        min-width: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.95s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .theme-toggle-btn.spinning .theme-icon-wrap {
+        transform: rotate(360deg);
+    }
+
     .sidebar-bottom {
         margin-top: auto;
         border-top: 1px solid rgba(255,255,255,.15);
-        padding-top: 18px;
+        padding-top: 16px;
     }
 
     .user-info {
@@ -139,9 +189,270 @@
     }
 
     /* =====================================================
+       ANIMASI TRANSISI MODE GELAP (HALUS TANPA CEKET)
+    ===================================================== */
+    body.theme-animating,
+    body.theme-animating .sidebar,
+    body.theme-animating .card,
+    body.theme-animating .panel,
+    body.theme-animating .table-card,
+    body.theme-animating .harga-panel,
+    body.theme-animating .summary-card,
+    body.theme-animating .stat-card,
+    body.theme-animating .secondary-stat,
+    body.theme-animating .chart-card,
+    body.theme-animating .transaction-card,
+    body.theme-animating .filter-area,
+    body.theme-animating .data-box,
+    body.theme-animating table,
+    body.theme-animating thead,
+    body.theme-animating th,
+    body.theme-animating td,
+    body.theme-animating input,
+    body.theme-animating select,
+    body.theme-animating textarea,
+    body.theme-animating .page-btn,
+    body.theme-animating h1,
+    body.theme-animating h2,
+    body.theme-animating h3,
+    body.theme-animating p,
+    body.theme-animating span,
+    body.theme-animating div {
+        transition:
+            background-color 0.95s ease-in-out,
+            color 0.95s ease-in-out,
+            border-color 0.95s ease-in-out,
+            box-shadow 0.95s ease-in-out !important;
+    }
+
+    .theme-wave-overlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9998;
+        opacity: 0;
+        will-change: clip-path, opacity;
+    }
+
+    .theme-wave-overlay.active {
+        animation: themeRadialSweep 1.05s ease-out forwards;
+    }
+
+    @keyframes themeRadialSweep {
+        0% {
+            opacity: 0.4;
+            clip-path: circle(0% at var(--wave-x, 115px) var(--wave-y, 85%));
+        }
+        60% {
+            opacity: 0.18;
+            clip-path: circle(145% at var(--wave-x, 115px) var(--wave-y, 85%));
+        }
+        100% {
+            opacity: 0;
+            clip-path: circle(150% at var(--wave-x, 115px) var(--wave-y, 85%));
+        }
+    }
+
+    /* =====================================================
+       TEMA MODE GELAP (GLOBAL SELURUH HALAMAN PETUGAS)
+    ===================================================== */
+    html.dark-mode body {
+        background: #0d1715 !important;
+        color: #e4efec !important;
+    }
+
+    html.dark-mode .sidebar {
+        background: #082924 !important;
+        border-right: 1px solid #173b34;
+    }
+
+    html.dark-mode .menu-item.active {
+        background: #1c594b !important;
+    }
+
+    html.dark-mode .menu-item:hover {
+        background: #144439 !important;
+    }
+
+    /* Header & Judul */
+    html.dark-mode .page-header h1,
+    html.dark-mode .card-title,
+    html.dark-mode .panel-title,
+    html.dark-mode .summary-value,
+    html.dark-mode .stat-value,
+    html.dark-mode .data-value,
+    html.dark-mode .popup-title,
+    html.dark-mode .modal-content h2 {
+        color: #eef6f4 !important;
+    }
+
+    html.dark-mode .page-header p,
+    html.dark-mode .card-description,
+    html.dark-mode .panel-description,
+    html.dark-mode .summary-label,
+    html.dark-mode .summary-description,
+    html.dark-mode .data-label,
+    html.dark-mode .table-info,
+    html.dark-mode .form-help,
+    html.dark-mode .unit,
+    html.dark-mode .berat,
+    html.dark-mode .empty {
+        color: #93aba4 !important;
+    }
+
+    /* Card, Panel, Table Card, Filter, Modal */
+    html.dark-mode .card,
+    html.dark-mode .panel,
+    html.dark-mode .table-card,
+    html.dark-mode .harga-panel,
+    html.dark-mode .summary-card,
+    html.dark-mode .stat-card,
+    html.dark-mode .secondary-stat,
+    html.dark-mode .chart-card,
+    html.dark-mode .transaction-card,
+    html.dark-mode .filter-area,
+    html.dark-mode .modal-content,
+    html.dark-mode .popup-box {
+        background: #142421 !important;
+        border: 1px solid #1f3631 !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
+        color: #e4efec !important;
+    }
+
+    html.dark-mode .data-box {
+        background: #182b27 !important;
+    }
+
+    html.dark-mode .nominal,
+    html.dark-mode .price,
+    html.dark-mode .kode {
+        color: #4fd1a5 !important;
+    }
+
+    /* Tabel */
+    html.dark-mode thead {
+        background: #182b27 !important;
+    }
+
+    html.dark-mode th {
+        color: #93aba4 !important;
+        border-bottom-color: #223b35 !important;
+    }
+
+    html.dark-mode td {
+        color: #dbe8e4 !important;
+        border-top-color: #1f3530 !important;
+        border-bottom-color: #1f3530 !important;
+    }
+
+    html.dark-mode .table-footer {
+        border-color: #1f3631 !important;
+    }
+
+    /* Fallback global untuk elemen tabel/komponen yang belum memiliki class dark */
+    html.dark-mode .main,
+    html.dark-mode .content,
+    html.dark-mode .container,
+    html.dark-mode .page,
+    html.dark-mode .wrapper {
+        background: #0d1715 !important;
+        color: #e4efec !important;
+    }
+
+    html.dark-mode [class*="table-wrap"],
+    html.dark-mode [class*="table-card"],
+    html.dark-mode [class*="card"],
+    html.dark-mode [class*="panel"],
+    html.dark-mode [class*="box"],
+    html.dark-mode [class*="modal"],
+    html.dark-mode [class*="popup"],
+    html.dark-mode [class*="container"],
+    html.dark-mode [class*="wrapper"] {
+        background: #142421 !important;
+        border-color: #1f3631 !important;
+        color: #e4efec !important;
+    }
+
+    html.dark-mode table,
+    html.dark-mode tbody,
+    html.dark-mode tr,
+    html.dark-mode .table-wrap {
+        background: #142421 !important;
+        color: #dbe8e4 !important;
+    }
+
+    html.dark-mode thead,
+    html.dark-mode thead tr,
+    html.dark-mode thead th {
+        background: #182b27 !important;
+        color: #93aba4 !important;
+    }
+
+    html.dark-mode tbody tr,
+    html.dark-mode tbody td {
+        background: #142421 !important;
+        color: #dbe8e4 !important;
+    }
+
+    html.dark-mode tbody tr:nth-child(even),
+    html.dark-mode tbody tr:nth-child(even) td {
+        background: #111f1c !important;
+    }
+
+    html.dark-mode table,
+    html.dark-mode th,
+    html.dark-mode td,
+    html.dark-mode caption {
+        border-color: #223b35 !important;
+    }
+
+    /* Input & Select */
+    html.dark-mode input,
+    html.dark-mode select,
+    html.dark-mode textarea {
+        background: #101d1b !important;
+        border-color: #27423c !important;
+        color: #e4efec !important;
+    }
+
+    html.dark-mode input::placeholder {
+        color: #6b857e !important;
+    }
+
+    html.dark-mode .form-label,
+    html.dark-mode .form-group label {
+        color: #d6e6e2 !important;
+    }
+
+    /* Pagination & Tombol Sekunder */
+    html.dark-mode .page-btn {
+        background: #142421 !important;
+        border-color: #26423b !important;
+        color: #d6e6e2 !important;
+    }
+
+    html.dark-mode .page-btn.active {
+        background: #2d765d !important;
+        border-color: #2d765d !important;
+        color: #ffffff !important;
+    }
+
+    html.dark-mode a.page-btn:hover,
+    html.dark-mode button.page-btn:hover:not(:disabled) {
+        border-color: #4fd1a5 !important;
+        color: #4fd1a5 !important;
+    }
+
+    html.dark-mode .btn-secondary,
+    html.dark-mode .btn-cancel {
+        background: #192c28 !important;
+        border-color: #28453e !important;
+        color: #d6e6e2 !important;
+    }
+
+    /* =====================================================
        RESPONSIVE SIDEBAR PETUGAS
     ===================================================== */
-
     @media (max-width: 768px) {
 
         .sidebar {
@@ -201,6 +512,19 @@
             font-size: 14px;
         }
 
+        /* Tombol mode gelap mode mobile (ikon saja) */
+        .theme-toggle-btn {
+            width: 44px;
+            justify-content: center;
+            padding: 10px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .theme-toggle-btn .theme-text {
+            display: none;
+        }
+
         /* User dan Logout */
         .sidebar-bottom {
             width: 100%;
@@ -234,56 +558,54 @@
         }
     }
 
-/* =====================================================
-   ANIMASI MASUK HALAMAN (PAGE TRANSITION)
-===================================================== */
-@keyframes pageFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
+    /* =====================================================
+       ANIMASI MASUK HALAMAN (CEPAT & RESPONSIF - 0.4s)
+    ===================================================== */
+    @keyframes pageFadeIn {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+
+    @keyframes rowFadeIn {
+        0% {
+            opacity: 0;
+        }
+        100% {
+            opacity: 1;
+        }
     }
-}
 
-.main {
-    animation: pageFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* Efek muncul bertahap (stagger) untuk kartu/panel di dalam .main */
-.main .card,
-.main .panel,
-.main .table-card,
-.main .harga-panel,
-.main .summary-card {
-    animation: pageFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.main .summary-card:nth-child(1) { animation-delay: 0.05s; }
-.main .summary-card:nth-child(2) { animation-delay: 0.10s; }
-.main .summary-card:nth-child(3) { animation-delay: 0.15s; }
-.main .summary-card:nth-child(4) { animation-delay: 0.20s; }
-
-/* Hormati pengaturan aksesibilitas browser jika user mematikan animasi */
-@media (prefers-reduced-motion: reduce) {
     .main,
-    .main .card,
-    .main .panel,
-    .main .table-card,
-    .main .harga-panel,
-    .main .summary-card {
-        animation: none;
+    main {
+        animation: pageFadeIn 0.4s ease-out forwards;
     }
-}
+
+    .main tbody tr,
+    main tbody tr {
+        animation: rowFadeIn 0.35s ease-out backwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .main,
+        main,
+        .main tbody tr,
+        main tbody tr,
+        .theme-wave-overlay {
+            animation: none !important;
+        }
+    }
 </style>
 
 
 <aside class="sidebar">
 
     {{-- HEADER --}}
-
     <div class="sidebar-header">
 
         <div class="brand-icon">
@@ -302,16 +624,13 @@
 
 
     {{-- MENU --}}
-
     <div class="sidebar-menu">
 
         <p class="menu-title">
             MENU PETUGAS
         </p>
 
-
         {{-- DASHBOARD --}}
-
         <a
             href="{{ route('petugas.dashboard') }}"
             class="menu-item {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}"
@@ -319,15 +638,10 @@
             <span class="menu-icon">
                 <i class="fa-solid fa-house"></i>
             </span>
-
-            <span>
-                Dashboard
-            </span>
+            <span>Dashboard</span>
         </a>
 
-
         {{-- SETOR SAMPAH --}}
-
         <a
             href="{{ route('petugas.setoran.create') }}"
             class="menu-item {{ request()->routeIs('petugas.setoran.create') ? 'active' : '' }}"
@@ -335,15 +649,10 @@
             <span class="menu-icon">
                 <i class="fa-solid fa-recycle"></i>
             </span>
-
-            <span>
-                Setor Sampah
-            </span>
+            <span>Setor Sampah</span>
         </a>
 
-
         {{-- RIWAYAT TRANSAKSI --}}
-
         <a
             href="{{ route('petugas.transaksi.history') }}"
             class="menu-item {{ request()->routeIs('petugas.transaksi.history') ? 'active' : '' }}"
@@ -351,15 +660,10 @@
             <span class="menu-icon">
                 <i class="fa-solid fa-clock-rotate-left"></i>
             </span>
-
-            <span>
-                Riwayat Transaksi
-            </span>
+            <span>Riwayat Transaksi</span>
         </a>
 
-
         {{-- PENARIKAN SALDO --}}
-
         <a
             href="{{ route('petugas.penarikan.index') }}"
             class="menu-item {{ request()->routeIs('petugas.penarikan.*') ? 'active' : '' }}"
@@ -367,18 +671,28 @@
             <span class="menu-icon">
                 <i class="fa-solid fa-money-bill-transfer"></i>
             </span>
-
-            <span>
-                Penarikan Saldo
-            </span>
+            <span>Penarikan Saldo</span>
         </a>
 
     </div>
 
 
-    {{-- USER + LOGOUT --}}
-
+    {{-- DARK MODE + USER + LOGOUT --}}
     <div class="sidebar-bottom">
+
+        {{-- TOMBOL TOGGLE MODE GELAP --}}
+        <button
+            type="button"
+            id="themeToggleBtn"
+            class="theme-toggle-btn"
+            onclick="toggleDarkMode(event)"
+            title="Ganti Tema Tampilan"
+        >
+            <span class="theme-icon-wrap">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </span>
+            <span class="theme-text" id="themeLabel">Mode Gelap</span>
+        </button>
 
         <div class="user-info">
 
@@ -387,27 +701,14 @@
             </div>
 
             <div>
-
-                <strong>
-                    {{ auth()->user()->name ?? 'Petugas' }}
-                </strong>
-
-                <small>
-                    Petugas Pelayanan
-                </small>
-
+                <strong>{{ auth()->user()->name ?? 'Petugas' }}</strong>
+                <small>Petugas Pelayanan</small>
             </div>
 
         </div>
 
-
-        <form
-            action="{{ route('logout') }}"
-            method="POST"
-        >
-
+        <form action="{{ route('logout') }}" method="POST">
             @csrf
-
             <button
                 type="submit"
                 class="logout-petugas"
@@ -422,17 +723,131 @@
                     gap: 10px;
                 "
             >
-
                 <i class="fa-solid fa-right-from-bracket"></i>
-
-                <span>
-                    Keluar
-                </span>
-
+                <span>Keluar</span>
             </button>
-
         </form>
 
     </div>
 
 </aside>
+
+{{-- OVERLAY ANIMASI GELOMBANG SAAT GANTI TEMA --}}
+<div id="themeWaveOverlay" class="theme-wave-overlay"></div>
+
+<script>
+    let themeTimeout = null;
+
+    function syncThemeButtonUI() {
+        const isDark = document.documentElement.classList.contains('dark-mode');
+        const icon = document.getElementById('themeIcon');
+        const label = document.getElementById('themeLabel');
+
+        if (icon && label) {
+            if (isDark) {
+                icon.className = 'fa-solid fa-sun';
+                label.textContent = 'Mode Terang';
+            } else {
+                icon.className = 'fa-solid fa-moon';
+                label.textContent = 'Mode Gelap';
+            }
+        }
+    }
+
+    function toggleDarkMode(event) {
+        const html = document.documentElement;
+        const body = document.body;
+        const btn = document.getElementById('themeToggleBtn');
+        const wave = document.getElementById('themeWaveOverlay');
+
+        const willBeDark = !html.classList.contains('dark-mode');
+
+        if (themeTimeout) {
+            clearTimeout(themeTimeout);
+        }
+
+        if (wave && event) {
+            const rect = btn.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+
+            wave.style.setProperty('--wave-x', `${x}px`);
+            wave.style.setProperty('--wave-y', `${y}px`);
+            wave.style.background = willBeDark
+                ? 'rgba(13, 23, 21, 0.85)'
+                : 'rgba(244, 248, 247, 0.85)';
+
+            wave.classList.remove('active');
+            void wave.offsetWidth;
+            wave.classList.add('active');
+        }
+
+        body.classList.add('theme-animating');
+
+        if (btn) {
+            btn.classList.remove('spinning');
+            void btn.offsetWidth;
+            btn.classList.add('spinning');
+        }
+
+        requestAnimationFrame(() => {
+            if (willBeDark) {
+                html.classList.add('dark-mode');
+                localStorage.setItem('griya_ayu_theme', 'dark');
+            } else {
+                html.classList.remove('dark-mode');
+                localStorage.setItem('griya_ayu_theme', 'light');
+            }
+
+            syncThemeButtonUI();
+        });
+
+        themeTimeout = setTimeout(() => {
+            body.classList.remove('theme-animating');
+            if (wave) wave.classList.remove('active');
+        }, 1050);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        syncThemeButtonUI();
+
+        const targets = [
+            '.page-header',
+            '.filter-area',
+            '.attention',
+            '.summary-card',
+            '.stat-card',
+            '.secondary-stat',
+            '.chart-card',
+            '.transaction-card',
+            '.section-header',
+            '.card',
+            '.panel',
+            '.table-card',
+            '.harga-panel'
+        ].join(', ');
+
+        const elements = document.querySelectorAll(targets);
+
+        elements.forEach((el, index) => {
+            const delay = Math.min(index * 0.04, 0.32);
+
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(10px)';
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    el.style.transition = `opacity 0.4s ease-out ${delay}s, transform 0.4s ease-out ${delay}s`;
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+
+                    setTimeout(() => {
+                        el.style.removeProperty('transition');
+                        el.style.removeProperty('transform');
+                        el.style.removeProperty('opacity');
+                    }, (0.4 + delay) * 1000 + 50);
+                });
+            });
+        });
+    });
+</script>
