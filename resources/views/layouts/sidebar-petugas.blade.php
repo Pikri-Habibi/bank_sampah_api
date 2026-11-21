@@ -234,6 +234,49 @@
         }
     }
 
+/* =====================================================
+   ANIMASI MASUK HALAMAN (PAGE TRANSITION)
+===================================================== */
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.main {
+    animation: pageFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Efek muncul bertahap (stagger) untuk kartu/panel di dalam .main */
+.main .card,
+.main .panel,
+.main .table-card,
+.main .harga-panel,
+.main .summary-card {
+    animation: pageFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.main .summary-card:nth-child(1) { animation-delay: 0.05s; }
+.main .summary-card:nth-child(2) { animation-delay: 0.10s; }
+.main .summary-card:nth-child(3) { animation-delay: 0.15s; }
+.main .summary-card:nth-child(4) { animation-delay: 0.20s; }
+
+/* Hormati pengaturan aksesibilitas browser jika user mematikan animasi */
+@media (prefers-reduced-motion: reduce) {
+    .main,
+    .main .card,
+    .main .panel,
+    .main .table-card,
+    .main .harga-panel,
+    .main .summary-card {
+        animation: none;
+    }
+}
 </style>
 
 
