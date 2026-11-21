@@ -60,7 +60,7 @@
             border-bottom: 1px solid #edf1ef;
         }
 
-        .harga-item:last-child {
+        .harga-item:last-of-type {
             border-bottom: none;
         }
 
@@ -124,6 +124,62 @@
             padding: 25px 0;
             color: #879691;
             font-size: 13px;
+        }
+
+        /* =====================================================
+           FOOTER & PAGINATION (SAMA DENGAN ADMIN)
+        ===================================================== */
+
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #edf1ef;
+        }
+
+        .table-info {
+            color: #7b8783;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+        }
+
+        .page-btn {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dfe6e3;
+            background: white;
+            color: #17332e;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: #2d765d;
+            color: white;
+            border-color: #2d765d;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        a.page-btn:hover {
+            border-color: #2d765d;
+            color: #2d765d;
         }
 
         @media (max-width: 700px) {
@@ -192,6 +248,45 @@
 
                     </div>
                 @endforeach
+
+                {{-- PAGINATION --}}
+                @if ($hargaSampah->total() > 0)
+                    <div class="table-footer">
+                        <div class="table-info">
+                            Menampilkan {{ $hargaSampah->firstItem() }} - {{ $hargaSampah->lastItem() }} dari {{ $hargaSampah->total() }} data
+                        </div>
+
+                        @if ($hargaSampah->hasPages())
+                            <div class="pagination">
+                                @if ($hargaSampah->onFirstPage())
+                                    <button type="button" class="page-btn" disabled>‹</button>
+                                @else
+                                    <a href="{{ $hargaSampah->previousPageUrl() }}" class="page-btn">‹</a>
+                                @endif
+
+                                @php
+                                    $startPage = max(1, $hargaSampah->currentPage() - 2);
+                                    $endPage = min($hargaSampah->lastPage(), $startPage + 4);
+                                    $startPage = max(1, $endPage - 4);
+                                @endphp
+
+                                @for ($page = $startPage; $page <= $endPage; $page++)
+                                    @if ($page == $hargaSampah->currentPage())
+                                        <span class="page-btn active">{{ $page }}</span>
+                                    @else
+                                        <a href="{{ $hargaSampah->url($page) }}" class="page-btn">{{ $page }}</a>
+                                    @endif
+                                @endfor
+
+                                @if ($hargaSampah->hasMorePages())
+                                    <a href="{{ $hargaSampah->nextPageUrl() }}" class="page-btn">›</a>
+                                @else
+                                    <button type="button" class="page-btn" disabled>›</button>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                @endif
 
             @else
 

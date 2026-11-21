@@ -108,16 +108,29 @@ class NasabahDashboardController extends Controller
     {
         $nasabah = $this->getAuthenticatedNasabah();
 
+        // Hitung total keseluruhan untuk kartu summary atas
+        $totalTransaksiCount = Setoran::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)->count();
+        $totalPenarikanCount = Penarikan::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)->count();
+
+        // Pagination terpisah agar perpindahan halaman tabel setoran & penarikan tidak saling bentrok
         $transaksi = Setoran::with('detailSetoran.jenisSampah')
             ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->orderByDesc('tgl_setoran')
-            ->get();
+            ->orderByDesc('id_setoran')
+            ->paginate(10, ['*'], 'setoran_page');
 
         $penarikan = Penarikan::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->orderByDesc('tgl_pengajuan')
-            ->get();
+            ->orderByDesc('id_penarikan')
+            ->paginate(10, ['*'], 'penarikan_page');
 
-        return view('nasabah.riwayat', compact('nasabah', 'transaksi', 'penarikan'));
+        return view('nasabah.riwayat', compact(
+            'nasabah',
+            'transaksi',
+            'penarikan',
+            'totalTransaksiCount',
+            'totalPenarikanCount'
+        ));
     }
 
     public function detail($id)

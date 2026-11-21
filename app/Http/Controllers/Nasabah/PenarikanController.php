@@ -62,12 +62,18 @@ class PenarikanController extends Controller
     {
         $nasabah = $this->getAuthenticatedNasabah();
 
+        // Hitung total pending dari seluruh data (agar tidak terpotong pagination)
+        $totalPending = (float) Penarikan::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
+            ->where('status', 'pending')
+            ->sum('nominal');
+
+        // Ambil daftar pengajuan dengan pagination (10 per halaman)
         $penarikanList = Penarikan::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->orderByDesc('tgl_pengajuan')
             ->orderByDesc('id_penarikan')
-            ->get();
+            ->paginate(10);
 
-        return view('nasabah.penarikan.create', compact('nasabah', 'penarikanList'));
+        return view('nasabah.penarikan.create', compact('nasabah', 'penarikanList', 'totalPending'));
     }
 
     public function store(Request $request)
@@ -227,7 +233,8 @@ class PenarikanController extends Controller
 
         $penarikan = Penarikan::where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->orderByDesc('tgl_pengajuan')
-            ->get();
+            ->orderByDesc('id_penarikan')
+            ->paginate(10);
 
         return view('nasabah.penarikan.penarikan-riwayat', compact('nasabah', 'penarikan'));
     }

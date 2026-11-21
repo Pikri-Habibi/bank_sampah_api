@@ -273,6 +273,62 @@
         }
 
         /* =====================================================
+           FOOTER & PAGINATION (SAMA DENGAN ADMIN)
+        ===================================================== */
+
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #edf1ef;
+        }
+
+        .table-info {
+            color: #7b8783;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+        }
+
+        .page-btn {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dfe6e3;
+            background: white;
+            color: #17332e;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: #2d765d;
+            color: white;
+            border-color: #2d765d;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        a.page-btn:hover {
+            border-color: #2d765d;
+            color: #2d765d;
+        }
+
+        /* =====================================================
            RESPONSIVE
         ===================================================== */
 
@@ -307,15 +363,8 @@
 
 <body>
 
-{{-- =====================================================
-     SIDEBAR
-===================================================== --}}
-
+{{-- SIDEBAR --}}
 @include('layouts.sidebar-nasabah')
-
-{{-- =====================================================
-     MAIN
-===================================================== --}}
 
 <main class="main">
 
@@ -336,7 +385,7 @@
                     <i class="fa-solid fa-recycle"></i>
                 </div>
                 <div class="summary-label">Total Transaksi Setoran</div>
-                <div class="summary-value">{{ $transaksi->count() }}</div>
+                <div class="summary-value">{{ $totalTransaksiCount ?? $transaksi->total() }}</div>
                 <div class="summary-description">Jumlah transaksi setoran yang tercatat</div>
             </div>
 
@@ -346,7 +395,7 @@
                     <i class="fa-solid fa-wallet"></i>
                 </div>
                 <div class="summary-label">Total Pengajuan Penarikan</div>
-                <div class="summary-value">{{ $penarikan->count() }}</div>
+                <div class="summary-value">{{ $totalPenarikanCount ?? $penarikan->total() }}</div>
                 <div class="summary-description">Jumlah pengajuan penarikan yang pernah dibuat</div>
             </div>
 
@@ -422,6 +471,49 @@
                     </table>
                 </div>
 
+                {{-- PAGINATION SETORAN --}}
+                @php
+                    $transaksiPaged = $transaksi->appends(['penarikan_page' => request('penarikan_page')]);
+                @endphp
+
+                @if ($transaksiPaged->total() > 0)
+                    <div class="table-footer">
+                        <div class="table-info">
+                            Menampilkan {{ $transaksiPaged->firstItem() }} - {{ $transaksiPaged->lastItem() }} dari {{ $transaksiPaged->total() }} data
+                        </div>
+
+                        @if ($transaksiPaged->hasPages())
+                            <div class="pagination">
+                                @if ($transaksiPaged->onFirstPage())
+                                    <button type="button" class="page-btn" disabled>‹</button>
+                                @else
+                                    <a href="{{ $transaksiPaged->previousPageUrl() }}" class="page-btn">‹</a>
+                                @endif
+
+                                @php
+                                    $startPage = max(1, $transaksiPaged->currentPage() - 2);
+                                    $endPage = min($transaksiPaged->lastPage(), $startPage + 4);
+                                    $startPage = max(1, $endPage - 4);
+                                @endphp
+
+                                @for ($page = $startPage; $page <= $endPage; $page++)
+                                    @if ($page == $transaksiPaged->currentPage())
+                                        <span class="page-btn active">{{ $page }}</span>
+                                    @else
+                                        <a href="{{ $transaksiPaged->url($page) }}" class="page-btn">{{ $page }}</a>
+                                    @endif
+                                @endfor
+
+                                @if ($transaksiPaged->hasMorePages())
+                                    <a href="{{ $transaksiPaged->nextPageUrl() }}" class="page-btn">›</a>
+                                @else
+                                    <button type="button" class="page-btn" disabled>›</button>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
             @else
 
                 <div class="empty">
@@ -487,6 +579,49 @@
                         </tbody>
                     </table>
                 </div>
+
+                {{-- PAGINATION PENARIKAN --}}
+                @php
+                    $penarikanPaged = $penarikan->appends(['setoran_page' => request('setoran_page')]);
+                @endphp
+
+                @if ($penarikanPaged->total() > 0)
+                    <div class="table-footer">
+                        <div class="table-info">
+                            Menampilkan {{ $penarikanPaged->firstItem() }} - {{ $penarikanPaged->lastItem() }} dari {{ $penarikanPaged->total() }} data
+                        </div>
+
+                        @if ($penarikanPaged->hasPages())
+                            <div class="pagination">
+                                @if ($penarikanPaged->onFirstPage())
+                                    <button type="button" class="page-btn" disabled>‹</button>
+                                @else
+                                    <a href="{{ $penarikanPaged->previousPageUrl() }}" class="page-btn">‹</a>
+                                @endif
+
+                                @php
+                                    $startPage = max(1, $penarikanPaged->currentPage() - 2);
+                                    $endPage = min($penarikanPaged->lastPage(), $startPage + 4);
+                                    $startPage = max(1, $endPage - 4);
+                                @endphp
+
+                                @for ($page = $startPage; $page <= $endPage; $page++)
+                                    @if ($page == $penarikanPaged->currentPage())
+                                        <span class="page-btn active">{{ $page }}</span>
+                                    @else
+                                        <a href="{{ $penarikanPaged->url($page) }}" class="page-btn">{{ $page }}</a>
+                                    @endif
+                                @endfor
+
+                                @if ($penarikanPaged->hasMorePages())
+                                    <a href="{{ $penarikanPaged->nextPageUrl() }}" class="page-btn">›</a>
+                                @else
+                                    <button type="button" class="page-btn" disabled>›</button>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                @endif
 
             @else
 
