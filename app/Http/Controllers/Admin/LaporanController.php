@@ -88,6 +88,7 @@ class LaporanController extends Controller
         ]);
     }
 
+    
     public function create()
     {
         $jenisSampah = DB::table('jenis_sampah as js')
@@ -97,11 +98,6 @@ class LaporanController extends Controller
                     ->where('s.status', 'approved');
             })
             ->where('js.status', 1)
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('detail_setoran_laporan_induk as alokasi')
-                    ->whereColumn('alokasi.id_detail', 'ds.id_detail');
-            })
             ->groupBy('js.id_jenis_sampah', 'js.nama_sampah')
             ->select(
                 'js.id_jenis_sampah',
@@ -109,6 +105,11 @@ class LaporanController extends Controller
                 DB::raw('COALESCE(SUM(
                     CASE
                         WHEN s.id_setoran IS NOT NULL
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM detail_setoran_laporan_induk AS alokasi
+                            WHERE alokasi.id_detail = ds.id_detail
+                        )
                         THEN ds.total_berat
                         ELSE 0
                     END
@@ -119,6 +120,7 @@ class LaporanController extends Controller
 
         return view('admin.laporan-create', compact('jenisSampah'));
     }
+
 
     public function store(Request $request)
     {
@@ -244,6 +246,7 @@ class LaporanController extends Controller
         ));
     }
 
+    
     public function edit(LaporanPenyerahanInduk $laporan)
     {
         if ($laporan->status !== 'draft') {
@@ -259,18 +262,21 @@ class LaporanController extends Controller
                     ->where('s.status', 'approved');
             })
             ->where('js.status', 1)
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('detail_setoran_laporan_induk as alokasi')
-                    ->whereColumn('alokasi.id_detail', 'ds.id_detail');
-            })
             ->groupBy('js.id_jenis_sampah', 'js.nama_sampah')
             ->select(
                 'js.id_jenis_sampah',
                 'js.nama_sampah',
                 DB::raw('COALESCE(SUM(
-                    CASE WHEN s.id_setoran IS NOT NULL
-                    THEN ds.total_berat ELSE 0 END
+                    CASE
+                        WHEN s.id_setoran IS NOT NULL
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM detail_setoran_laporan_induk AS alokasi
+                            WHERE alokasi.id_detail = ds.id_detail
+                        )
+                        THEN ds.total_berat
+                        ELSE 0
+                    END
                 ), 0) as berat_otomatis')
             )
             ->orderBy('js.nama_sampah')
@@ -289,6 +295,7 @@ class LaporanController extends Controller
                 : 0;
 
             $jenis->berat_kg = $beratOtomatisBaru + $selisihKoreksi;
+
             $jenis->harga_per_kg = $detail
                 ? (float) $detail->harga_per_kg
                 : 0;
@@ -301,6 +308,7 @@ class LaporanController extends Controller
             'jenisSampah'
         ));
     }
+
 
     public function update(Request $request, LaporanPenyerahanInduk $laporan)
     {
