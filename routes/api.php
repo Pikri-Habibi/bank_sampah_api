@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\HargaSampahController;
 use App\Http\Controllers\Admin\JenisSampahController;
 use App\Http\Controllers\Api\AdminDashboardApiController;
+use App\Http\Controllers\Api\AdminKeuanganApiController;
 use App\Http\Controllers\Api\NotifikasiAdminApiController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Api\NotifikasiApiController;
@@ -26,6 +27,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
         '/admin/dashboard',
         [AdminDashboardApiController::class, 'dashboard']
     );
+    Route::get('/admin/keuangan', [AdminKeuanganApiController::class, 'index']);
+    Route::post('/admin/keuangan', [AdminKeuanganApiController::class, 'store']);
 
     // ========== API Jenis Sampah ==========
     Route::get('/jenis-sampah', [JenisSampahController::class, 'index']);
