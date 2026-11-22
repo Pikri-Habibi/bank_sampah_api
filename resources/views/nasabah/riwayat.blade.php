@@ -7,15 +7,10 @@
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
-    <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css"
-    >
 
     <title>Riwayat Aktivitas - Bank Sampah Griya Ayu</title>
 
     <style>
-
         * {
             box-sizing: border-box;
         }
@@ -103,11 +98,9 @@
             width: 40px;
             height: 40px;
             border-radius: 10px;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             font-size: 18px;
             font-weight: bold;
         }
@@ -170,20 +163,16 @@
         th {
             text-align: left;
             font-size: 11px;
-            font-weight: normal;
+            font-weight: bold;
             color: #7c8d89;
-
             padding: 11px 9px;
-
             border-bottom: 1px solid #edf1ef;
         }
 
         td {
             padding: 13px 9px;
-
             font-size: 13px;
             color: #344a45;
-
             border-bottom: 1px solid #edf1ef;
         }
 
@@ -196,12 +185,23 @@
             color: #2d765d;
         }
 
+        .nominal-pengurangan {
+            font-weight: bold;
+            color: #b60808;
+        }
+
         .berat {
             color: #526762;
         }
 
         .jenis {
             font-weight: 500;
+        }
+
+        .kode {
+            color: #2d765d;
+            letter-spacing: 2px;
+            font-weight: bold;
         }
 
         /* =====================================================
@@ -211,11 +211,8 @@
         .status {
             display: inline-flex;
             align-items: center;
-
             padding: 5px 10px;
-
             border-radius: 20px;
-
             font-size: 10px;
             font-weight: bold;
         }
@@ -243,21 +240,14 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-
             padding: 7px 11px;
-
             border-radius: 7px;
-
             background: #eef7f4;
             color: #2d765d;
-
             border: 1px solid #d9ebe5;
-
             text-decoration: none;
-
             font-size: 11px;
             font-weight: bold;
-
             transition: 0.2s;
         }
 
@@ -272,9 +262,7 @@
         .empty {
             text-align: center;
             color: #879691;
-
             padding: 35px 10px;
-
             font-size: 13px;
         }
 
@@ -285,44 +273,59 @@
         }
 
         /* =====================================================
-           BACK BUTTON
+           FOOTER & PAGINATION (SAMA DENGAN ADMIN)
         ===================================================== */
 
-        .back-wrapper {
-            margin-top: 5px;
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #edf1ef;
         }
 
-        .btn-back {
+        .table-info {
+            color: #7b8783;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+        }
+
+        .page-btn {
+            width: 28px;
+            height: 28px;
             display: inline-flex;
             align-items: center;
-
-            padding: 10px 15px;
-
-            border-radius: 8px;
-
+            justify-content: center;
+            border: 1px solid #dfe6e3;
             background: white;
-            color: #374b48;
-
-            border: 1px solid #d9e1df;
-
-            text-decoration: none;
-
+            color: #17332e;
+            border-radius: 6px;
             font-size: 12px;
-            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
         }
 
-        .btn-back:hover {
-            background: #f7f9f8;
+        .page-btn.active {
+            background: #2d765d;
+            color: white;
+            border-color: #2d765d;
         }
 
-        .nominal {
-            font-weight: bold;
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        a.page-btn:hover {
+            border-color: #2d765d;
             color: #2d765d;
-        }
-
-        .nominal-pengurangan {
-            font-weight: bold;
-            color: #b60808;
         }
 
         /* =====================================================
@@ -330,7 +333,6 @@
         ===================================================== */
 
         @media (max-width: 800px) {
-
             .main {
                 margin-left: 190px;
                 padding: 25px 20px;
@@ -339,11 +341,9 @@
             .summary {
                 grid-template-columns: 1fr;
             }
-
         }
 
         @media (max-width: 600px) {
-
             .main {
                 margin-left: 0;
                 padding: 20px;
@@ -356,424 +356,278 @@
             .panel {
                 padding: 17px;
             }
-
         }
-
     </style>
 
 </head>
 
 <body>
 
-
-{{-- =====================================================
-     SIDEBAR
-===================================================== --}}
-
+{{-- SIDEBAR --}}
 @include('layouts.sidebar-nasabah')
-
-
-{{-- =====================================================
-     MAIN
-===================================================== --}}
 
 <main class="main">
 
     <div class="content">
 
-
-        {{-- =================================================
-             HEADER
-        ================================================== --}}
-
+        {{-- HEADER --}}
         <div class="page-header">
-
-            <h1>
-                Riwayat Aktivitas
-            </h1>
-
-            <p>
-                Lihat seluruh riwayat setoran dan penarikan saldo Anda.
-            </p>
-
+            <h1>Riwayat Aktivitas</h1>
+            <p>Lihat seluruh riwayat setoran dan penarikan saldo Anda.</p>
         </div>
 
-
-        {{-- =================================================
-             SUMMARY
-        ================================================== --}}
-
+        {{-- SUMMARY --}}
         <div class="summary">
 
-
             {{-- TOTAL SETORAN --}}
-
             <div class="summary-card">
-
                 <div class="summary-icon icon-setoran">
                     <i class="fa-solid fa-recycle"></i>
                 </div>
-
-                <div class="summary-label">
-                    Total Transaksi Setoran
-                </div>
-
-                <div class="summary-value">
-                    {{ $transaksi->count() }}
-                </div>
-
-                <div class="summary-description">
-                    Jumlah transaksi setoran yang tercatat
-                </div>
-
+                <div class="summary-label">Total Transaksi Setoran</div>
+                <div class="summary-value">{{ $totalTransaksiCount ?? $transaksi->total() }}</div>
+                <div class="summary-description">Jumlah transaksi setoran yang tercatat</div>
             </div>
 
-
             {{-- TOTAL PENARIKAN --}}
-
             <div class="summary-card">
-
                 <div class="summary-icon icon-penarikan">
                     <i class="fa-solid fa-wallet"></i>
                 </div>
-                <div class="summary-label">
-                    Total Pengajuan Penarikan
-                </div>
-
-                <div class="summary-value">
-                    {{ $penarikan->count() }}
-                </div>
-
-                <div class="summary-description">
-                    Jumlah pengajuan penarikan yang pernah dibuat
-                </div>
-
+                <div class="summary-label">Total Pengajuan Penarikan</div>
+                <div class="summary-value">{{ $totalPenarikanCount ?? $penarikan->total() }}</div>
+                <div class="summary-description">Jumlah pengajuan penarikan yang pernah dibuat</div>
             </div>
 
         </div>
 
-
-        {{-- =================================================
-             RIWAYAT SETORAN
-        ================================================== --}}
-
+        {{-- RIWAYAT SETORAN --}}
         <div class="panel">
 
             <div class="panel-header">
-
                 <div>
-
-                    <div class="panel-title">
-                        Riwayat Setoran
-                    </div>
-
-                    <div class="panel-description">
-                        Daftar transaksi sampah yang telah Anda setorkan.
-                    </div>
-
+                    <div class="panel-title">Riwayat Setoran</div>
+                    <div class="panel-description">Daftar transaksi sampah yang telah Anda setorkan.</div>
                 </div>
-
             </div>
-
 
             @if($transaksi->count() > 0)
 
                 <div class="table-wrapper">
-
                     <table>
-
                         <thead>
-
                             <tr>
-
-                                <th>
-                                    Tanggal
-                                </th>
-
-                                <th>
-                                    Jenis Sampah
-                                </th>
-
-                                <th>
-                                    Berat (Gram)
-                                </th>
-
-                                <th>
-                                    Nominal
-                                </th>
-
-                                <th>
-                                    Detail
-                                </th>
-
+                                <th>Tanggal</th>
+                                <th>Jenis Sampah</th>
+                                <th>Berat (Gram)</th>
+                                <th>Nominal</th>
+                                <th>Detail</th>
                             </tr>
-
                         </thead>
 
                         <tbody>
-
                             @foreach($transaksi as $setoran)
-
                                 @php
-
-                                    $totalBerat = $setoran->detailSetoran->sum('total_berat') * 1000;
-
+                                    $beratSetoran = $setoran->detailSetoran->sum('total_berat') * 1000;
                                     $totalNominal = $setoran->detailSetoran->sum(function ($detail) {
-                                        return $detail->total_berat * $detail->harga_per_kg;
+                                        return (float) $detail->total_berat * (float) $detail->harga_per_kg;
                                     });
-
                                 @endphp
 
-
                                 <tr>
-
-                                    {{-- TANGGAL --}}
-
                                     <td>
-
-                                        {{ \Carbon\Carbon::parse(
-                                            $setoran->tgl_setoran
-                                        )->format('d/m/Y') }}
-
+                                        {{ $setoran->tgl_setoran ? \Carbon\Carbon::parse($setoran->tgl_setoran)->format('d/m/Y') : '-' }}
                                     </td>
-
-
-                                    {{-- JENIS SAMPAH --}}
 
                                     <td class="jenis">
-
                                         @if($setoran->detailSetoran->count() > 0)
-
                                             @foreach($setoran->detailSetoran as $detail)
-
-                                                {{ $detail->jenisSampah->nama_sampah ?? '-' }}
-
-                                                @if(!$loop->last)
-                                                    ,
-                                                @endif
-
+                                                {{ $detail->jenisSampah->nama_sampah ?? '-' }}@if(!$loop->last), @endif
                                             @endforeach
-
                                         @else
-
                                             -
-
                                         @endif
-
                                     </td>
-
-
-                                    {{-- BERAT --}}
 
                                     <td class="berat">
-                                        {{ number_format($totalBerat, 0, ',', '.') }}
-                                        gram
+                                        {{ number_format((float) $beratSetoran, 2, ',', '.') }} gram
                                     </td>
-
-
-                                    {{-- NOMINAL --}}
 
                                     <td class="nominal">
-
-                                        Rp {{ number_format(
-                                            $totalNominal,
-                                            0,
-                                            ',',
-                                            '.'
-                                        ) }}
-
+                                        Rp {{ number_format((float) $totalNominal, 0, ',', '.') }}
                                     </td>
 
-
-                                    {{-- DETAIL --}}
-
                                     <td>
-
                                         <a
-                                            href="{{ route(
-                                                'nasabah.riwayat.detail',
-                                                $setoran->id_setoran
-                                            ) }}"
+                                            href="{{ route('nasabah.riwayat.detail', $setoran->id_setoran) }}"
                                             class="btn-detail"
                                         >
                                             Lihat Detail
                                         </a>
-
                                     </td>
-
                                 </tr>
-
                             @endforeach
-
                         </tbody>
-
                     </table>
-
                 </div>
+
+                {{-- PAGINATION SETORAN --}}
+                @php
+                    $transaksiPaged = $transaksi->appends(['penarikan_page' => request('penarikan_page')]);
+                @endphp
+
+                @if ($transaksiPaged->total() > 0)
+                    <div class="table-footer">
+                        <div class="table-info">
+                            Menampilkan {{ $transaksiPaged->firstItem() }} - {{ $transaksiPaged->lastItem() }} dari {{ $transaksiPaged->total() }} data
+                        </div>
+
+                        @if ($transaksiPaged->hasPages())
+                            <div class="pagination">
+                                @if ($transaksiPaged->onFirstPage())
+                                    <button type="button" class="page-btn" disabled>‹</button>
+                                @else
+                                    <a href="{{ $transaksiPaged->previousPageUrl() }}" class="page-btn">‹</a>
+                                @endif
+
+                                @php
+                                    $startPage = max(1, $transaksiPaged->currentPage() - 2);
+                                    $endPage = min($transaksiPaged->lastPage(), $startPage + 4);
+                                    $startPage = max(1, $endPage - 4);
+                                @endphp
+
+                                @for ($page = $startPage; $page <= $endPage; $page++)
+                                    @if ($page == $transaksiPaged->currentPage())
+                                        <span class="page-btn active">{{ $page }}</span>
+                                    @else
+                                        <a href="{{ $transaksiPaged->url($page) }}" class="page-btn">{{ $page }}</a>
+                                    @endif
+                                @endfor
+
+                                @if ($transaksiPaged->hasMorePages())
+                                    <a href="{{ $transaksiPaged->nextPageUrl() }}" class="page-btn">›</a>
+                                @else
+                                    <button type="button" class="page-btn" disabled>›</button>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                @endif
 
             @else
 
                 <div class="empty">
-
-                    <div class="empty-icon">
-                        ↑
-                    </div>
-
+                    <div class="empty-icon">↑</div>
                     Belum ada transaksi setoran.
-
                 </div>
 
             @endif
 
         </div>
 
-
-        {{-- =================================================
-             RIWAYAT PENARIKAN
-        ================================================== --}}
-
+        {{-- RIWAYAT PENARIKAN --}}
         <div class="panel">
 
             <div class="panel-header">
-
                 <div>
-
-                    <div class="panel-title">
-                        Riwayat Penarikan
-                    </div>
-
-                    <div class="panel-description">
-                        Daftar pengajuan penarikan saldo Anda.
-                    </div>
-
+                    <div class="panel-title">Riwayat Penarikan</div>
+                    <div class="panel-description">Daftar pengajuan penarikan saldo Anda.</div>
                 </div>
-
             </div>
-
 
             @if($penarikan->count() > 0)
 
                 <div class="table-wrapper">
-
                     <table>
-
                         <thead>
-
                             <tr>
-
-                                <th>
-                                    Tanggal
-                                </th>
-
-                                <th>
-                                    Nominal
-                                </th>
-
-                                <th>
-                                    Kode Verifikasi
-                                </th>
-
-                                <th>
-                                    Status
-                                </th>
-
+                                <th>Tanggal</th>
+                                <th>Nominal</th>
+                                <th>Kode Verifikasi</th>
+                                <th>Status</th>
                             </tr>
-
                         </thead>
 
-
                         <tbody>
-
                             @foreach($penarikan as $item)
-
                                 <tr>
-
-                                    {{-- TANGGAL --}}
-
                                     <td>
-
-                                        {{ \Carbon\Carbon::parse(
-                                            $item->tgl_pengajuan
-                                        )->format('d/m/Y') }}
-
+                                        {{ $item->tgl_pengajuan ? \Carbon\Carbon::parse($item->tgl_pengajuan)->format('d/m/Y') : '-' }}
                                     </td>
-
-
-                                    {{-- NOMINAL --}}
 
                                     <td class="nominal-pengurangan">
-                                        - Rp {{ number_format($item->nominal, 0, ',', '.') }}
+                                        − Rp {{ number_format((float) $item->nominal, 0, ',', '.') }}
                                     </td>
 
-
-                                    {{-- KODE --}}
-
-                                    <td>
-
-                                        <strong style="
-                                            color:#2d765d;
-                                            letter-spacing:2px;
-                                        ">
-
-                                            {{ $item->kode_verifikasi }}
-
-                                        </strong>
-
+                                    <td class="kode">
+                                        {{ $item->kode_verifikasi ?? '-' }}
                                     </td>
 
-
-                                    {{-- STATUS --}}
-
                                     <td>
-
                                         @if($item->status === 'pending')
-
-                                            <span class="status status-pending">
-                                                Menunggu
-                                            </span>
-
+                                            <span class="status status-pending">Menunggu</span>
                                         @elseif($item->status === 'approved')
-
-                                            <span class="status status-approved">
-                                                Disetujui
-                                            </span>
-
+                                            <span class="status status-approved">Disetujui</span>
                                         @elseif($item->status === 'rejected')
-
-                                            <span class="status status-rejected">
-                                                Ditolak
-                                            </span>
-
+                                            <span class="status status-rejected">Ditolak</span>
                                         @else
-
-                                            <span class="status">
-                                                {{ ucfirst($item->status) }}
-                                            </span>
-
+                                            <span class="status">{{ ucfirst($item->status) }}</span>
                                         @endif
-
                                     </td>
-
                                 </tr>
-
                             @endforeach
-
                         </tbody>
-
                     </table>
-
                 </div>
+
+                {{-- PAGINATION PENARIKAN --}}
+                @php
+                    $penarikanPaged = $penarikan->appends(['setoran_page' => request('setoran_page')]);
+                @endphp
+
+                @if ($penarikanPaged->total() > 0)
+                    <div class="table-footer">
+                        <div class="table-info">
+                            Menampilkan {{ $penarikanPaged->firstItem() }} - {{ $penarikanPaged->lastItem() }} dari {{ $penarikanPaged->total() }} data
+                        </div>
+
+                        @if ($penarikanPaged->hasPages())
+                            <div class="pagination">
+                                @if ($penarikanPaged->onFirstPage())
+                                    <button type="button" class="page-btn" disabled>‹</button>
+                                @else
+                                    <a href="{{ $penarikanPaged->previousPageUrl() }}" class="page-btn">‹</a>
+                                @endif
+
+                                @php
+                                    $startPage = max(1, $penarikanPaged->currentPage() - 2);
+                                    $endPage = min($penarikanPaged->lastPage(), $startPage + 4);
+                                    $startPage = max(1, $endPage - 4);
+                                @endphp
+
+                                @for ($page = $startPage; $page <= $endPage; $page++)
+                                    @if ($page == $penarikanPaged->currentPage())
+                                        <span class="page-btn active">{{ $page }}</span>
+                                    @else
+                                        <a href="{{ $penarikanPaged->url($page) }}" class="page-btn">{{ $page }}</a>
+                                    @endif
+                                @endfor
+
+                                @if ($penarikanPaged->hasMorePages())
+                                    <a href="{{ $penarikanPaged->nextPageUrl() }}" class="page-btn">›</a>
+                                @else
+                                    <button type="button" class="page-btn" disabled>›</button>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                @endif
 
             @else
 
                 <div class="empty">
-
-                    <div class="empty-icon">
-                        ↓
-                    </div>
-
+                    <div class="empty-icon">↓</div>
                     Belum ada pengajuan penarikan.
-
                 </div>
 
             @endif

@@ -46,6 +46,321 @@ class LaporanController extends Controller
             'totalSudahDiserahkan'
         ));
     }
+
+    public function indexApi()
+    {
+        $laporan = LaporanPenyerahanInduk::withCount('detailLaporan')
+            ->with('detailLaporan.jenisSampah')
+            ->orderBy('tanggal_laporan', 'desc')
+            ->orderBy('id_laporan', 'desc')
+            ->get();
+
+        return response()->json([
+        'success' => true,
+            'data' => $laporan,
+            'summary' => [
+                'total_laporan' => LaporanPenyerahanInduk::count(),
+                'draft' => LaporanPenyerahanInduk::where('status', 'draft')->count(),
+                'siap_diserahkan' => LaporanPenyerahanInduk::where(
+                    'status',
+                    'siap_diserahkan'
+                )->count(),
+                'sudah_diserahkan' => LaporanPenyerahanInduk::where(
+                    'status',
+                    'sudah_diserahkan'
+                )->count(),
+            ],
+        ]);
+    }
+
+    public function createApi()
+    {
+        $jenisSampah = DB::table('jenis_sampah as js')
+            ->leftJoin('detail_setoran as ds', 'ds.id_jenis_sampah', '=', 'js.id_jenis_sampah')
+            ->leftJoin('setoran as s', function ($join) {
+                $join->on('s.id_setoran', '=', 'ds.id_setoran')
+                    ->where('s.status', 'approved');
+            })
+            ->where('js.status', 1)
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('detail_setoran_laporan_induk as alokasi')
+                    ->whereColumn('alokasi.id_detail', 'ds.id_detail');
+            })
+            ->groupBy('js.id_jenis_sampah', 'js.nama_sampah')
+            ->select(
+                'js.id_jenis_sampah',
+                'js.nama_sampah',
+                DB::raw('COALESCE(SUM(
+                    CASE
+                        WHEN s.id_setoran IS NOT NULL
+                        THEN ds.total_berat
+                        ELSE 0
+                    END
+                ), 0) as berat_otomatis')
+            )
+            ->orderBy('js.nama_sampah')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $jenisSampah,
+        ]);
+    }
+
+    public function storeApi(Request $request)
+    {
+        $validated = $request->validate([
+            'tanggal_laporan' => ['required', 'date'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.id_jenis_sampah' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:jenis_sampah,id_jenis_sampah',
+            ],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.harga_per_kg' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $jenisSampahAktif = JenisSampah::where('status', 1)
+            ->orderBy('nama_sampah')
+            ->get();
+
+        $idJenisAktif = $jenisSampahAktif
+            ->pluck('id_jenis_sampah')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $idJenisInput = collect($validated['items'])
+            ->pluck('id_jenis_sampah')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        sort($idJenisAktif);
+        sort($idJenisInput);
+
+        if ($idJenisAktif !== $idJenisInput) {
+            throw ValidationException::withMessages([
+                'items' => 'Daftar jenis sampah tidak sesuai dengan jenis sampah aktif.',
+            ]);
+    }
+
+        $beratOtomatis = DB::table('detail_setoran as ds')
+            ->join('setoran as s', 's.id_setoran', '=', 'ds.id_setoran')
+            ->where('s.status', 'approved')
+            ->whereIn('ds.id_jenis_sampah', $idJenisAktif)
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('detail_setoran_laporan_induk as alokasi')
+                    ->whereColumn('alokasi.id_detail', 'ds.id_detail');
+            })
+            ->groupBy('ds.id_jenis_sampah')
+            ->selectRaw('ds.id_jenis_sampah, SUM(ds.total_berat) as total')
+            ->pluck('total', 'id_jenis_sampah');
+
+        $itemsInput = collect($validated['items'])
+            ->keyBy(fn ($item) => (int) $item['id_jenis_sampah']);
+
+        $laporan = DB::transaction(function () use (
+            $validated,
+            $jenisSampahAktif,
+            $beratOtomatis,
+            $itemsInput
+        ) {
+            $laporan = LaporanPenyerahanInduk::create([
+                'tanggal_laporan' => $validated['tanggal_laporan'],
+                'status' => 'draft',
+            ]);
+
+            foreach ($jenisSampahAktif as $jenis) {
+                $idJenis = (int) $jenis->id_jenis_sampah;
+                $item = $itemsInput->get($idJenis);
+
+                $beratAuto = (float) $beratOtomatis->get($idJenis, 0);
+                $beratFinal = (float) $item['berat_kg'];
+                $harga = (float) $item['harga_per_kg'];
+
+                $laporan->detailLaporan()->create([
+                    'id_jenis_sampah' => $idJenis,
+                    'berat_otomatis' => $beratAuto,
+                    'berat_kg' => $beratFinal,
+                    'harga_per_kg' => $harga,
+                    'subtotal' => $beratFinal * $harga,
+                ]);
+            }
+
+            return $laporan;
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Draft laporan berhasil disimpan.',
+        'data' => $laporan->load('detailLaporan.jenisSampah'),
+        ], 201);
+    }
+
+    public function showApi(LaporanPenyerahanInduk $laporan)
+    {
+        $laporan->load([
+            'detailLaporan.jenisSampah',
+            'detailAlokasiSetoran',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'data' => $laporan,
+            'summary' => [
+                'total_berat' => $laporan->detailLaporan->sum('berat_kg'),
+                'total_nominal' => $laporan->detailLaporan->sum('subtotal'),
+            ],
+        ]);
+    }
+
+    public function updateApi(Request $request, LaporanPenyerahanInduk $laporan)
+    {
+        if ($laporan->status !== 'draft') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya laporan Draft yang dapat diedit.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'tanggal_laporan' => ['required', 'date'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.id_jenis_sampah' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:jenis_sampah,id_jenis_sampah',
+            ],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.harga_per_kg' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $jenisSampahAktif = JenisSampah::where('status', 1)
+        ->orderBy('nama_sampah')
+            ->get();
+
+        $idJenisAktif = $jenisSampahAktif
+            ->pluck('id_jenis_sampah')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $idJenisInput = collect($validated['items'])
+            ->pluck('id_jenis_sampah')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        sort($idJenisAktif);
+        sort($idJenisInput);
+
+        if ($idJenisAktif !== $idJenisInput) {
+            throw ValidationException::withMessages([
+                'items' => 'Daftar jenis sampah tidak sesuai dengan jenis sampah aktif.',
+            ]);
+        }
+
+        $beratOtomatis = DB::table('detail_setoran as ds')
+            ->join('setoran as s', 's.id_setoran', '=', 'ds.id_setoran')
+            ->where('s.status', 'approved')
+            ->whereIn('ds.id_jenis_sampah', $idJenisAktif)
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('detail_setoran_laporan_induk as alokasi')
+                    ->whereColumn('alokasi.id_detail', 'ds.id_detail');
+            })
+            ->groupBy('ds.id_jenis_sampah')
+            ->selectRaw('ds.id_jenis_sampah, SUM(ds.total_berat) as total')
+            ->pluck('total', 'id_jenis_sampah');
+
+        $itemsInput = collect($validated['items'])
+            ->keyBy(fn ($item) => (int) $item['id_jenis_sampah']);
+
+        DB::transaction(function () use (
+            $laporan,
+            $validated,
+            $jenisSampahAktif,
+            $beratOtomatis,
+            $itemsInput
+        ) {
+            $laporan = LaporanPenyerahanInduk::where(
+                'id_laporan',
+                $laporan->id_laporan
+            )->lockForUpdate()->firstOrFail();
+
+            if ($laporan->status !== 'draft') {
+                abort(403, 'Laporan sudah tidak dapat diubah.');
+            }
+
+            $laporan->update([
+                'tanggal_laporan' => $validated['tanggal_laporan'],
+            ]);
+
+            $laporan->detailLaporan()->delete();
+
+            foreach ($jenisSampahAktif as $jenis) {
+                $idJenis = (int) $jenis->id_jenis_sampah;
+                $item = $itemsInput->get($idJenis);
+
+                $beratAuto = (float) $beratOtomatis->get($idJenis, 0);
+                $beratFinal = (float) $item['berat_kg'];
+                $harga = (float) $item['harga_per_kg'];
+
+                $laporan->detailLaporan()->create([
+                    'id_jenis_sampah' => $idJenis,
+                    'berat_otomatis' => $beratAuto,
+                    'berat_kg' => $beratFinal,
+                    'harga_per_kg' => $harga,
+                    'subtotal' => $beratFinal * $harga,
+                ]);
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Draft laporan berhasil diperbarui.',
+            'data' => $laporan->fresh()->load('detailLaporan.jenisSampah'),
+        ]);
+    }
+
+    public function destroyApi(LaporanPenyerahanInduk $laporan)
+    {
+        if ($laporan->status !== 'draft') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya laporan Draft yang dapat dihapus.',
+            ], 403);
+        }
+
+        $laporan->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Laporan Draft berhasil dihapus.',
+        ]);
+    }
+
+    public function updateStatusApi(
+        Request $request,
+        LaporanPenyerahanInduk $laporan
+    ) {
+        $request->validate([
+            'status' => ['required', 'in:siap_diserahkan,sudah_diserahkan'],
+        ]);
+
+        // Gunakan proses status yang sama dengan method web.
+        $response = $this->updateStatus($request, $laporan);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status laporan berhasil diperbarui.',
+            'data' => $laporan->fresh()->load('detailLaporan.jenisSampah'),
+        ]);
+    }
+
+
     public function exportExcel(LaporanPenyerahanInduk $laporan)
     {
         return Excel::download(

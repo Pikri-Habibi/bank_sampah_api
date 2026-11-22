@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\HargaSampahController;
 use App\Http\Controllers\Admin\JenisSampahController;
 use App\Http\Controllers\Api\AdminDashboardApiController;
+use App\Http\Controllers\Api\AdminKeuanganApiController;
 use App\Http\Controllers\Api\NotifikasiAdminApiController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Api\NotifikasiApiController;
@@ -26,9 +27,44 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
         '/admin/dashboard',
         [AdminDashboardApiController::class, 'dashboard']
     );
+    Route::get('/admin/keuangan', [AdminKeuanganApiController::class, 'index']);
+    Route::post('/admin/keuangan', [AdminKeuanganApiController::class, 'store']);
+
+    // ========== API LAPORAN PENYERAHAN BANK SAMPAH INDUK ==========
+
+    Route::get('/laporan-penyerahan-induk', [
+        LaporanController::class, 'indexApi'
+    ]);
+
+    Route::get('/laporan-penyerahan-induk/data-buat', [
+        LaporanController::class, 'createApi'
+    ]);
+
+    Route::post('/laporan-penyerahan-induk', [
+        LaporanController::class, 'storeApi'
+    ]);
+
+    Route::get('/laporan-penyerahan-induk/{laporan}', [
+        LaporanController::class, 'showApi'
+    ]);
+
+    Route::put('/laporan-penyerahan-induk/{laporan}', [
+        LaporanController::class, 'updateApi'
+    ]);
+
+    Route::delete('/laporan-penyerahan-induk/{laporan}', [
+    LaporanController::class, 'destroyApi'
+    ]);
+
+    Route::patch('/laporan-penyerahan-induk/{laporan}/status', [
+        LaporanController::class, 'updateStatusApi'
+    ]);
+
+    Route::get('/laporan-penyerahan-induk/{laporan}/export-excel', [
+        LaporanController::class, 'exportExcel'
+    ]);
 
     // ========== API Jenis Sampah ==========
-    Route::get('/jenis-sampah', [JenisSampahController::class, 'index']);
     Route::post('/jenis-sampah', [JenisSampahController::class, 'store']);
     Route::put('/jenis-sampah/{id}', [JenisSampahController::class, 'update']);
     Route::delete('/jenis-sampah/{id}', [JenisSampahController::class, 'destroy']);
@@ -45,7 +81,11 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/pengguna', [UserApiController::class, 'store']);
     Route::put('/pengguna/{id}', [UserApiController::class, 'update']);
     Route::delete('/pengguna/{id}', [UserApiController::class, 'destroy']);
+});
 
+// ========== API Data Jenis Sampah (Admin dan Petugas) ==========
+    Route::middleware(['auth:sanctum', 'role:admin,petugas'])->group(function () {
+    Route::get('/jenis-sampah', [JenisSampahController::class, 'index']);
 });
 
 // ========== API Laporan Setoran Admin ==========

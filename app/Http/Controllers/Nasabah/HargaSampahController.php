@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Nasabah;
 
 use App\Http\Controllers\Controller;
 use App\Models\HargaSampah;
-use Illuminate\Support\Facades\DB;
 
 class HargaSampahController extends Controller
 {
@@ -19,7 +18,7 @@ class HargaSampahController extends Controller
         $hargaSampah = HargaSampah::with('jenisSampah')
             ->where('status', 1)
             ->orderBy('id_jenis_sampah')
-            ->get();
+            ->paginate(10);
 
         return view(
             'nasabah.harga-sampah',

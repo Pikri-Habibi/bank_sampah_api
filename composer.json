@@ -10,8 +10,9 @@
         "google/apiclient": "^2.20",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",
-        "laravel/socialite": "^5.32",
-        "laravel/tinker": "^3.0"
+        "laravel/socialite": "^5.33",
+        "laravel/tinker": "^3.0",
+        "maatwebsite/excel": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -19,7 +20,6 @@
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
-        "maatwebsite/excel": "4.0",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
         "phpunit/phpunit": "^12.5.12"
@@ -84,7 +84,8 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
-        }
+        },
+        "process-timeout": 2000
     },
     "minimum-stability": "stable",
     "prefer-stable": true

@@ -12,6 +12,9 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
     <title>Penarikan Saldo - Petugas</title>
 
 
@@ -643,7 +646,7 @@
                             $penarikan->id_penarikan
                         ) }}"
                         method="POST"
-                        class="verification-form"
+                        class="verification-form needs-confirm"
                     >
 
                         @csrf
@@ -932,6 +935,66 @@
 
 </main>
 
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // 1. Popup Konfirmasi sebelum submit form verifikasi
+    document.querySelectorAll('.needs-confirm').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Tahan submit dulu
+            
+            var kodeInput = this.querySelector('input[name="kode_verifikasi"]').value;
+            
+            if (!kodeInput.trim()) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Kode Kosong',
+                    text: 'Silakan masukkan kode verifikasi dari nasabah terlebih dahulu.',
+                    confirmButtonColor: '#2d765d'
+                });
+                return;
+            }
+
+            // Tampilkan popup konfirmasi
+            Swal.fire({
+                title: 'Konfirmasi Verifikasi',
+                text: 'Apakah Anda yakin ingin memverifikasi penarikan ini? Pastikan kode yang dimasukkan sudah benar sesuai dengan nasabah.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#2d765d',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Verifikasi!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Jika user klik "Ya, Verifikasi!", lanjutkan submit form
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    // 2. Popup Otomatis untuk Sukses (dari Laravel Session)
+    @if(session('success'))
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            confirmButtonColor: '#2d765d'
+        });
+    @endif
+
+    // 3. Popup Otomatis untuk Error (dari Laravel Validation)
+    @if($errors->any())
+        Swal.fire({
+            icon: 'error',
+            title: 'Gagal!',
+            html: '@foreach($errors->all() as $error) {{ $error }}<br> @endforeach',
+            confirmButtonColor: '#d33'
+        });
+    @endif
+</script>
 
 </body>
 

@@ -55,13 +55,12 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-
+            gap: 15px;
             padding: 18px 5px;
-
             border-bottom: 1px solid #edf1ef;
         }
 
-        .harga-item:last-child {
+        .harga-item:last-of-type {
             border-bottom: none;
         }
 
@@ -74,16 +73,13 @@
         .harga-icon {
             width: 42px;
             height: 42px;
-
+            flex-shrink: 0;
             border-radius: 10px;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             background: #e6f5ed;
             color: #2d765d;
-
             font-size: 18px;
         }
 
@@ -103,6 +99,8 @@
             font-size: 17px;
             font-weight: bold;
             color: #2d765d;
+            text-align: right;
+            white-space: nowrap;
         }
 
         .harga-satuan {
@@ -114,21 +112,91 @@
         .info-harga {
             margin-top: 18px;
             padding: 13px 15px;
-
             border-radius: 10px;
-
             background: #f1f8f5;
             color: #52746a;
-
             font-size: 12px;
             line-height: 1.5;
         }
 
         .empty {
-            padding: 20px 0;
-
+            text-align: center;
+            padding: 25px 0;
             color: #879691;
             font-size: 13px;
+        }
+
+        /* =====================================================
+           FOOTER & PAGINATION (SAMA DENGAN ADMIN)
+        ===================================================== */
+
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #edf1ef;
+        }
+
+        .table-info {
+            color: #7b8783;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+        }
+
+        .page-btn {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dfe6e3;
+            background: white;
+            color: #17332e;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: #2d765d;
+            color: white;
+            border-color: #2d765d;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        a.page-btn:hover {
+            border-color: #2d765d;
+            color: #2d765d;
+        }
+
+        @media (max-width: 700px) {
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+
+            .harga-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .harga-nilai {
+                padding-left: 56px;
+                text-align: left;
+            }
         }
     </style>
 </head>
@@ -138,23 +206,16 @@
     {{-- SIDEBAR NASABAH --}}
     @include('layouts.sidebar-nasabah')
 
-
     <main class="main">
 
         {{-- HEADER --}}
         <div class="page-header">
-
-            <h1>
-                Harga Sampah
-            </h1>
-
+            <h1>Harga Sampah</h1>
             <p>
                 Harga pembelian sampah yang berlaku saat ini
                 di Bank Sampah Griya Ayu.
             </p>
-
         </div>
-
 
         {{-- DAFTAR HARGA --}}
         <div class="harga-panel">
@@ -162,48 +223,70 @@
             @if($hargaSampah->count() > 0)
 
                 @foreach($hargaSampah as $harga)
-
                     <div class="harga-item">
 
                         <div class="harga-info">
-
                             <div class="harga-icon">
                                 <i class="fa-solid fa-tags"></i>
                             </div>
 
                             <div>
-
                                 <div class="harga-nama">
-                                    {{ $harga->jenisSampah->nama_sampah }}
+                                    {{ $harga->jenisSampah->nama_sampah ?? 'Jenis Sampah Tidak Diketahui' }}
                                 </div>
 
                                 <div class="harga-keterangan">
-                                    Harga per gram
+                                    Harga per gram (Rp {{ number_format((float) $harga->harga_per_kg, 0, ',', '.') }} / kg)
                                 </div>
-
                             </div>
-
                         </div>
 
-
                         <div class="harga-nilai">
-
-                            Rp {{ number_format(
-                                ((float) $harga->harga_per_kg / 1000),
-                                2,
-                                ',',
-                                '.'
-                            ) }}
-
-                            <span class="harga-satuan">
-                                / gram
-                            </span>
-
+                            Rp {{ number_format(((float) $harga->harga_per_kg / 1000), 2, ',', '.') }}
+                            <span class="harga-satuan">/ gram</span>
                         </div>
 
                     </div>
-
                 @endforeach
+
+                {{-- PAGINATION --}}
+                @if ($hargaSampah->total() > 0)
+                    <div class="table-footer">
+                        <div class="table-info">
+                            Menampilkan {{ $hargaSampah->firstItem() }} - {{ $hargaSampah->lastItem() }} dari {{ $hargaSampah->total() }} data
+                        </div>
+
+                        @if ($hargaSampah->hasPages())
+                            <div class="pagination">
+                                @if ($hargaSampah->onFirstPage())
+                                    <button type="button" class="page-btn" disabled>‹</button>
+                                @else
+                                    <a href="{{ $hargaSampah->previousPageUrl() }}" class="page-btn">‹</a>
+                                @endif
+
+                                @php
+                                    $startPage = max(1, $hargaSampah->currentPage() - 2);
+                                    $endPage = min($hargaSampah->lastPage(), $startPage + 4);
+                                    $startPage = max(1, $endPage - 4);
+                                @endphp
+
+                                @for ($page = $startPage; $page <= $endPage; $page++)
+                                    @if ($page == $hargaSampah->currentPage())
+                                        <span class="page-btn active">{{ $page }}</span>
+                                    @else
+                                        <a href="{{ $hargaSampah->url($page) }}" class="page-btn">{{ $page }}</a>
+                                    @endif
+                                @endfor
+
+                                @if ($hargaSampah->hasMorePages())
+                                    <a href="{{ $hargaSampah->nextPageUrl() }}" class="page-btn">›</a>
+                                @else
+                                    <button type="button" class="page-btn" disabled>›</button>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                @endif
 
             @else
 
@@ -213,14 +296,10 @@
 
             @endif
 
-
             <div class="info-harga">
-
                 <i class="fa-solid fa-circle-info"></i>
-
                 Harga sampah dapat berubah sesuai
                 kebijakan Bank Sampah Griya Ayu.
-
             </div>
 
         </div>

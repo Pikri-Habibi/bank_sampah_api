@@ -8,11 +8,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserHasRole
 {
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
 
-        if (! $user || strtolower((string) $user->role) !== strtolower($role)) {
+        if (
+            ! $user ||
+            ! in_array(
+                strtolower((string) $user->role),
+                array_map('strtolower', $roles)
+            )
+        ) {
             return response()->json([
                 'message' => 'Akses ditolak.',
             ], 403);

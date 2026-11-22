@@ -110,6 +110,11 @@
            TABLE
         ===================================================== */
 
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -118,7 +123,7 @@
         th {
             text-align: left;
             font-size: 11px;
-            font-weight: normal;
+            font-weight: bold;
             color: #7c8d89;
             padding: 11px 8px;
             border-bottom: 1px solid #edf1ef;
@@ -150,15 +155,19 @@
             border: 1px solid #dcece7;
             border-radius: 10px;
             padding: 17px 18px;
-
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
+        .total-right {
+            text-align: right;
+        }
+
         .total-label {
             font-size: 13px;
             color: #6b7f7b;
+            margin-bottom: 4px;
         }
 
         .total-value {
@@ -181,23 +190,18 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-
             padding: 10px 15px;
-
             border-radius: 8px;
             border: 1px solid #d9e1df;
-
             background: white;
             color: #374b48;
-
             text-decoration: none;
-
             font-size: 13px;
             font-weight: bold;
         }
 
         .btn:hover {
-            background: #f9f7f7;
+            background: #f7f9f8;
         }
 
         /* =====================================================
@@ -205,7 +209,6 @@
         ===================================================== */
 
         @media (max-width: 800px) {
-
             .main {
                 margin-left: 190px;
                 padding: 25px 20px;
@@ -217,25 +220,19 @@
         }
 
         @media (max-width: 600px) {
-
             .main {
                 margin-left: 0;
                 padding: 20px;
             }
 
-            .info-grid {
-                grid-template-columns: 1fr;
-            }
-
             .total-box {
                 align-items: flex-start;
                 flex-direction: column;
-                gap: 8px;
+                gap: 12px;
             }
 
-            table {
-                display: block;
-                overflow-x: auto;
+            .total-right {
+                text-align: left;
             }
         }
     </style>
@@ -246,201 +243,108 @@
     {{-- SIDEBAR --}}
     @include('layouts.sidebar-nasabah')
 
-
     <main class="main">
 
         <div class="content">
 
-            {{-- =================================================
-                 HEADER
-            ================================================== --}}
-
+            {{-- HEADER --}}
             <div class="page-header">
-
-                <h1>
-                    Detail Transaksi
-                </h1>
-
-                <p>
-                    Informasi lengkap transaksi setoran Anda
-                </p>
-
+                <h1>Detail Transaksi</h1>
+                <p>Informasi lengkap transaksi setoran Anda</p>
             </div>
 
-
-            {{-- =================================================
-                 INFORMASI TRANSAKSI
-            ================================================== --}}
-
+            {{-- INFORMASI TRANSAKSI --}}
             <div class="card">
-
-                <h2 class="card-title">
-                    Informasi Transaksi
-                </h2>
+                <h2 class="card-title">Informasi Transaksi</h2>
 
                 <div class="info-grid">
-
                     <div class="info-box">
-
-                        <span class="info-label">
-                            ID Transaksi
-                        </span>
-
-                        <span class="info-value">
-                            #{{ $transaksi->id_setoran }}
-                        </span>
-
+                        <span class="info-label">ID Transaksi</span>
+                        <span class="info-value">#{{ $transaksi->id_setoran }}</span>
                     </div>
 
-
                     <div class="info-box">
-
-                        <span class="info-label">
-                            Tanggal Setoran
-                        </span>
-
+                        <span class="info-label">Tanggal Setoran</span>
                         <span class="info-value">
-                            {{ \Carbon\Carbon::parse($transaksi->tgl_setoran)->format('d/m/Y') }}
+                            {{ $transaksi->tgl_setoran ? \Carbon\Carbon::parse($transaksi->tgl_setoran)->format('d/m/Y') : '-' }}
                         </span>
-
                     </div>
 
-
                     <div class="info-box">
-
-                        <span class="info-label">
-                            Petugas
-                        </span>
-
+                        <span class="info-label">Petugas</span>
                         <span class="info-value">
                             {{ $transaksi->petugas->nama_lengkap ?? $transaksi->petugas->user->name ?? '-' }}
                         </span>
-
                     </div>
-
                 </div>
-
             </div>
 
-
-            {{-- =================================================
-                 DETAIL SAMPAH
-            ================================================== --}}
-
+            {{-- DETAIL SAMPAH --}}
             <div class="card">
+                <h2 class="card-title">Detail Setoran</h2>
 
-                <h2 class="card-title">
-                    Detail Setoran
-                </h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Jenis Sampah</th>
+                                <th>Berat</th>
+                                <th>Harga / Kg</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
 
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-                            <th>Jenis Sampah</th>
-                            <th>Berat</th>
-                            <th>Harga / Kg</th>
-                            <th>Subtotal</th>
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        @php
-                            $totalNominal = 0;
-                            $totalBerat = 0;
-                        @endphp
-
-
-                        @foreach($transaksi->detailSetoran as $detail)
-
+                        <tbody>
                             @php
-                                $berat = (float) $detail->total_berat;
-                                $harga = (float) $detail->harga_per_kg;
-                                $subtotal = $berat * $harga;
-
-                                $totalBerat += $berat;
-                                $totalNominal += $subtotal;
+                                $totalNominal = 0;
+                                $totalBerat = 0;
                             @endphp
 
+                            @forelse($transaksi->detailSetoran as $detail)
+                                @php
+                                    $berat = (float) $detail->total_berat;
+                                    $harga = (float) $detail->harga_per_kg;
+                                    $subtotal = $berat * $harga;
 
-                            <tr>
+                                    $totalBerat += $berat;
+                                    $totalNominal += $subtotal;
+                                @endphp
 
-                                <td>
-                                    {{ $detail->jenisSampah->nama_sampah ?? '-' }}
-                                </td>
-
-
-                                <td>
-                                    {{ number_format($berat * 1000, 0, ',', '.') }}
-                                    gram
-                                </td>
-
-
-                                <td>
-                                    Rp {{ number_format($harga, 0, ',', '.') }}
-                                </td>
-
-
-                                <td class="nominal">
-                                    Rp {{ number_format($subtotal, 0, ',', '.') }}
-                                </td>
-
-                            </tr>
-
-                        @endforeach
-
-                    </tbody>
-
-                </table>
-
+                                <tr>
+                                    <td>{{ $detail->jenisSampah->nama_sampah ?? '-' }}</td>
+                                    <td>{{ number_format($berat * 1000, 2, ',', '.') }} gram</td>
+                                    <td>Rp {{ number_format($harga, 0, ',', '.') }}</td>
+                                    <td class="nominal">Rp {{ number_format($subtotal, 0, ',', '.') }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: #879691;">
+                                        Tidak ada rincian item sampah.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
 
                 {{-- TOTAL --}}
-
                 <div class="total-box">
-
                     <div>
-
-                        <div class="total-label">
-                            Total Berat
-                        </div>
-
-                        <strong>
-                            {{ number_format($totalBerat * 1000, 0, ',', '.') }} gram
-                        </strong>
-
+                        <div class="total-label">Total Berat</div>
+                        <strong>{{ number_format($totalBerat * 1000, 2, ',', '.') }} gram</strong>
                     </div>
 
-
-                    <div style="text-align:right;">
-
-                        <div class="total-label">
-                            Total Pendapatan
-                        </div>
-
-                        <div class="total-value">
-                            Rp {{ number_format($totalNominal, 0, ',', '.') }}
-                        </div>
-
+                    <div class="total-right">
+                        <div class="total-label">Total Pendapatan</div>
+                        <div class="total-value">Rp {{ number_format($totalNominal, 0, ',', '.') }}</div>
                     </div>
-
                 </div>
 
                 <div class="back-wrapper">
-
-                    <a
-                        href="{{ route('nasabah.riwayat') }}"
-                        class="btn"
-                    >
+                    <a href="{{ route('nasabah.riwayat') }}" class="btn">
                         Kembali ke Riwayat
                     </a>
-
                 </div>
-
             </div>
 
         </div>
