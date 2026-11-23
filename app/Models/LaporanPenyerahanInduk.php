@@ -16,7 +16,7 @@ class LaporanPenyerahanInduk extends Model
     ];
 
     protected $casts = [
-        'tanggal_laporan' => 'date',
+        'tanggal_laporan' => 'date:Y-m-d',
     ];
 
     public function detailLaporan()

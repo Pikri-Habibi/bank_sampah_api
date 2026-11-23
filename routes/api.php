@@ -64,6 +64,11 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
         LaporanController::class, 'exportExcel'
     ]);
 
+    Route::get('/laporan-penyerahan-induk/{laporan}/export-pdf', [
+        LaporanController::class,
+        'exportPdf'
+    ]);
+
     // ========== API Jenis Sampah ==========
     Route::post('/jenis-sampah', [JenisSampahController::class, 'store']);
     Route::put('/jenis-sampah/{id}', [JenisSampahController::class, 'update']);
@@ -85,7 +90,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 
 // ========== API Data Jenis Sampah (Admin dan Petugas) ==========
     Route::middleware(['auth:sanctum', 'role:admin,petugas'])->group(function () {
-    Route::get('/jenis-sampah', [JenisSampahController::class, 'index']);
+        Route::get('/jenis-sampah', [JenisSampahController::class, 'index']);
 });
 
 // ========== API Laporan Setoran Admin ==========

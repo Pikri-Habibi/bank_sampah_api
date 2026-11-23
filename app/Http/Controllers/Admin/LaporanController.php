@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exports\LaporanSetoranExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Http\Controllers\Controller;
 use App\Models\Setoran;
 use Illuminate\Http\Request;
@@ -73,6 +74,7 @@ class LaporanController extends Controller
         ]);
     }
 
+
     public function createApi()
     {
         $jenisSampah = DB::table('jenis_sampah as js')
@@ -82,11 +84,6 @@ class LaporanController extends Controller
                     ->where('s.status', 'approved');
             })
             ->where('js.status', 1)
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('detail_setoran_laporan_induk as alokasi')
-                    ->whereColumn('alokasi.id_detail', 'ds.id_detail');
-            })
             ->groupBy('js.id_jenis_sampah', 'js.nama_sampah')
             ->select(
                 'js.id_jenis_sampah',
@@ -94,6 +91,11 @@ class LaporanController extends Controller
                 DB::raw('COALESCE(SUM(
                     CASE
                         WHEN s.id_setoran IS NOT NULL
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM detail_setoran_laporan_induk AS alokasi
+                            WHERE alokasi.id_detail = ds.id_detail
+                        )
                         THEN ds.total_berat
                         ELSE 0
                     END
@@ -386,6 +388,26 @@ class LaporanController extends Controller
         );
     }
 
+    public function exportPdf(LaporanPenyerahanInduk $laporan)
+    {
+        $laporan->load('detailLaporan.jenisSampah');
+
+        $totalBerat = $laporan->detailLaporan->sum('berat_kg');
+        $totalNominal = $laporan->detailLaporan->sum('subtotal');
+
+        $pdf = Pdf::loadView('admin.laporan-print', compact(
+            'laporan',
+            'totalBerat',
+            'totalNominal'
+        ));
+
+        $pdf->setPaper('A4', 'landscape');
+
+        return $pdf->download(
+            'laporan-penyerahan-bsi-' . $laporan->id_laporan . '.pdf'
+        );
+    }
+
     // ========== API Get Setoran ==========
     public function getSetoranApi()
     {
@@ -403,7 +425,7 @@ class LaporanController extends Controller
         ]);
     }
 
-    
+
     public function create()
     {
         $jenisSampah = DB::table('jenis_sampah as js')
@@ -561,7 +583,7 @@ class LaporanController extends Controller
         ));
     }
 
-    
+
     public function edit(LaporanPenyerahanInduk $laporan)
     {
         if ($laporan->status !== 'draft') {
