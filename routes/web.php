@@ -167,6 +167,9 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/admin/kelola-pengguna/{id}', [UserController::class, 'destroy'])
         ->name('admin.users.destroy');
+    
+    Route::get('/admin/transaksi/history', [PetugasSetoranController::class, 'history'])
+        ->name('admin.transaksi.history');
 
     }); // akhir route khusus Admin
 

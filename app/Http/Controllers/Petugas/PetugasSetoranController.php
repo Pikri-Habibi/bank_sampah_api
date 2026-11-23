@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class PetugasSetoranController extends Controller
 {
@@ -107,11 +108,11 @@ class PetugasSetoranController extends Controller
         ]);
     }
 
-    public function history()
+    public function history(Request $request)
     {
         $user = Auth::user();
 
-        if (! $user || $user->role !== 'petugas') {
+        if (! $user || ! in_array($user->role, ['admin', 'petugas'])) {
             abort(403, 'Akses ditolak.');
         }
 
@@ -125,6 +126,15 @@ class PetugasSetoranController extends Controller
                     'jenis_transaksi' => 'Setoran',
                     'nasabah' => $item->nasabah?->nama_lengkap ?? $item->nasabah?->user?->name ?? '-',
                     'petugas' => $item->petugas?->nama_lengkap ?? $item->petugas?->user?->name ?? '-',
+
+                    // Rincian setiap jenis sampah
+                    'detail_sampah' => $details->map(function ($detail) {
+                        return [
+                            'nama_sampah' => $detail->jenisSampah?->nama_sampah ?? '-',
+                            'berat' => (float) $detail->total_berat * 1000,
+                        ];
+                    })->values(),
+
                     'jenis_sampah' => $details->pluck('jenisSampah.nama_sampah')->filter()->implode(', ') ?: '-',
                     'berat' => $details->sum('total_berat') * 1000,
                     'nominal' => $details->sum(fn ($detail) => (float) $detail->total_berat * (float) $detail->harga_per_kg),
@@ -133,18 +143,16 @@ class PetugasSetoranController extends Controller
                 ];
             });
 
-        $penarikan = Penarikan::with(['nasabah.user'])
-            ->where(function ($query) {
-                $query->whereNull('status')
-                    ->orWhere('status', '!=', 'rejected');
-            })
+        $penarikan = Penarikan::with(['nasabah.user', 'petugas'])
+            ->where('status', 'approved')
             ->orderByDesc('created_at')
             ->get()
             ->map(function ($item) {
                 return [
                     'jenis_transaksi' => 'Penarikan',
                     'nasabah' => $item->nasabah?->nama_lengkap ?? $item->nasabah?->user?->name ?? '-',
-                    'petugas' => '-',
+                    'petugas' => $item->petugas?->name ?? '-',
+                    'detail_sampah' => collect(),
                     'jenis_sampah' => '-',
                     'berat' => '-',
                     'nominal' => (float) $item->nominal,
@@ -153,11 +161,69 @@ class PetugasSetoranController extends Controller
                 ];
             });
 
-        $transactions = $setoran->concat($penarikan)
-            ->sortByDesc(fn ($item) => $item['waktu'])
-            ->values();
+            $transactions = $setoran->concat($penarikan)
+                ->sortByDesc(fn ($item) => $item['waktu'])
+                ->filter(function ($item) use ($request) {
 
-        return view('petugas.transaksi.history', compact('transactions'));
+                    // Filter berdasarkan nama nasabah
+                    if ($request->filled('nama_nasabah')) {
+                        if (!str_contains(
+                            mb_strtolower($item['nasabah']),
+                            mb_strtolower(trim($request->nama_nasabah))
+                        )) {
+                            return false;
+                        }
+                    }
+
+                    // Filter berdasarkan nama petugas
+                    if ($request->filled('nama_petugas')) {
+                        if (!str_contains(
+                            mb_strtolower($item['petugas']),
+                            mb_strtolower(trim($request->nama_petugas))
+                        )) {
+                            return false;
+                        }
+                    }
+
+                    // Filter berdasarkan tanggal
+                    if ($request->filled('tanggal')) {
+                        if ($item['waktu']->toDateString() !== $request->tanggal) {
+                            return false;
+                        }
+                    }
+
+                    // Filter berdasarkan jenis transaksi
+                    if ($request->filled('jenis_transaksi')) {
+                        if (strtolower($item['jenis_transaksi']) !==
+                            strtolower($request->jenis_transaksi)) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                })
+                ->values();
+
+                // Pagination setelah setoran dan penarikan digabung
+                $perPage = 10;
+                $currentPage = $request->integer('page', 1);
+
+                $transactions = new LengthAwarePaginator(
+                    $transactions->forPage($currentPage, $perPage),
+                    $transactions->count(),
+                    $perPage,
+                    $currentPage,
+                    [
+                        'path' => $request->url(),
+                        'query' => $request->query(),
+                    ]
+                );
+
+        $view = $user->role === 'admin'
+            ? 'admin.transaksi.history'
+            : 'petugas.transaksi.history';
+
+        return view($view, compact('transactions'));
     }
 
     public function store(Request $request)

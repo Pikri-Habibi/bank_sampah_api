@@ -34,6 +34,7 @@
             width: 100%;
             max-width: 1250px;
             margin: 0 auto;
+            border-radius: 14px;
         }
 
         .laporan-header {
@@ -110,6 +111,7 @@
             border-radius: 14px;
             padding: 22px;
             box-shadow: 0 3px 12px rgba(15, 60, 53, 0.06);
+
         }
 
         .laporan-table-header {

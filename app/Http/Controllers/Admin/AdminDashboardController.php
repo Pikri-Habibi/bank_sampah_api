@@ -113,13 +113,15 @@ class AdminDashboardController extends Controller
         // ==================================================
 
         $statistikSampah = DetailSetoran::select(
-                'id_jenis_sampah',
-                DB::raw('SUM(total_berat) as total_berat')
-            )
-            ->with('jenisSampah')
-            ->groupBy('id_jenis_sampah')
-            ->orderByDesc('total_berat')
-            ->get();
+            'id_jenis_sampah',
+            DB::raw('SUM(detail_setoran.total_berat) as total_berat')
+        )
+        ->join('setoran', 'detail_setoran.id_setoran', '=', 'setoran.id_setoran')
+        ->whereYear('setoran.tgl_setoran', now()->year)
+        ->with('jenisSampah')
+        ->groupBy('id_jenis_sampah')
+        ->orderByDesc('total_berat')
+        ->get();
 
         $namaSampah = [];
         $beratSampah = [];
@@ -157,10 +159,10 @@ class AdminDashboardController extends Controller
         // ==================================================
 
         $setoranTerbaru = Setoran::with([
-                'nasabah.user',
-                'petugas',
-                'detailSetoran.jenisSampah'
-            ])
+            'nasabah.user',
+            'petugas.user',
+            'detailSetoran.jenisSampah'
+        ])
             ->latest('tgl_setoran')
             ->take(5)
             ->get();

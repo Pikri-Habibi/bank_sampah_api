@@ -885,7 +885,7 @@
                 Number(option.dataset.harga || 0);
 
             row.querySelector('.harga').textContent =
-                formatRupiah(harga);
+                formatRupiah(harga / 1000);
 
             hitungSubtotal(
                 row.querySelector('.berat-sampah')
