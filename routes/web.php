@@ -1,8 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountSettingController;
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\KeuanganController;
+use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Nasabah\HargaSampahController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Petugas\PetugasSetoranController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+
 // ======================================================
 // REDIRECT UTAMA
 // ======================================================
@@ -23,18 +25,22 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+
 // ======================================================
-// LOGIN
+// AUTENTIKASI
 // ======================================================
 
-// Menampilkan halaman login
+// Halaman login dan register
+
 Route::get('/login', [AuthController::class, 'showLoginForm'])
     ->name('login');
 
 Route::get('/register', [AuthController::class, 'showRegistrationForm'])
     ->name('register');
 
-// Memproses login
+
+// Proses autentikasi untuk pengunjung
+
 Route::middleware('guest')->group(function () {
 
     Route::post('/register', [AuthController::class, 'register'])
@@ -43,7 +49,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.process');
 
-    // Lupa Password dengan OTP Email
+    // --------------------------------------------------
+    // LUPA PASSWORD DAN OTP EMAIL
+    // --------------------------------------------------
+
     Route::get('/forgot-password', fn () => view('auth.forgot-password'))
         ->name('password.request');
 
@@ -64,7 +73,10 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:6,1')
         ->name('password.update');
 
-    // Google OAuth
+    // --------------------------------------------------
+    // GOOGLE OAUTH
+    // --------------------------------------------------
+
     Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])
         ->name('auth.google');
 
@@ -73,8 +85,10 @@ Route::middleware('guest')->group(function () {
 
 });
 
+
 // ======================================================
-// ROUTE YANG MEMBUTUHKAN LOGIN
+// ROUTE PENGGUNA TERAUTENTIKASI
+// Middleware: auth
 // ======================================================
 
 Route::middleware('auth')->group(function () {
@@ -86,174 +100,257 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-    // --------------------------------------------------
+
+    // ==================================================
     // ADMIN
-    // --------------------------------------------------
+    // Middleware: role:admin
+    // ==================================================
+
     Route::middleware('role:admin')->group(function () {
 
-    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
-        ->name('dashboard.admin');
+        // --------------------------------------------------
+        // PENGATURAN AKUN SUPER ADMIN
+        // --------------------------------------------------
 
-    // Manajemen Keuangan Bank Sampah (khusus Admin)
-    Route::get('/admin/keuangan', [KeuanganController::class, 'index'])
-        ->name('admin.keuangan.index');
-    Route::post('/admin/keuangan', [KeuanganController::class, 'store'])
-        ->name('admin.keuangan.store');
+        Route::get('/admin/pengaturan-akun', [AccountSettingController::class, 'show'])
+            ->name('admin.pengaturan-akun');
 
-    // ======================================================
-    // LAPORAN PENYERAHAN KE BANK SAMPAH INDUK
-    // ======================================================
+        Route::put('/admin/pengaturan-akun/email', [AccountSettingController::class, 'updateEmail'])
+            ->name('admin.pengaturan-akun.email');
 
-    // Daftar laporan
-    Route::get('/admin/laporan', [LaporanController::class, 'index'])
-        ->name('admin.laporan');
+        Route::put('/admin/pengaturan-akun/password', [AccountSettingController::class, 'updatePassword'])
+            ->name('admin.pengaturan-akun.password');
 
-    // Form membuat laporan
-    Route::get('/admin/laporan/create', [LaporanController::class, 'create'])
-        ->name('admin.laporan.create');
 
-    // Menyimpan laporan baru
-    Route::post('/admin/laporan', [LaporanController::class, 'store'])
-        ->name('admin.laporan.store');
+        // --------------------------------------------------
+        // DASHBOARD ADMIN
+        // --------------------------------------------------
 
-    // Export Excel laporan
-    Route::get('/admin/laporan/{laporan}/export-excel', [LaporanController::class, 'exportExcel'])
-        ->name('admin.laporan.export.excel');
+        Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+            ->name('dashboard.admin');
 
-    // Cetak laporan
-    Route::get('/admin/laporan/{laporan}/print', [LaporanController::class, 'print'])
-        ->name('admin.laporan.print');
 
-    // Form edit laporan
-    Route::get('/admin/laporan/{laporan}/edit', [LaporanController::class, 'edit'])
-        ->name('admin.laporan.edit');
+        // --------------------------------------------------
+        // MANAJEMEN KEUANGAN
+        // --------------------------------------------------
 
-    // Memperbarui laporan
-    Route::put('/admin/laporan/{laporan}', [LaporanController::class, 'update'])
-        ->name('admin.laporan.update');
+        Route::get('/admin/keuangan', [KeuanganController::class, 'index'])
+            ->name('admin.keuangan.index');
 
-    // Mengubah status laporan
-    Route::patch('/admin/laporan/{laporan}/status', [LaporanController::class, 'updateStatus'])
-        ->name('admin.laporan.status');
+        Route::post('/admin/keuangan', [KeuanganController::class, 'store'])
+            ->name('admin.keuangan.store');
 
-    // Menghapus laporan
-    Route::delete('/admin/laporan/{laporan}', [LaporanController::class, 'destroy'])
-        ->name('admin.laporan.destroy');
 
-    // Detail laporan
-    Route::get('/admin/laporan/{laporan}', [LaporanController::class, 'show'])
-        ->name('admin.laporan.show');
+        // --------------------------------------------------
+        // LAPORAN PENYERAHAN BANK SAMPAH INDUK
+        // --------------------------------------------------
 
-    // Kelola Sampah
-    Route::get('/kelola-sampah', function () {
+        Route::get('/admin/laporan', [LaporanController::class, 'index'])
+            ->name('admin.laporan');
 
-        if (Auth::user()?->role !== 'admin') {
-            abort(403, 'Akses ditolak.');
-        }
+        Route::get('/admin/laporan/create', [LaporanController::class, 'create'])
+            ->name('admin.laporan.create');
 
-        return view('admin.kelola-sampah');
+        Route::post('/admin/laporan', [LaporanController::class, 'store'])
+            ->name('admin.laporan.store');
 
-    })->name('kelola.sampah');
+        Route::get('/admin/laporan/{laporan}/export-excel', [LaporanController::class, 'exportExcel'])
+            ->name('admin.laporan.export.excel');
 
-    // Kelola Pengguna
-    Route::get('/admin/kelola-pengguna', [UserController::class, 'index'])
-        ->name('admin.users.index');
+        Route::get('/admin/laporan/{laporan}/print', [LaporanController::class, 'print'])
+            ->name('admin.laporan.print');
 
-    Route::post('/admin/kelola-pengguna', [UserController::class, 'store'])
-        ->name('admin.users.store');
+        Route::get('/admin/laporan/{laporan}/edit', [LaporanController::class, 'edit'])
+            ->name('admin.laporan.edit');
 
-    Route::put('/admin/kelola-pengguna/{id}', [UserController::class, 'update'])
-        ->name('admin.users.update');
+        Route::put('/admin/laporan/{laporan}', [LaporanController::class, 'update'])
+            ->name('admin.laporan.update');
 
-    Route::delete('/admin/kelola-pengguna/{id}', [UserController::class, 'destroy'])
-        ->name('admin.users.destroy');
-    
-    Route::get('/admin/transaksi/history', [PetugasSetoranController::class, 'history'])
-        ->name('admin.transaksi.history');
+        Route::patch('/admin/laporan/{laporan}/status', [LaporanController::class, 'updateStatus'])
+            ->name('admin.laporan.status');
 
-    }); // akhir route khusus Admin
+        Route::delete('/admin/laporan/{laporan}', [LaporanController::class, 'destroy'])
+            ->name('admin.laporan.destroy');
 
-    // --------------------------------------------------
+        Route::get('/admin/laporan/{laporan}', [LaporanController::class, 'show'])
+            ->name('admin.laporan.show');
+
+
+        // --------------------------------------------------
+        // KELOLA JENIS DAN HARGA SAMPAH
+        // --------------------------------------------------
+
+        Route::get('/kelola-sampah', function () {
+
+            if (Auth::user()?->role !== 'admin') {
+                abort(403, 'Akses ditolak.');
+            }
+
+            return view('admin.kelola-sampah');
+
+        })->name('kelola.sampah');
+
+
+        // --------------------------------------------------
+        // MANAJEMEN PENGGUNA
+        // --------------------------------------------------
+
+        Route::get('/admin/kelola-pengguna', [UserController::class, 'index'])
+            ->name('admin.users.index');
+
+        Route::post('/admin/kelola-pengguna', [UserController::class, 'store'])
+            ->name('admin.users.store');
+
+        Route::put('/admin/kelola-pengguna/{id}', [UserController::class, 'update'])
+            ->name('admin.users.update');
+
+        Route::delete('/admin/kelola-pengguna/{id}', [UserController::class, 'destroy'])
+            ->name('admin.users.destroy');
+
+
+        // --------------------------------------------------
+        // RIWAYAT TRANSAKSI
+        // --------------------------------------------------
+
+        Route::get('/admin/transaksi/history', [PetugasSetoranController::class, 'history'])
+            ->name('admin.transaksi.history');
+
+    });
+
+
+    // ==================================================
     // PETUGAS
-    // --------------------------------------------------
+    // Middleware: role:petugas
+    // ==================================================
+
     Route::middleware('role:petugas')->group(function () {
 
-    Route::get('/petugas/dashboard', [PetugasDashboardController::class, 'index'])
-        ->name('petugas.dashboard');
+        // --------------------------------------------------
+        // DASHBOARD PETUGAS
+        // --------------------------------------------------
 
-    // Halaman setor sampah
-    Route::get('/petugas/setoran', [PetugasSetoranController::class, 'create'])
-        ->name('petugas.setoran.create');
+        Route::get('/petugas/dashboard', [PetugasDashboardController::class, 'index'])
+            ->name('petugas.dashboard');
 
-    // Proses simpan setoran multi-jenis
-    Route::post('/petugas/setoran', [PetugasSetoranController::class, 'store'])
-        ->name('petugas.setoran.store');
 
-    // Preview setoran
-    Route::match(['GET', 'POST'], '/petugas/setoran/preview', [PetugasSetoranController::class, 'preview'])
-        ->name('petugas.setoran.preview');
+        // --------------------------------------------------
+        // MANAJEMEN SETORAN
+        // --------------------------------------------------
 
-    // Riwayat transaksi nasabah
-    Route::get('/petugas/transaksi/history', [PetugasSetoranController::class, 'history'])
-        ->name('petugas.transaksi.history');
+        Route::get('/petugas/setoran', [PetugasSetoranController::class, 'create'])
+            ->name('petugas.setoran.create');
 
-    Route::post('/petugas/notifikasi/baca', [NotifikasiController::class, 'baca'])
-        ->name('petugas.notifikasi.baca');
+        Route::post('/petugas/setoran', [PetugasSetoranController::class, 'store'])
+            ->name('petugas.setoran.store');
 
-    // --------------------------------------------------
-    // PENARIKAN SALDO
-    // --------------------------------------------------
+        Route::match(['GET', 'POST'], '/petugas/setoran/preview', [PetugasSetoranController::class, 'preview'])
+            ->name('petugas.setoran.preview');
 
-    Route::get('/petugas/penarikan', [PetugasPenarikanController::class, 'index'])
-        ->name('petugas.penarikan.index');
 
-    Route::match(['GET', 'POST'], '/petugas/penarikan/search', [PetugasPenarikanController::class, 'search'])
-        ->name('petugas.penarikan.search');
+        // --------------------------------------------------
+        // RIWAYAT TRANSAKSI
+        // --------------------------------------------------
 
-    Route::post('/petugas/penarikan/{id}/verify', [PetugasPenarikanController::class, 'verify'])
-        ->name('petugas.penarikan.verify');
+        Route::get('/petugas/transaksi/history', [PetugasSetoranController::class, 'history'])
+            ->name('petugas.transaksi.history');
 
-    }); // akhir route khusus Petugas
 
-    // --------------------------------------------------
-    // NASABAH,
-    // --------------------------------------------------
+        // --------------------------------------------------
+        // NOTIFIKASI PETUGAS
+        // --------------------------------------------------
+
+        Route::post('/petugas/notifikasi/baca', [NotifikasiController::class, 'baca'])
+            ->name('petugas.notifikasi.baca');
+
+
+        // --------------------------------------------------
+        // MANAJEMEN PENARIKAN
+        // --------------------------------------------------
+
+        Route::get('/petugas/penarikan', [PetugasPenarikanController::class, 'index'])
+            ->name('petugas.penarikan.index');
+
+        Route::match(['GET', 'POST'], '/petugas/penarikan/search', [PetugasPenarikanController::class, 'search'])
+            ->name('petugas.penarikan.search');
+
+        Route::post('/petugas/penarikan/{id}/verify', [PetugasPenarikanController::class, 'verify'])
+            ->name('petugas.penarikan.verify');
+
+    });
+
+
+    // ==================================================
+    // NASABAH
+    // Middleware: role:nasabah
+    // ==================================================
+
     Route::middleware('role:nasabah')->group(function () {
 
-    Route::get('/nasabah/dashboard', [NasabahDashboardController::class, 'index'])
-        ->name('nasabah.dashboard');
+        // --------------------------------------------------
+        // DASHBOARD NASABAH
+        // --------------------------------------------------
 
-    Route::get('/nasabah/harga-sampah', [HargaSampahController::class, 'index'])
-        ->name('nasabah.harga-sampah');
+        Route::get('/nasabah/dashboard', [NasabahDashboardController::class, 'index'])
+            ->name('nasabah.dashboard');
 
-    Route::get('/nasabah/penarikan', [PenarikanController::class, 'create'])
-        ->name('nasabah.penarikan.create');
 
-    Route::get('/nasabah/penarikan/riwayat', [PenarikanController::class, 'riwayat'])
-        ->name('nasabah.penarikan.riwayat');
+        // --------------------------------------------------
+        // INFORMASI HARGA SAMPAH
+        // --------------------------------------------------
 
-    Route::post('/nasabah/penarikan', [PenarikanController::class, 'store'])
-        ->name('nasabah.penarikan.store');
+        Route::get('/nasabah/harga-sampah', [HargaSampahController::class, 'index'])
+            ->name('nasabah.harga-sampah');
 
-    Route::get('/nasabah/riwayat', [NasabahDashboardController::class, 'riwayat'])
-        ->name('nasabah.riwayat');
 
-    Route::get('/nasabah/riwayat/{id}', [NasabahDashboardController::class, 'detail'])
-        ->name('nasabah.riwayat.detail');
+        // --------------------------------------------------
+        // MANAJEMEN PENARIKAN
+        // --------------------------------------------------
 
-    Route::get('/nasabah/penarikan/{id}/edit', [PenarikanController::class, 'edit'])
-        ->name('nasabah.penarikan.edit');
+        Route::get('/nasabah/penarikan', [PenarikanController::class, 'create'])
+            ->name('nasabah.penarikan.create');
 
-    Route::put('/nasabah/penarikan/{id}', [PenarikanController::class, 'update'])
-        ->name('nasabah.penarikan.update');
+        Route::get('/nasabah/penarikan/riwayat', [PenarikanController::class, 'riwayat'])
+            ->name('nasabah.penarikan.riwayat');
 
-    Route::delete('/nasabah/penarikan/{id}', [PenarikanController::class, 'destroy'])
-        ->name('nasabah.penarikan.destroy');
+        Route::post('/nasabah/penarikan', [PenarikanController::class, 'store'])
+            ->name('nasabah.penarikan.store');
 
-    Route::get('/nasabah/profil', [NasabahDashboardController::class, 'profil'])
-        ->name('nasabah.profil');
+        Route::get('/nasabah/penarikan/{id}/edit', [PenarikanController::class, 'edit'])
+            ->name('nasabah.penarikan.edit');
 
-    Route::post('/nasabah/notifikasi/baca', [NasabahDashboardController::class, 'bacaNotifikasi'])
-        ->name('nasabah.notifikasi.baca');
-    }); // akhir route khusus Nasabah
+        Route::put('/nasabah/penarikan/{id}', [PenarikanController::class, 'update'])
+            ->name('nasabah.penarikan.update');
+
+        Route::delete('/nasabah/penarikan/{id}', [PenarikanController::class, 'destroy'])
+            ->name('nasabah.penarikan.destroy');
+
+
+        // --------------------------------------------------
+        // RIWAYAT SETORAN
+        // --------------------------------------------------
+
+        Route::get('/nasabah/riwayat', [NasabahDashboardController::class, 'riwayat'])
+            ->name('nasabah.riwayat');
+
+        Route::get('/nasabah/riwayat/{id}', [NasabahDashboardController::class, 'detail'])
+            ->name('nasabah.riwayat.detail');
+
+
+        // --------------------------------------------------
+        // PROFIL NASABAH
+        // --------------------------------------------------
+
+        Route::get('/nasabah/profil', [NasabahDashboardController::class, 'profil'])
+            ->name('nasabah.profil');
+
+
+        // --------------------------------------------------
+        // NOTIFIKASI NASABAH
+        // --------------------------------------------------
+
+        Route::post('/nasabah/notifikasi/baca', [NasabahDashboardController::class, 'bacaNotifikasi'])
+            ->name('nasabah.notifikasi.baca');
+
+    });
+
 });

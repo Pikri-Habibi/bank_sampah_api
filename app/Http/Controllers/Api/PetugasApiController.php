@@ -66,7 +66,7 @@ class PetugasApiController extends Controller
             )
             ->whereDate('s.tgl_setoran', today())
             ->sum(DB::raw(
-                'ds.total_berat * ds.harga_per_kg'
+                'ds.total_berat * 1000 * ds.harga_per_gram'
             ));
 
         // ==========================================

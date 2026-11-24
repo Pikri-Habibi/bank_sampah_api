@@ -808,7 +808,9 @@
                                         <td class="nominal">
                                             @php
                                                 $totalNominal = $setoran->detailSetoran->sum(function ($detail) {
-                                                    return (float) $detail->total_berat * (float) $detail->harga_per_kg;
+                                                    return (float) $detail->total_berat
+                                                        * 1000
+                                                        * (float) $detail->harga_per_gram;
                                                 });
                                             @endphp
                                             Rp {{ number_format($totalNominal, 0, ',', '.') }}

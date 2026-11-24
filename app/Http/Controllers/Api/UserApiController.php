@@ -350,9 +350,10 @@ class UserApiController extends Controller
                             'id_jenis_sampah' => $detail->id_jenis_sampah,
                             'nama_sampah' => $detail->jenisSampah?->nama_sampah ?? '-',
                             'total_berat' => (float) $detail->total_berat,
-                            'harga_per_kg' => (float) $detail->harga_per_kg,
+                            'harga_per_gram' => (float) $detail->harga_per_gram,
                             'total_nilai' => (float) $detail->total_berat
-                                * (float) $detail->harga_per_kg,
+                                * 1000
+                                * (float) $detail->harga_per_gram,
                         ])->values(),
                     ];
                 })->values(),
@@ -399,7 +400,7 @@ class UserApiController extends Controller
             ->selectRaw('COUNT(DISTINCT s.id_setoran) as total_setoran')
             ->selectRaw('COALESCE(SUM(d.total_berat), 0) * 1000 as total_sampah')
             ->selectRaw(
-                'COALESCE(SUM(d.total_berat * d.harga_per_kg), 0) as pendapatan'
+                'COALESCE(SUM(d.total_berat * 1000 * d.harga_per_gram), 0) as pendapatan'
             )
             ->first();
 

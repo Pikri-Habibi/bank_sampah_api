@@ -19,21 +19,11 @@ class JenisSampahController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate(
-            [
-                'nama_sampah' => 'required|string|max:255',
-                'harga_per_kg' => 'required|numeric|max:999999',
-                'status' => 'required|boolean',
-            ],
-            [
-                'nama_sampah.required' => 'Nama sampah wajib diisi.',
-                'harga_per_kg.required' => 'Harga per kg wajib diisi.',
-                'harga_per_kg.numeric' => 'Harga per kg harus berupa angka.',
-                'harga_per_kg.max' => 'Harga per kg tidak boleh lebih dari Rp 999.999.',
-                'status.required' => 'Status wajib dipilih.',
-                'status.boolean' => 'Status harus berupa Aktif atau Nonaktif.',
-            ]
-        );
+        $request->validate([
+            'nama_sampah' => 'required|string|max:255',
+        ], [
+            'nama_sampah.required' => 'Nama sampah wajib diisi.',
+        ]);
 
         $data = JenisSampah::create([
             'nama_sampah' => $request->nama_sampah,
@@ -44,21 +34,24 @@ class JenisSampahController extends Controller
             'data' => $data
         ], 201);
     }
+
     public function storeWithHarga(Request $request)
     {
         $request->validate(
             [
                 'nama_sampah' => 'required|string|max:255|regex:/^[A-Za-z0-9_() ]+$/',
-                'harga_per_kg' => 'required|numeric|min:1|max:999999',
+                'harga_per_gram' => 'required|numeric|min:1|max:100000',
                 'status' => 'required|boolean',
             ],
             [
                 'nama_sampah.required' => 'Nama sampah wajib diisi.',
                 'nama_sampah.regex' => 'Nama sampah hanya boleh berisi huruf, angka, spasi, underscore (_) dan tanda kurung ().',
-                'harga_per_kg.required' => 'Harga per kg wajib diisi.',
-                'harga_per_kg.numeric' => 'Harga per kg harus berupa angka.',
-                'harga_per_kg.min' => 'Harga per kg harus lebih dari Rp 0.',
-                'harga_per_kg.max' => 'Harga per kg tidak boleh lebih dari Rp 999.999.',
+
+                'harga_per_gram.required' => 'Harga per gram wajib diisi.',
+                'harga_per_gram.numeric' => 'Harga per gram harus berupa angka.',
+                'harga_per_gram.min' => 'Harga per gram harus lebih dari Rp0.',
+                'harga_per_gram.max' => 'Harga per gram tidak boleh lebih dari Rp100.000.',
+
                 'status.required' => 'Status wajib dipilih.',
                 'status.boolean' => 'Status harus berupa Aktif atau Nonaktif.',
             ]
@@ -84,10 +77,10 @@ class JenisSampahController extends Controller
                 'status' => $request->status,
             ]);
 
-            // Simpan harga untuk jenis sampah tersebut
+            // Simpan harga per gram
             $hargaSampah = HargaSampah::create([
                 'id_jenis_sampah' => $jenisSampah->id_jenis_sampah,
-                'harga_per_kg' => $request->harga_per_kg,
+                'harga_per_gram' => $request->harga_per_gram,
                 'tanggal_berlaku' => now(),
                 'status' => $request->status,
             ]);
@@ -107,16 +100,18 @@ class JenisSampahController extends Controller
         $request->validate(
             [
                 'nama_sampah' => 'required|string|max:255|regex:/^[A-Za-z0-9_() ]+$/',
-                'harga_per_kg' => 'required|numeric|min:1|max:999999',
+                'harga_per_gram' => 'required|numeric|min:1|max:100000',
                 'status' => 'required|boolean',
             ],
             [
                 'nama_sampah.required' => 'Nama sampah wajib diisi.',
                 'nama_sampah.regex' => 'Nama sampah hanya boleh berisi huruf, angka, spasi, underscore (_) dan tanda kurung ().',
-                'harga_per_kg.required' => 'Harga per kg wajib diisi.',
-                'harga_per_kg.numeric' => 'Harga per kg harus berupa angka.',
-                'harga_per_kg.min' => 'Harga per kg harus lebih dari Rp 0.',
-                'harga_per_kg.max' => 'Harga per kg tidak boleh lebih dari Rp 999.999.',
+
+                'harga_per_gram.required' => 'Harga per gram wajib diisi.',
+                'harga_per_gram.numeric' => 'Harga per gram harus berupa angka.',
+                'harga_per_gram.min' => 'Harga per gram harus lebih dari Rp0.',
+                'harga_per_gram.max' => 'Harga per gram tidak boleh lebih dari Rp100.000.',
+
                 'status.required' => 'Status wajib dipilih.',
                 'status.boolean' => 'Status harus berupa Aktif atau Nonaktif.',
             ]
@@ -146,12 +141,14 @@ class JenisSampahController extends Controller
                 'status' => $request->status,
             ]);
 
-            // Ambil harga yang dimiliki jenis sampah ini
-            $hargaSampah = $jenisSampah->harga()->latest('id_harga')->first();
+            // Ambil harga terbaru milik jenis sampah ini
+            $hargaSampah = $jenisSampah->harga()
+                ->latest('id_harga')
+                ->first();
 
             if ($hargaSampah) {
                 $hargaSampah->update([
-                    'harga_per_kg' => $request->harga_per_kg,
+                    'harga_per_gram' => $request->harga_per_gram,
                     'status' => $request->status,
                     'tanggal_berlaku' => now(),
                 ]);
@@ -166,7 +163,6 @@ class JenisSampahController extends Controller
             ]);
         });
     }
-
 
     public function destroy($id)
     {

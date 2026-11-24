@@ -215,7 +215,7 @@ class AdminKeuanganApiController extends Controller
                     $nominal = 0;
 
                     foreach ($detailPenjualan as $detail) {
-                        $hargaPerKg = (float) $detail['harga_per_kg'] * 1000;
+                        $hargaPerKg = (float) $detail['harga_per_kg'];
                         $nominal += round((float) $detail['berat_kg'] * $hargaPerKg, 2);
                     }
                 }
@@ -232,7 +232,7 @@ class AdminKeuanganApiController extends Controller
 
                 if ($validated['kategori'] === 'penjualan_induk') {
                     foreach ($detailPenjualan as $detail) {
-                        $hargaPerKg = (float) $detail['harga_per_kg'] * 1000;
+                        $hargaPerKg = (float) $detail['harga_per_kg'];
                         $berat = (float) $detail['berat_kg'];
 
                         DetailPenjualanInduk::query()->create([

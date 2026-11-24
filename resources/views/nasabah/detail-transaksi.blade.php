@@ -303,8 +303,8 @@
                             @forelse($transaksi->detailSetoran as $detail)
                                 @php
                                     $berat = (float) $detail->total_berat;
-                                    $harga = (float) $detail->harga_per_kg;
-                                    $subtotal = $berat * $harga;
+                                    $harga = (float) $detail->harga_per_gram;
+                                    $subtotal = ($berat * 1000) * $harga;
 
                                     $totalBerat += $berat;
                                     $totalNominal += $subtotal;
@@ -313,7 +313,7 @@
                                 <tr>
                                     <td>{{ $detail->jenisSampah->nama_sampah ?? '-' }}</td>
                                     <td>{{ number_format($berat * 1000, 2, ',', '.') }} gram</td>
-                                    <td>Rp {{ number_format($harga, 0, ',', '.') }}</td>
+                                    <td>Rp {{ number_format($harga, 2, ',', '.') }}</td>
                                     <td class="nominal">Rp {{ number_format($subtotal, 0, ',', '.') }}</td>
                                 </tr>
                             @empty

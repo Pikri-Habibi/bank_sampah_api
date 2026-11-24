@@ -60,6 +60,6 @@ class User extends Authenticatable
 
     public function isProtected(): bool
     {
-        return strtolower((string) $this->email) === 'admin@banksampah.com';
+        return (bool) $this->is_superadmin;
     }
 }

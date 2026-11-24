@@ -747,8 +747,9 @@
 
                                         $totalNominal = $setoran->detailSetoran
                                             ->sum(function ($detail) {
-                                                return $detail->total_berat
-                                                    * $detail->harga_per_kg;
+                                                return (float) $detail->total_berat
+                                                    * 1000
+                                                    * (float) $detail->harga_per_gram;
                                             });
                                     @endphp
 
@@ -938,7 +939,7 @@
 
                             title: {
                                 display: true,
-                                text: 'Berat (gram)'
+                                text: 'Berat (kg)'
                             }
                         },
 
@@ -1031,7 +1032,7 @@
 
                             title: {
                                 display: true,
-                                text: 'Berat (gram)'
+                                text: 'Berat (kg)'
                             }
                         },
 

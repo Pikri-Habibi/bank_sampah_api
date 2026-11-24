@@ -693,6 +693,19 @@
             <span>Laporan</span>
         </a>
 
+        {{-- PENGATURAN AKUN SUPER ADMIN --}}
+        @if(Auth::user()?->isProtected())
+            <a
+                href="{{ route('admin.pengaturan-akun') }}"
+                class="menu-item {{ request()->routeIs('admin.pengaturan-akun*') ? 'active' : '' }}"
+            >
+                <span class="menu-icon">
+                    <i class="fa-solid fa-user-shield"></i>
+                </span>
+                <span>Pengaturan Akun</span>
+            </a>
+        @endif
+
     </div>
 
 

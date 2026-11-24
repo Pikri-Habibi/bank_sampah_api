@@ -97,9 +97,9 @@ class PetugasSetoranController extends Controller
         }
 
         $nasabah = Nasabah::findOrFail($request->id_pengguna_nasabah);
-        $beratKg = (float) $request->berat_gram / 1000;
+        $beratGram = (float) $request->berat_gram;
 
-        $total = $beratKg * (float) $harga->harga_per_kg;
+        $total = $beratGram * (float) $harga->harga_per_gram;
 
         return view('petugas.setoran.preview', [
             'nasabah' => $nasabah,
@@ -137,7 +137,11 @@ class PetugasSetoranController extends Controller
 
                     'jenis_sampah' => $details->pluck('jenisSampah.nama_sampah')->filter()->implode(', ') ?: '-',
                     'berat' => $details->sum('total_berat') * 1000,
-                    'nominal' => $details->sum(fn ($detail) => (float) $detail->total_berat * (float) $detail->harga_per_kg),
+                    'nominal' => $details->sum(
+                        fn ($detail) => (float) $detail->total_berat
+                            * 1000
+                            * (float) $detail->harga_per_gram
+                    ),
                     'waktu' => Carbon::parse($item->created_at ?? $item->tgl_setoran ?? now()),
                     'status' => ucfirst($item->status ?? 'approved'),
                 ];
@@ -294,18 +298,16 @@ class PetugasSetoranController extends Controller
                 // Input berat menggunakan gram.
                 $beratGram = (float) $detail['berat_gram'];
 
-                // Konversi gram menjadi kilogram.
                 $beratKg = $beratGram / 1000;
 
-                // Hitung nilai berdasarkan harga per kilogram.
-                $subtotal = $beratKg * (float) $harga->harga_per_kg;
+                $subtotal = $beratGram * (float) $harga->harga_per_gram;
 
                 // Simpan berat dalam kilogram ke database.
                 DetailSetoran::create([
                     'id_setoran' => $setoran->id_setoran,
                     'id_jenis_sampah' => $detail['id_jenis_sampah'],
                     'total_berat' => $beratKg,
-                    'harga_per_kg' => $harga->harga_per_kg,
+                    'harga_per_gram' => $harga->harga_per_gram,
                 ]);
 
                 $totalSaldo += $subtotal;

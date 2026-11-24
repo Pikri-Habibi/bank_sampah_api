@@ -55,7 +55,7 @@ class AdminDashboardApiController extends Controller
 
         $nilaiSetoran = DB::table('detail_setoran')
             ->selectRaw(
-                'COALESCE(SUM(total_berat * harga_per_kg), 0) as total'
+                'COALESCE(SUM(total_berat * 1000 * harga_per_gram), 0) as total'
             )
             ->value('total');
 
@@ -100,10 +100,11 @@ class AdminDashboardApiController extends Controller
                 COALESCE(
                     SUM(
                         detail_setoran.total_berat *
-                        detail_setoran.harga_per_kg
+                        1000 *
+                        detail_setoran.harga_per_gram
                     ),
                     0
-                 ) as nilai'
+                ) as nilai'
             )
             ->groupBy(
                 DB::raw('MONTH(setoran.tgl_setoran)')
@@ -187,7 +188,8 @@ class AdminDashboardApiController extends Controller
                 'COALESCE(
                     SUM(
                         detail_setoran.total_berat *
-                        detail_setoran.harga_per_kg
+                        1000 *
+                        detail_setoran.harga_per_gram
                     ),
                     0
                 ) as nominal'

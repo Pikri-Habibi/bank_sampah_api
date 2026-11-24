@@ -174,12 +174,12 @@
                             <div class="detail-row">
                                 <select name="detail_penjualan[0][id_jenis_sampah]" required><option value="">Pilih jenis sampah</option>@foreach(\App\Models\JenisSampah::where('status',true)->orderBy('nama_sampah')->get() as $jenis)<option value="{{ $jenis->id_jenis_sampah }}">{{ $jenis->nama_sampah }}</option>@endforeach</select>
                                 <input type="number" name="detail_penjualan[0][berat_kg]" min="0.001" step="0.001" placeholder="Berat (kg)" required>
-                                <input type="number" name="detail_penjualan[0][harga_per_kg]" min="0.01" step="0.01" placeholder="Harga per gram (Rp)" required>
+                                <input type="number" name="detail_penjualan[0][harga_per_kg]" min="0.01" step="0.01" placeholder="Harga per kg (Rp)" required>
                                 <button type="button" class="btn btn-danger" onclick="hapusBaris(this)"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </div>
                         <button type="button" class="btn btn-light" onclick="tambahBaris()"><i class="fa-solid fa-plus"></i> Tambah jenis sampah</button>
-                        <div class="help">Total penjualan dihitung otomatis oleh server dari berat × harga per gram setiap jenis sampah.</div>
+                        <div class="help">Total penjualan dihitung otomatis oleh server dari berat (kg) × harga per kg setiap jenis sampah.</div>
                     </div>
                     <div class="field full"><label>Bukti Transaksi (JPG, PNG, PDF maksimal 5 MB)</label><input type="file" name="bukti_transaksi" accept=".jpg,.jpeg,.png,.pdf" id="bukti"><div class="help">Wajib untuk penjualan ke induk dan pengeluaran operasional.</div></div>
                     <div class="full"><button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Simpan Transaksi</button></div>
@@ -312,8 +312,8 @@
                                             @foreach($item->detailPenjualan as $detail)
                                                 <li>
                                                     {{ $detail->jenisSampah?->nama_sampah }}:
-                                                    {{ number_format((float)$detail->berat_kg, 3, ',', '.') }} kg
-                                                    × Rp{{ number_format(((float)$detail->harga_per_kg / 1000), 2, ',', '.') }}/gram
+                                                    {{ number_format((float)$detail->berat_kg, 3, ',', '.') }} gram
+                                                    × Rp{{ number_format((float)$detail->harga_per_kg, 2, ',', '.') }}/kg
                                                 </li>
                                             @endforeach
                                         </ul>
@@ -439,7 +439,7 @@ function tambahBaris(){
     const select = document.createElement('select'); select.name=`detail_penjualan[${index}][id_jenis_sampah]`; select.innerHTML='<option value="">Pilih jenis sampah</option>';
     daftarJenis.forEach(j => { const opt=document.createElement('option'); opt.value=j.id_jenis_sampah; opt.textContent=j.nama_sampah; select.appendChild(opt); });
     const berat=document.createElement('input'); berat.type='number'; berat.name=`detail_penjualan[${index}][berat_kg]`; berat.min='0.001'; berat.step='0.001'; berat.placeholder='Berat (kg)';
-    const harga=document.createElement('input'); harga.type='number'; harga.name=`detail_penjualan[${index}][harga_per_kg]`; harga.min='0.01'; harga.step='0.01'; harga.placeholder='Harga per gram (Rp)';
+    const harga=document.createElement('input'); harga.type='number'; harga.name=`detail_penjualan[${index}][harga_per_kg]`; harga.min='0.01'; harga.step='0.01'; harga.placeholder='Harga per kg (Rp)';
     const del=document.createElement('button'); del.type='button'; del.className='btn btn-danger'; del.innerHTML='<i class="fa-solid fa-trash"></i>'; del.onclick=()=>hapusBaris(del);
     row.append(select,berat,harga,del); document.getElementById('barisPenjualan').appendChild(row); sinkronForm();
 }

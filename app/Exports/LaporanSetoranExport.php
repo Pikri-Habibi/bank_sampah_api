@@ -51,6 +51,9 @@ class LaporanSetoranExport implements FromCollection, WithHeadings
 
                 return $setoran->detailSetoran->map(function ($detail) use ($setoran) {
 
+                    $beratGram = (float) $detail->total_berat * 1000;
+                    $hargaPerGram = (float) $detail->harga_per_gram;
+
                     return [
                         'tanggal' => \Carbon\Carbon::parse(
                             $setoran->tgl_setoran
@@ -65,14 +68,11 @@ class LaporanSetoranExport implements FromCollection, WithHeadings
                         'jenis_sampah' =>
                             $detail->jenisSampah->nama_sampah ?? '-',
 
-                        'berat' => (float) $detail->total_berat * 1000,
+                        'berat' => $beratGram,
 
-                        'harga_per_kg' =>
-                            $detail->harga_per_kg,
+                        'harga_per_gram' => $hargaPerGram,
 
-                        'nominal' =>
-                            $detail->total_berat *
-                            $detail->harga_per_kg,
+                        'nominal' => $beratGram * $hargaPerGram,
                     ];
                 });
 
@@ -87,7 +87,7 @@ class LaporanSetoranExport implements FromCollection, WithHeadings
             'Petugas',
             'Jenis Sampah',
             'Berat (Gram)',
-            'Harga / Kg',
+            'Harga / Gram',
             'Nominal',
         ];
     }

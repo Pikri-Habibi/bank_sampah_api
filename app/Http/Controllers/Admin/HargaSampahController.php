@@ -14,16 +14,22 @@ class HargaSampahController extends Controller
 
         return response()->json($hargaSampah);
     }
+
     public function store(Request $request)
     {
         $request->validate([
             'id_jenis_sampah' => 'required|exists:jenis_sampah,id_jenis_sampah',
-            'harga_per_kg' => 'required|numeric|min:0',
+            'harga_per_gram' => 'required|numeric|min:1|max:100000',
+        ], [
+            'harga_per_gram.required' => 'Harga per gram wajib diisi.',
+            'harga_per_gram.numeric' => 'Harga per gram harus berupa angka.',
+            'harga_per_gram.min' => 'Harga per gram harus lebih dari Rp0.',
+            'harga_per_gram.max' => 'Harga per gram tidak boleh lebih dari Rp100.000.',
         ]);
 
         $harga = HargaSampah::create([
             'id_jenis_sampah' => $request->id_jenis_sampah,
-            'harga_per_kg' => $request->harga_per_kg,
+            'harga_per_gram' => $request->harga_per_gram,
             'tanggal_berlaku' => now(),
         ]);
 
@@ -32,14 +38,20 @@ class HargaSampahController extends Controller
             'data' => $harga
         ], 201);
     }
+
     public function update(Request $request, $id)
     {
         $harga = HargaSampah::findOrFail($id);
 
         $request->validate([
             'nama_sampah' => 'required|string|max:255|unique:jenis_sampah,nama_sampah,' . $harga->id_jenis_sampah . ',id_jenis_sampah',
-            'harga_per_kg' => 'required|numeric|min:0',
+            'harga_per_gram' => 'required|numeric|min:1|max:100000',
             'status' => 'required|boolean',
+        ], [
+            'harga_per_gram.required' => 'Harga per gram wajib diisi.',
+            'harga_per_gram.numeric' => 'Harga per gram harus berupa angka.',
+            'harga_per_gram.min' => 'Harga per gram harus lebih dari Rp0.',
+            'harga_per_gram.max' => 'Harga per gram tidak boleh lebih dari Rp100.000.',
         ]);
 
         $harga->jenisSampah->update([
@@ -47,7 +59,7 @@ class HargaSampahController extends Controller
         ]);
 
         $harga->update([
-            'harga_per_kg' => $request->harga_per_kg,
+            'harga_per_gram' => $request->harga_per_gram,
             'status' => $request->status,
             'tanggal_berlaku' => now(),
         ]);
@@ -57,6 +69,7 @@ class HargaSampahController extends Controller
             'data' => $harga->load('jenisSampah')
         ]);
     }
+
     public function destroy($id)
     {
         $harga = HargaSampah::findOrFail($id);

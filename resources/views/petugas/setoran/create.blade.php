@@ -735,7 +735,7 @@
                 return [
                     'id' => $jenis->id_jenis_sampah,
                     'nama' => $jenis->nama_sampah,
-                    'harga' => $harga ? (float) $harga->harga_per_kg : 0,
+                    'harga' => $harga ? (float) $harga->harga_per_gram : 0,
                 ];
             })->values()
         ) }};
@@ -885,7 +885,7 @@
                 Number(option.dataset.harga || 0);
 
             row.querySelector('.harga').textContent =
-                formatRupiah(harga / 1000);
+                formatRupiah(harga);
 
             hitungSubtotal(
                 row.querySelector('.berat-sampah')
@@ -916,7 +916,7 @@
                 Number(input.value || 0);
 
             const subtotal =
-                harga * (berat / 1000);
+                harga * berat;
 
 
             row.querySelector('.subtotal').textContent =
@@ -963,7 +963,7 @@
                         Number(input.value || 0);
 
 
-                    total += harga * (berat / 1000);
+                    total += harga * berat;
 
                 });
 

@@ -737,7 +737,7 @@
                 </h1>
 
                 <p>
-                    Kelola daftar harga sampah per kilogram di Griya Ayu
+                    Kelola daftar harga sampah per gram di Griya Ayu
                 </p>
             </div>
 
@@ -891,6 +891,9 @@
                         type="number"
                         id="harga"
                         placeholder="Contoh: 2000"
+                        min="1"
+                        max="100000"
+                        step="0.01"
                     >
 
                 </div>
@@ -1156,11 +1159,10 @@
                 const namaSampah =
                     jenis?.nama_sampah ?? 'Tidak diketahui';
 
-                const harga = (
-                    Number(item.harga_per_kg ?? 0) / 1000
-                ).toLocaleString('id-ID', {
-                    maximumFractionDigits: 4
-                });
+                const harga = Number(item.harga_per_gram ?? 0)
+                    .toLocaleString('id-ID', {
+                        maximumFractionDigits: 2
+                    });
 
                 const statusAktif =
                     Number(item.status) === 1;
@@ -1463,7 +1465,7 @@
 
 
             document.getElementById('harga').value =
-                Number(item.harga_per_kg ?? 0) / 1000;
+                Number(item.harga_per_gram ?? 0);
 
 
             document.getElementById('status').value =
@@ -1508,8 +1510,8 @@
 
             const data = {
                 nama_sampah: namaSampah,
-                harga_per_kg: Number(harga) * 1000,
-                status: status
+                harga_per_gram: Number(harga),
+                status: Number(status)
             };
 
             try {
@@ -1529,8 +1531,8 @@
                             },
                             body: JSON.stringify({
                                 nama_sampah: namaSampah,
-                                harga_per_kg: Number(harga) * 1000,
-                                status: status
+                                harga_per_gram: Number(harga),
+                                status: Number(status)
                             })
                         }
                     );

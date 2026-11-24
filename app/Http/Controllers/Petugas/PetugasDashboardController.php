@@ -66,7 +66,9 @@ class PetugasDashboardController extends Controller
         $nilaiSetoranHariIni = DB::table('setoran as s')
             ->join('detail_setoran as ds', 'ds.id_setoran', '=', 's.id_setoran')
             ->whereDate('s.tgl_setoran', today())
-            ->sum(DB::raw('ds.total_berat * ds.harga_per_kg'));
+            ->sum(DB::raw(
+                'ds.total_berat * 1000 * ds.harga_per_gram'
+            ));
 
         // ==========================================
         // GRAFIK SETORAN 7 HARI TERAKHIR
@@ -127,7 +129,7 @@ class PetugasDashboardController extends Controller
             ->join('detail_setoran as ds', 'ds.id_setoran', '=', 's.id_setoran')
             ->selectRaw("
                 DATE_FORMAT(s.tgl_setoran, '%Y-%m') as bulan,
-                SUM(ds.total_berat * ds.harga_per_kg) as total_nilai
+                SUM(ds.total_berat * 1000 * ds.harga_per_gram) as total_nilai
             ")
             ->groupByRaw("DATE_FORMAT(s.tgl_setoran, '%Y-%m')")
             ->orderBy('bulan', 'asc')

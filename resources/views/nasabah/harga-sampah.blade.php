@@ -126,9 +126,7 @@
             font-size: 13px;
         }
 
-        /* =====================================================
-           FOOTER & PAGINATION (SAMA DENGAN ADMIN)
-        ===================================================== */
+        /* FOOTER & PAGINATION */
 
         .table-footer {
             display: flex;
@@ -212,7 +210,7 @@
         <div class="page-header">
             <h1>Harga Sampah</h1>
             <p>
-                Harga pembelian sampah yang berlaku saat ini
+                Daftar harga pembelian sampah yang berlaku saat ini
                 di Bank Sampah Griya Ayu.
             </p>
         </div>
@@ -236,13 +234,13 @@
                                 </div>
 
                                 <div class="harga-keterangan">
-                                    Harga per gram (Rp {{ number_format((float) $harga->harga_per_kg, 0, ',', '.') }} / kg)
+                                    Harga pembelian per gram
                                 </div>
                             </div>
                         </div>
 
                         <div class="harga-nilai">
-                            Rp {{ number_format(((float) $harga->harga_per_kg / 1000), 2, ',', '.') }}
+                            Rp {{ number_format((float) $harga->harga_per_gram, 2, ',', '.') }}
                             <span class="harga-satuan">/ gram</span>
                         </div>
 
@@ -250,18 +248,29 @@
                 @endforeach
 
                 {{-- PAGINATION --}}
-                @if ($hargaSampah->total() > 0)
+                @if($hargaSampah->total() > 0)
                     <div class="table-footer">
+
                         <div class="table-info">
-                            Menampilkan {{ $hargaSampah->firstItem() }} - {{ $hargaSampah->lastItem() }} dari {{ $hargaSampah->total() }} data
+                            Menampilkan {{ $hargaSampah->firstItem() }}
+                            - {{ $hargaSampah->lastItem() }}
+                            dari {{ $hargaSampah->total() }} data
                         </div>
 
-                        @if ($hargaSampah->hasPages())
+                        @if($hargaSampah->hasPages())
                             <div class="pagination">
-                                @if ($hargaSampah->onFirstPage())
-                                    <button type="button" class="page-btn" disabled>‹</button>
+
+                                @if($hargaSampah->onFirstPage())
+                                    <button type="button" class="page-btn" disabled>
+                                        ‹
+                                    </button>
                                 @else
-                                    <a href="{{ $hargaSampah->previousPageUrl() }}" class="page-btn">‹</a>
+                                    <a
+                                        href="{{ $hargaSampah->previousPageUrl() }}"
+                                        class="page-btn"
+                                    >
+                                        ‹
+                                    </a>
                                 @endif
 
                                 @php
@@ -270,21 +279,37 @@
                                     $startPage = max(1, $endPage - 4);
                                 @endphp
 
-                                @for ($page = $startPage; $page <= $endPage; $page++)
-                                    @if ($page == $hargaSampah->currentPage())
-                                        <span class="page-btn active">{{ $page }}</span>
+                                @for($page = $startPage; $page <= $endPage; $page++)
+                                    @if($page == $hargaSampah->currentPage())
+                                        <span class="page-btn active">
+                                            {{ $page }}
+                                        </span>
                                     @else
-                                        <a href="{{ $hargaSampah->url($page) }}" class="page-btn">{{ $page }}</a>
+                                        <a
+                                            href="{{ $hargaSampah->url($page) }}"
+                                            class="page-btn"
+                                        >
+                                            {{ $page }}
+                                        </a>
                                     @endif
                                 @endfor
 
-                                @if ($hargaSampah->hasMorePages())
-                                    <a href="{{ $hargaSampah->nextPageUrl() }}" class="page-btn">›</a>
+                                @if($hargaSampah->hasMorePages())
+                                    <a
+                                        href="{{ $hargaSampah->nextPageUrl() }}"
+                                        class="page-btn"
+                                    >
+                                        ›
+                                    </a>
                                 @else
-                                    <button type="button" class="page-btn" disabled>›</button>
+                                    <button type="button" class="page-btn" disabled>
+                                        ›
+                                    </button>
                                 @endif
+
                             </div>
                         @endif
+
                     </div>
                 @endif
 
@@ -298,7 +323,8 @@
 
             <div class="info-harga">
                 <i class="fa-solid fa-circle-info"></i>
-                Harga sampah dapat berubah sesuai
+                Harga yang ditampilkan merupakan harga pembelian
+                untuk setiap gram sampah dan dapat berubah sesuai
                 kebijakan Bank Sampah Griya Ayu.
             </div>
 

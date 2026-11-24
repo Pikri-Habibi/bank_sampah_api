@@ -428,9 +428,14 @@
                         <tbody>
                             @foreach($transaksi as $setoran)
                                 @php
+                                    // Total berat dikonversi dari kg ke gram.
                                     $beratSetoran = $setoran->detailSetoran->sum('total_berat') * 1000;
+
+                                    // Harga menggunakan Rp/gram.
                                     $totalNominal = $setoran->detailSetoran->sum(function ($detail) {
-                                        return (float) $detail->total_berat * (float) $detail->harga_per_kg;
+                                        return (float) $detail->total_berat
+                                            * 1000
+                                            * (float) $detail->harga_per_gram;
                                     });
                                 @endphp
 

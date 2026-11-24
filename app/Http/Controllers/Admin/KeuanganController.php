@@ -172,7 +172,7 @@ class KeuanganController extends Controller
                 if ($validated['kategori'] === 'penjualan_induk') {
                     $nominal = 0;
                     foreach ($detail as $baris) {
-                        $hargaPerKg = (float) $baris['harga_per_kg'] * 1000; // Form menerima harga per gram.
+                        $hargaPerKg = (float) $baris['harga_per_kg'];
                         $nominal += round((float) $baris['berat_kg'] * $hargaPerKg, 2);
                     }
                 }
@@ -190,7 +190,8 @@ class KeuanganController extends Controller
                 if ($validated['kategori'] === 'penjualan_induk') {
                     foreach ($detail as $baris) {
                         $berat = (float) $baris['berat_kg'];
-                        $harga = (float) $baris['harga_per_kg'] * 1000; // Simpan konsisten dalam harga per kg.
+                        $harga = (float) $baris['harga_per_kg'];
+
                         DetailPenjualanInduk::create([
                             'id_transaksi_keuangan' => $transaksi->id_transaksi_keuangan,
                             'id_jenis_sampah' => $baris['id_jenis_sampah'],

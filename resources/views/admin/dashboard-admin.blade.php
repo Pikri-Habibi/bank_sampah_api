@@ -874,7 +874,8 @@
                             @php
                                 $nilaiSetoran = $setoran->detailSetoran->sum(function ($detail) {
                                     return (float) $detail->total_berat
-                                        * (float) $detail->harga_per_kg;
+                                        * 1000
+                                        * (float) $detail->harga_per_gram;
                                 });
 
                                 $nomorTransaksi = 'TRX-' .

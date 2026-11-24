@@ -13,8 +13,15 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
-    private function createRoleProfile(User $user, string $role, string $name, string $phone): void
-    {
+    /**
+     * Membuat atau memperbarui profil berdasarkan role pengguna.
+     */
+    private function createRoleProfile(
+        User $user,
+        string $role,
+        string $name,
+        string $phone
+    ): void {
         if ($role === 'admin') {
             Admin::updateOrCreate(
                 ['user_id' => $user->id],
@@ -40,17 +47,26 @@ class UserController extends Controller
         }
 
         if ($role === 'nasabah') {
-            Nasabah::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'nama_lengkap' => $name,
-                    'no_telepon' => $phone,
-                    'saldo' => 0,
-                ]
-            );
+            // Jangan reset saldo ketika profil nasabah diedit.
+            $nasabah = Nasabah::firstOrNew([
+                'user_id' => $user->id,
+            ]);
+
+            $nasabah->nama_lengkap = $name;
+            $nasabah->no_telepon = $phone;
+
+            // Saldo awal hanya diberikan saat profil pertama kali dibuat.
+            if (!$nasabah->exists) {
+                $nasabah->saldo = 0;
+            }
+
+            $nasabah->save();
         }
     }
 
+    /**
+     * Menghapus seluruh profil role pengguna.
+     */
     private function removeRoleProfiles(User $user): void
     {
         $user->admin()->delete();
@@ -58,33 +74,52 @@ class UserController extends Controller
         $user->nasabah()->delete();
     }
 
-    // 1. Menampilkan daftar pengguna
+    /**
+     * Menampilkan daftar pengguna.
+     */
     public function index()
     {
-        $users = User::with(['admin', 'petugas', 'nasabah'])->get();
+        $users = User::with([
+            'admin',
+            'petugas',
+            'nasabah',
+        ])->get();
 
         return view('admin.kelola-pengguna', compact('users'));
     }
 
-    // 2. Menyimpan pengguna baru
+    /**
+     * Menyimpan pengguna baru.
+     */
     public function store(Request $request)
     {
+        // Normalisasi input sebelum validasi.
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+            'no_telepon' => trim((string) $request->input('no_telepon')),
+        ]);
+
         $validated = $request->validate([
             'name' => [
+                'bail',
                 'required',
                 'string',
                 'max:255',
                 'unique:users,name',
-                'regex:/\A[\pL\pM]+(?:[ .\'-][\pL\pM]+)*\z/u',
+                'regex:/^[\pL\pM0-9\s.\'-]+$/u',
             ],
             'no_telepon' => [
+                'bail',
                 'required',
                 'string',
                 'max:20',
                 'regex:/\A\+?[0-9]{8,19}\z/',
             ],
             'email' => [
+                'bail',
                 'required',
+                'string',
                 'email',
                 'max:255',
                 'unique:users,email',
@@ -93,6 +128,7 @@ class UserController extends Controller
                 'required',
                 'string',
                 'min:8',
+                'max:50',
             ],
             'role' => [
                 'required',
@@ -122,68 +158,103 @@ class UserController extends Controller
             ->with('success', 'Pengguna berhasil ditambahkan!');
     }
 
-    // 3. Update data / role / status pengguna
+    /**
+     * Memperbarui data pengguna.
+     */
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
 
-        $validated = $request->validate([
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+            'no_telepon' => trim((string) $request->input('no_telepon')),
+        ]);
+
+        $rules = [
             'name' => [
+                'bail',
                 'required',
                 'string',
                 'max:255',
                 'unique:users,name,' . $user->id,
-                'regex:/\A[\pL\pM]+(?:[ .\'-][\pL\pM]+)*\z/u',
+                'regex:/^[\pL\pM0-9\s.\'-]+$/u',
             ],
             'no_telepon' => [
+                'bail',
                 'required',
                 'string',
                 'max:20',
                 'regex:/\A\+?[0-9]{8,19}\z/',
             ],
-            'role' => [
+        ];
+
+        // Role dan status tidak boleh diubah untuk Super Admin.
+        if (!$user->isProtected()) {
+            $rules['role'] = [
                 'required',
                 'in:admin,petugas,nasabah',
-            ],
-            'status' => [
+            ];
+
+            $rules['status'] = [
                 'required',
                 'in:active,inactive',
-            ],
-        ]);
+            ];
+        }
+
+        $validated = $request->validate($rules);
 
         DB::transaction(function () use ($validated, $user) {
             $currentRole = $user->role;
 
-            $user->update([
-                'name' => $validated['name'],
-                'role' => $validated['role'],
-                'status' => $validated['status'],
-            ]);
+            if ($user->isProtected()) {
+                // Super Admin hanya boleh mengubah nama dan nomor telepon.
+                $user->update([
+                    'name' => $validated['name'],
+                ]);
 
-            if ($currentRole !== $validated['role']) {
-                $this->removeRoleProfiles($user);
+                $targetRole = $currentRole;
+            } else {
+                $targetRole = $validated['role'];
+
+                $user->update([
+                    'name' => $validated['name'],
+                    'role' => $targetRole,
+                    'status' => $validated['status'],
+                ]);
+
+                // Hapus profil lama hanya jika role berubah.
+                if ($currentRole !== $targetRole) {
+                    $this->removeRoleProfiles($user);
+                }
             }
 
             $this->createRoleProfile(
                 $user,
-                $validated['role'],
+                $targetRole,
                 $validated['name'],
                 $validated['no_telepon']
             );
         });
 
-        return redirect()->back()->with('success', 'Data pengguna berhasil diperbarui!');
+        return redirect()
+            ->back()
+            ->with('success', 'Data pengguna berhasil diperbarui!');
     }
 
-    // 4. Hapus pengguna
+    /**
+     * Menghapus pengguna.
+     */
     public function destroy($id)
     {
         $user = User::findOrFail($id);
 
+        // Perlindungan tetap dilakukan di backend.
         if ($user->isProtected()) {
-            return redirect()->back()->withErrors([
-                'email' => 'Akun Super Admin tidak dapat dihapus.',
-            ]);
+            return redirect()
+                ->back()
+                ->withErrors([
+                    'email' => 'Akun Super Admin tidak dapat dihapus.',
+                ]);
         }
 
         DB::transaction(function () use ($user) {
@@ -191,6 +262,8 @@ class UserController extends Controller
             $user->delete();
         });
 
-        return redirect()->back()->with('success', 'Pengguna berhasil dihapus!');
+        return redirect()
+            ->back()
+            ->with('success', 'Pengguna berhasil dihapus!');
     }
 }

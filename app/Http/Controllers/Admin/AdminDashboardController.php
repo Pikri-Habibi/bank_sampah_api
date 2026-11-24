@@ -81,7 +81,8 @@ class AdminDashboardController extends Controller
             $nilaiSetoran = $setoran->sum(function ($item) {
                 return $item->detailSetoran->sum(function ($detail) {
                     return (float) $detail->total_berat
-                        * (float) $detail->harga_per_kg;
+                        * 1000
+                        * (float) $detail->harga_per_gram;
                 });
             });
 
@@ -150,7 +151,7 @@ class AdminDashboardController extends Controller
         // ==================================================
 
         $totalPendapatan = DetailSetoran::select(
-                DB::raw('SUM(total_berat * harga_per_kg) as total')
+                DB::raw('SUM(total_berat * 1000 * harga_per_gram) as total')
             )
             ->value('total') ?? 0;
 

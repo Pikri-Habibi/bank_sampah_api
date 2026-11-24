@@ -55,7 +55,8 @@ class SetoranApiController extends Controller
 
             $totalNilai = $detail->sum(
                 fn ($d) => (float) $d->total_berat
-                    * (float) $d->harga_per_kg
+                    * 1000
+                    * (float) $d->harga_per_gram
             );
 
             $jenisSampah = $detail
@@ -76,14 +77,15 @@ class SetoranApiController extends Controller
                     'id_jenis_sampah' => $d->id_jenis_sampah,
                     'nama_sampah' => $d->jenisSampah?->nama_sampah ?? '-',
                     'total_berat' => (float) $d->total_berat * 1000,
-                    'harga_per_kg' => (float) $d->harga_per_kg,
+                    'harga_per_gram' => (float) $d->harga_per_gram,
                     'total_nilai' => (float) $d->total_berat
-                        * (float) $d->harga_per_kg,
+                        * 1000
+                        * (float) $d->harga_per_gram,
                 ])->values(),
 
                 'total_berat' => $totalBerat * 1000,
-                'harga_per_kg' => $totalBerat > 0
-                    ? $totalNilai / $totalBerat
+                'harga_per_gram' => $totalBerat > 0
+                    ? $totalNilai / ($totalBerat * 1000)
                     : 0,
                 'total_nilai' => $totalNilai,
                 'tgl_setoran' => $item->tgl_setoran,
@@ -122,7 +124,7 @@ class SetoranApiController extends Controller
             : 0;
 
         $harga = $detail
-            ? (float) $detail->harga_per_kg
+            ? (float) $detail->harga_per_gram
             : 0;
 
         return response()->json([
@@ -134,8 +136,8 @@ class SetoranApiController extends Controller
             'id_jenis_sampah' => $detail?->id_jenis_sampah,
             'nama_sampah' => $detail?->jenisSampah?->nama_sampah ?? '-',
             'total_berat' => $berat * 1000,
-            'harga_per_kg' => $harga,
-            'total_nilai' => $berat * $harga,
+            'harga_per_gram' => $harga,
+            'total_nilai' => $berat * 1000 * $harga,
             'tgl_setoran' => $setoran->tgl_setoran,
             'status' => $setoran->status,
         ]);
@@ -218,11 +220,13 @@ class SetoranApiController extends Controller
                     // Input dari aplikasi menggunakan gram.
                     $beratGram = (float) $item['berat_gram'];
 
-                    // Konversi gram menjadi kilogram untuk perhitungan.
+                    // Konversi gram menjadi kilogram untuk penyimpanan.
                     $berat = $beratGram / 1000;
 
-                    $hargaPerKg = (float) $hargaSampah->harga_per_kg;
-                    $subtotal = round($berat * $hargaPerKg, 2);
+                    $hargaPerGram = (float) $hargaSampah->harga_per_gram;
+
+                    // Perhitungan nominal menggunakan gram.
+                    $subtotal = round($beratGram * $hargaPerGram, 2);
 
                     $totalBerat += $berat;
                     $totalNilai += $subtotal;
@@ -234,7 +238,7 @@ class SetoranApiController extends Controller
                     $detailData[] = [
                         'id_jenis_sampah' => $item['id_jenis_sampah'],
                         'total_berat' => $berat,
-                        'harga_per_kg' => $hargaPerKg,
+                        'harga_per_gram' => $hargaPerGram,
                         'subtotal' => $subtotal,
                     ];
                 }
@@ -256,7 +260,7 @@ class SetoranApiController extends Controller
                         'id_setoran' => $setoran->id_setoran,
                         'id_jenis_sampah' => $item['id_jenis_sampah'],
                         'total_berat' => $item['total_berat'],
-                        'harga_per_kg' => $item['harga_per_kg'],
+                        'harga_per_gram' => $item['harga_per_gram'],
                     ]);
                 }
 
@@ -316,7 +320,7 @@ class SetoranApiController extends Controller
                     return [
                         'id_jenis_sampah' => $item['id_jenis_sampah'],
                         'total_berat' => (float) $item['total_berat'] * 1000,
-                        'harga_per_kg' => (float) $item['harga_per_kg'],
+                        'harga_per_gram' => (float) $item['harga_per_gram'],
                         'total_nilai' => (float) $item['subtotal'],
                     ];
                 }, $hasil['items']),
@@ -408,7 +412,8 @@ class SetoranApiController extends Controller
 
             $totalNilai = $detail->sum(
                 fn ($d) => (float) $d->total_berat
-                    * (float) $d->harga_per_kg
+                    * 1000
+                    * (float) $d->harga_per_gram
             );
 
             $jenisSampah = $detail
@@ -429,16 +434,17 @@ class SetoranApiController extends Controller
                     'id_jenis_sampah' => $d->id_jenis_sampah,
                     'nama_sampah' => $d->jenisSampah?->nama_sampah ?? '-',
                     'total_berat' => (float) $d->total_berat * 1000,
-                    'harga_per_kg' => (float) $d->harga_per_kg,
+                    'harga_per_gram' => (float) $d->harga_per_gram,
                     'total_nilai' => (float) $d->total_berat
-                        * (float) $d->harga_per_kg,
+                        * 1000
+                        * (float) $d->harga_per_gram,
                 ])->values(),
 
                 // Respons API menggunakan gram.
                 'total_berat' => $totalBerat * 1000,
 
-                'harga_per_kg' => $totalBerat > 0
-                    ? $totalNilai / $totalBerat
+                'harga_per_gram' => $totalBerat > 0
+                    ? $totalNilai / ($totalBerat * 1000)
                     : 0,
 
                 'total_nilai' => $totalNilai,

@@ -49,7 +49,9 @@ class NasabahDashboardController extends Controller
         // Total pendapatan seluruh setoran
         $totalPendapatan = $semuaTransaksi->sum(function ($setoran) {
             return $setoran->detailSetoran->sum(function ($detail) {
-                return (float) $detail->total_berat * (float) $detail->harga_per_kg;
+                return (float) $detail->total_berat
+                    * 1000
+                    * (float) $detail->harga_per_gram;
             });
         });
 
@@ -166,7 +168,9 @@ class NasabahDashboardController extends Controller
 
         $totalPendapatan = $setoran->sum(function ($transaksi) {
             return $transaksi->detailSetoran->sum(function ($detail) {
-                return (float) $detail->total_berat * (float) $detail->harga_per_kg;
+                return (float) $detail->total_berat
+                    * 1000
+                    * (float) $detail->harga_per_gram;
             });
         });
 

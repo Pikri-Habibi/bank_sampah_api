@@ -701,7 +701,7 @@
                         type="text"
                         id="searchInput"
                         placeholder="Cari pengguna..."
-                        oninput="this.value = this.value.replace(/[^a-zA-Z0-9@.\- ]/g, ''); searchTable()"
+                        oninput="searchTable()"
                     >
 
                 </div>
@@ -808,7 +808,8 @@
                                                 @js($u->name),
                                                 @js($u->role),
                                                 @js($u->status ?? 'active'),
-                                                @js($phone)
+                                                @js($phone),
+                                                @js($u->isProtected())
                                             )"
                                             title="Edit"
                                         >
@@ -831,7 +832,7 @@
                                                 class="btn-icon btn-delete"
                                                 onclick="openDeleteModal(
                                                     {{ $u->id }},
-                                                    '{{ addslashes($u->name) }}'
+                                                    @js($u->name)
                                                 )"
                                                 title="Hapus"
                                             >
@@ -960,7 +961,7 @@
                         name="no_telepon"
                         id="addPhone"
                         class="form-input"
-                        maxlength="20"
+                        maxlength="12"
                         required
                     >
 
@@ -995,7 +996,8 @@
                         name="password"
                         class="form-input"
                         required
-                        minlength="6"
+                        minlength="8"
+                        maxlength="50"
                     >
 
                 </div> 
@@ -1130,66 +1132,35 @@
                         name="no_telepon"
                         id="editPhone"
                         class="form-input"
-                        maxlength="12"
+                        maxlength="20"
                         required
                     >
 
                 </div>
 
 
-                <div class="form-group">
-
+                <div class="form-group" id="editRoleGroup">
                     <label class="form-label">
                         Role
                     </label>
 
-                    <select
-                        name="role"
-                        id="editRole"
-                        class="form-select"
-                        required
-                    >
-
-                        <option value="admin">
-                            Admin
-                        </option>
-
-                        <option value="petugas">
-                            Petugas
-                        </option>
-
-                        <option value="nasabah">
-                            Nasabah
-                        </option>
-
+                    <select name="role" id="editRole" class="form-select" required>
+                        <option value="admin">Admin</option>
+                        <option value="petugas">Petugas</option>
+                        <option value="nasabah">Nasabah</option>
                     </select>
-
                 </div>
 
 
-                <div class="form-group">
-
+                <div class="form-group" id="editStatusGroup">
                     <label class="form-label">
                         Status
                     </label>
 
-                    <select
-                        name="status"
-                        id="editStatus"
-                        class="form-select"
-                        required
-                    >
-
-                        <option value="active">
-                            Aktif
-                        </option>
-
-                        <option value="inactive">
-                            Nonaktif
-                        </option>
-
+                    <select name="status" id="editStatus" class="form-select" required>
+                        <option value="active">Aktif</option>
+                        <option value="inactive">Nonaktif</option>
                     </select>
-
                 </div>
 
 
@@ -1314,22 +1285,38 @@
 
         /* ================= EDIT MODAL ================= */
 
-        function openEditModal(id, name, role, status, phone) {
+        function openEditModal(id, name, role, status, phone, isProtected) {
 
             document.getElementById('editName').value = name;
             document.getElementById('editPhone').value = phone;
 
-            document.getElementById('editRole').value = role;
+            const roleGroup = document.getElementById('editRoleGroup');
+            const statusGroup = document.getElementById('editStatusGroup');
 
-            document.getElementById('editStatus').value =
-                status || 'active';
+            const roleInput = document.getElementById('editRole');
+            const statusInput = document.getElementById('editStatus');
+
+            if (isProtected) {
+                roleGroup.style.display = 'none';
+                statusGroup.style.display = 'none';
+
+                roleInput.disabled = true;
+                statusInput.disabled = true;
+            } else {
+                roleGroup.style.display = 'block';
+                statusGroup.style.display = 'block';
+
+                roleInput.disabled = false;
+                statusInput.disabled = false;
+
+                roleInput.value = role;
+                statusInput.value = status || 'active';
+            }
 
             document.getElementById('editUserForm').action =
                 "{{ url('/admin/kelola-pengguna') }}/" + id;
 
-            document
-                .getElementById('editModal')
-                .classList.add('active');
+            document.getElementById('editModal').classList.add('active');
         }
 
 
