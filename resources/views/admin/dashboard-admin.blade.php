@@ -407,6 +407,107 @@
             color: #20a269;
         }
 
+        /* ANIMASI DASHBOARD */
+
+        /* Kartu statistik muncul bertahap */
+        .stat-card,
+        .secondary-stat {
+            opacity: 0;
+            animation: cardEntrance 0.6s ease forwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .secondary-stat:nth-child(1) { animation-delay: 0.45s; }
+        .secondary-stat:nth-child(2) { animation-delay: 0.55s; }
+        .secondary-stat:nth-child(3) { animation-delay: 0.65s; }
+
+        @keyframes cardEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Grafik batang tumbuh dari bawah */
+        .bar {
+            transform: scaleY(0);
+            transform-origin: bottom;
+            animation: barGrow 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .bar-container:nth-child(1) .bar { animation-delay: 0.2s; }
+        .bar-container:nth-child(2) .bar { animation-delay: 0.3s; }
+        .bar-container:nth-child(3) .bar { animation-delay: 0.4s; }
+        .bar-container:nth-child(4) .bar { animation-delay: 0.5s; }
+        .bar-container:nth-child(5) .bar { animation-delay: 0.6s; }
+        .bar-container:nth-child(6) .bar { animation-delay: 0.7s; }
+        .bar-container:nth-child(7) .bar { animation-delay: 0.8s; }
+        .bar-container:nth-child(8) .bar { animation-delay: 0.9s; }
+        .bar-container:nth-child(9) .bar { animation-delay: 1s; }
+        .bar-container:nth-child(10) .bar { animation-delay: 1.1s; }
+        .bar-container:nth-child(11) .bar { animation-delay: 1.2s; }
+        .bar-container:nth-child(12) .bar { animation-delay: 1.3s; }
+
+        @keyframes barGrow {
+            to {
+                transform: scaleY(1);
+            }
+        }
+
+        /* Grafik progres sampah terisi dari kiri */
+        .waste-progress-bar {
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: progressGrow 1.2s ease-out forwards;
+        }
+
+        .waste-item:nth-child(1) .waste-progress-bar {
+            animation-delay: 0.3s;
+        }
+
+        .waste-item:nth-child(2) .waste-progress-bar {
+            animation-delay: 0.45s;
+        }
+
+        .waste-item:nth-child(3) .waste-progress-bar {
+            animation-delay: 0.6s;
+        }
+
+        .waste-item:nth-child(4) .waste-progress-bar {
+            animation-delay: 0.75s;
+        }
+
+        .waste-item:nth-child(5) .waste-progress-bar {
+            animation-delay: 0.9s;
+        }
+
+        @keyframes progressGrow {
+            to {
+                transform: scaleX(1);
+            }
+        }
+
+        /* Pengaturan aksesibilitas */
+        @media (prefers-reduced-motion: reduce) {
+            .stat-card,
+            .secondary-stat,
+            .bar,
+            .waste-progress-bar {
+                animation: none;
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+
         /* RESPONSIVE */
 
         @media (max-width: 1200px) {
@@ -472,7 +573,7 @@
                     <div class="attention-title">Perlu Perhatian</div>
 
                     <div class="attention-item">
-                        {{ $penarikanMenunggu }} penarikan menunggu diproses →
+                        {{ $penarikanMenunggu }} penarikan menunggu diproses
                     </div>
                 @else
                     <div class="attention-title">Semua Aman</div>
@@ -745,7 +846,7 @@
                     Transaksi Terbaru
                 </div>
 
-                <a href="#" class="see-all">
+                <a href="/admin/transaksi/history" class="see-all">
                     Lihat semua
                 </a>
 
@@ -759,6 +860,7 @@
                         <tr>
                             <th>No. Transaksi</th>
                             <th>Nasabah</th>
+                            <th>Petugas</th>
                             <th>Tanggal</th>
                             <th>Nilai</th>
                             <th>Status</th>
@@ -789,6 +891,10 @@
 
                                 <td class="customer">
                                     {{ $setoran->nasabah->user->name ?? 'Tidak diketahui' }}
+                                </td>
+
+                                <td class="petugas">
+                                    {{ $setoran->petugas->user->name ?? 'Tidak diketahui' }}
                                 </td>
 
                                 <td class="date">

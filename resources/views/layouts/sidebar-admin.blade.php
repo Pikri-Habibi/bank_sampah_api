@@ -671,6 +671,17 @@
             <span>Manajemen Keuangan</span>
         </a>
 
+        {{-- RIWAYAT TRANSAKSI --}}
+        <a
+            href="{{ route('admin.transaksi.history') }}"
+            class="menu-item {{ request()->routeIs('admin.transaksi.history') ? 'active' : '' }}"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </span>
+            <span>Riwayat Transaksi</span>
+        </a>
+
         {{-- LAPORAN --}}
         <a
             href="{{ route('admin.laporan') }}"
