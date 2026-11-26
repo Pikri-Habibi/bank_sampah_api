@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\PetugasApiController;
 use App\Http\Controllers\Api\SetoranApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Petugas\PetugasSetoranController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -119,6 +120,20 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/pengguna', [UserApiController::class, 'store']);
     Route::put('/pengguna/{id}', [UserApiController::class, 'update']);
     Route::delete('/pengguna/{id}', [UserApiController::class, 'destroy']);
+});
+
+// ========== RIWAYAT TRANSAKSI ADMIN ==========
+Route::middleware(['auth:sanctum', 'role:admin,superadmin'])->group(function () {
+    Route::get('/admin/transaksi/history', [
+        PetugasSetoranController::class,
+        'historyApi'
+    ]);
+
+    Route::get('/admin/transaksi/history/export', [
+        PetugasSetoranController::class,
+        'exportRekapSetoran'
+    ]);
+
 });
 
 // ========== API Data Jenis Sampah (Admin dan Petugas) ==========

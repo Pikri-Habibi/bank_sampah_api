@@ -395,4 +395,173 @@ class PetugasSetoranController extends Controller
             'Rekap_Setoran_SIRAYA_' . now()->format('Ymd_His') . '.xlsx'
         );
     }
+
+    public function historyApi(Request $request)
+    {
+        $user = Auth::user();
+
+        $role = strtolower(trim((string) ($user?->role ?? '')));
+
+        if (! in_array($role, ['admin', 'superadmin'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak.',
+            ], 403);
+        }
+
+        $request->validate([
+            'tanggal_mulai' => ['nullable', 'date_format:Y-m-d'],
+            'tanggal_akhir' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after_or_equal:tanggal_mulai',
+            ],
+            'nama_nasabah' => ['nullable', 'string'],
+            'nama_petugas' => ['nullable', 'string'],
+            'jenis_transaksi' => ['nullable', 'in:Setoran,Penarikan'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $setoran = Setoran::with([
+            'nasabah.user',
+            'petugas.user',
+            'detailSetoran.jenisSampah',
+        ])
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(function ($item) {
+                $details = $item->detailSetoran ?? collect();
+
+                return [
+                    'id' => $item->id_setoran,
+                    'jenis_transaksi' => 'Setoran',
+                    'nasabah' => $item->nasabah?->nama_lengkap
+                        ?? $item->nasabah?->user?->name
+                        ?? '-',
+                    'petugas' => $item->petugas?->nama_lengkap
+                        ?? $item->petugas?->user?->name
+                        ?? '-',
+                    'detail_sampah' => $details->map(function ($detail) {
+                        return [
+                            'nama_sampah' => $detail->jenisSampah?->nama_sampah ?? '-',
+                            'berat' => (float) $detail->total_berat * 1000,
+                            'harga_per_gram' => (float) $detail->harga_per_gram,
+                            'nominal' => (float) $detail->total_berat
+                                * 1000
+                                * (float) $detail->harga_per_gram,
+                        ];
+                    })->values(),
+                    'jenis_sampah' => $details
+                        ->pluck('jenisSampah.nama_sampah')
+                        ->filter()
+                        ->implode(', ') ?: '-',
+                    'berat' => (float) $details->sum('total_berat') * 1000,
+                    'nominal' => (float) $details->sum(
+                        fn ($detail) =>
+                            (float) $detail->total_berat
+                            * 1000
+                            * (float) $detail->harga_per_gram
+                    ),
+                    'waktu' => Carbon::parse(
+                        $item->created_at ?? $item->tgl_setoran ?? now()
+                    )->toIso8601String(),
+                    'status' => ucfirst($item->status ?? 'approved'),
+                ];
+            });
+
+        $penarikan = Penarikan::with(['nasabah.user', 'petugas'])
+            ->where('status', 'approved')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id_penarikan,
+                    'jenis_transaksi' => 'Penarikan',
+                    'nasabah' => $item->nasabah?->nama_lengkap
+                        ?? $item->nasabah?->user?->name
+                        ?? '-',
+                    'petugas' => $item->petugas?->name ?? '-',
+                    'detail_sampah' => [],
+                    'jenis_sampah' => '-',
+                    'berat' => null,
+                    'nominal' => (float) $item->nominal,
+                    'waktu' => Carbon::parse(
+                        $item->created_at ?? $item->tgl_pengajuan ?? now()
+                    )->toIso8601String(),
+                    'status' => ucfirst($item->status ?? 'pending'),
+                ];
+            });
+
+        $transactions = $setoran->concat($penarikan)
+            ->sortByDesc('waktu')
+            ->filter(function ($item) use ($request) {
+                if ($request->filled('nama_nasabah')) {
+                    if (!str_contains(
+                        mb_strtolower($item['nasabah']),
+                        mb_strtolower(trim($request->nama_nasabah))
+                    )) {
+                        return false;
+                    }
+                }
+
+                if ($request->filled('nama_petugas')) {
+                    if (!str_contains(
+                        mb_strtolower($item['petugas']),
+                        mb_strtolower(trim($request->nama_petugas))
+                    )) {
+                        return false;
+                    }
+                }
+
+                if ($request->filled('tanggal_mulai')) {
+                    $mulai = Carbon::parse($request->tanggal_mulai)->startOfDay();
+
+                    if (Carbon::parse($item['waktu'])->lt($mulai)) {
+                        return false;
+                    }
+                }
+
+                if ($request->filled('tanggal_akhir')) {
+                    $akhir = Carbon::parse($request->tanggal_akhir)->endOfDay();
+
+                    if (Carbon::parse($item['waktu'])->gt($akhir)) {
+                        return false;
+                    }
+                }
+
+                if ($request->filled('jenis_transaksi')) {
+                    if (strtolower($item['jenis_transaksi']) !==
+                        strtolower($request->jenis_transaksi)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            })
+            ->values();
+
+        $perPage = $request->integer('per_page', 10);
+        $currentPage = $request->integer('page', 1);
+
+        $paginator = new LengthAwarePaginator(
+            $transactions->forPage($currentPage, $perPage)->values(),
+            $transactions->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
+
+        return response()->json([
+            'success' => true,
+            'data' => $paginator->items(),
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+        ]);
+    }
 }
