@@ -281,7 +281,7 @@
             align-items: center;
             gap: 6px;
             font-weight: 600;
-            color: #ffffff;
+            color: #172b2b;
         }
 
         .setoran-table .jenis-transaksi::before {
