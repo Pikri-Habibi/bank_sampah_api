@@ -409,7 +409,7 @@ html.dark-mode .page-btn.disabled {
                     </select>@if($saldoAwalSudahAda)<div class="help">Saldo awal sudah pernah dicatat. Gunakan Tambahan Modal untuk dana berikutnya.</div>@endif</div>
                     <div class="field" id="nominalField"><label>Nominal (Rp)</label><input type="number" name="nominal" id="nominal" min="1" step="0.01" placeholder="Contoh: 100000"></div>
                     <div class="field"><label>Tanggal Transaksi</label><input type="date" name="tanggal_transaksi" value="{{ old('tanggal_transaksi', today()->toDateString()) }}" required></div>
-                    <div class="field full"><label>Keterangan</label><textarea name="keterangan" placeholder="Tuliskan keterangan transaksi..." onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9_()]/g, ''); searchTable()">{{ old('keterangan') }}</textarea></div>
+                    <div class="field full"><label>Keterangan</label><textarea name="keterangan" placeholder="Tuliskan keterangan transaksi..." onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9_() .,!]/g, ''); searchTable()">{{ old('keterangan') }}</textarea></div>
                     <div class="field full" id="detailPenjualan" style="display:none">
                         <label>Detail Penjualan Sampah ke Induk</label>
                         <div id="barisPenjualan">
@@ -658,21 +658,55 @@ const kategoriSelect = document.getElementById('kategori');
 const detailBox = document.getElementById('detailPenjualan');
 const nominalField = document.getElementById('nominalField');
 const nominalInput = document.getElementById('nominal');
+
 function sinkronForm(){
-    const jual = kategoriSelect.value === 'penjualan_induk';
+    const kategori = kategoriSelect.value;
+    const jual = kategori === 'penjualan_induk';
+
     detailBox.style.display = jual ? 'block' : 'none';
     nominalField.style.display = jual ? 'none' : 'block';
+
     nominalInput.required = !jual;
-    jenisSelect.value = kategoriSelect.value === 'operasional' ? 'pengeluaran' : 'pemasukan';
-    jenisSelect.disabled = kategoriSelect.value === 'operasional' || ['saldo_awal','tambahan_modal','penjualan_induk'].includes(kategoriSelect.value);
-    // Disabled select tidak ikut terkirim; gunakan hidden mirror.
+
+    // Tentukan jenis transaksi berdasarkan kategori.
+    if (kategori === 'operasional') {
+        jenisSelect.value = 'pengeluaran';
+    } else if (['saldo_awal', 'tambahan_modal', 'penjualan_induk'].includes(kategori)) {
+        jenisSelect.value = 'pemasukan';
+    }
+
+    // Hanya kategori yang jenis transaksinya sudah ditentukan
+    // yang mengunci dropdown.
+    const jenisDikunci = [
+        'saldo_awal',
+        'tambahan_modal',
+        'penjualan_induk',
+        'operasional'
+    ].includes(kategori);
+
+    jenisSelect.disabled = jenisDikunci;
+
     let mirror = document.getElementById('jenisMirror');
-    if (!mirror) { mirror = document.createElement('input'); mirror.type='hidden'; mirror.name='jenis_transaksi'; mirror.id='jenisMirror'; document.getElementById('formKeuangan').appendChild(mirror); }
+
+    if (!mirror) {
+        mirror = document.createElement('input');
+        mirror.type = 'hidden';
+        mirror.name = 'jenis_transaksi';
+        mirror.id = 'jenisMirror';
+        document.getElementById('formKeuangan').appendChild(mirror);
+    }
+
     mirror.value = jenisSelect.value;
-    mirror.disabled = !jenisSelect.disabled;
-    jenisSelect.name = jenisSelect.disabled ? '' : 'jenis_transaksi';
-    document.querySelectorAll('#barisPenjualan select, #barisPenjualan input').forEach(el => { el.required = jual; el.disabled = !jual; });
+    mirror.disabled = !jenisDikunci;
+
+    jenisSelect.name = jenisDikunci ? '' : 'jenis_transaksi';
+
+    document.querySelectorAll('#barisPenjualan select, #barisPenjualan input').forEach(el => {
+        el.required = jual;
+        el.disabled = !jual;
+    });
 }
+
 kategoriSelect.addEventListener('change', sinkronForm);
 jenisSelect.addEventListener('change', () => { if (jenisSelect.value === 'pengeluaran' && kategoriSelect.value !== 'operasional') kategoriSelect.value='lainnya'; sinkronForm(); });
 function tambahBaris(){
