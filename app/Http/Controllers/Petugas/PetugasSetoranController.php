@@ -114,7 +114,9 @@ class PetugasSetoranController extends Controller
     {
         $user = Auth::user();
 
-        if (! $user || ! in_array($user->role, ['admin', 'petugas'])) {
+        $role = strtolower(trim((string) ($user?->role ?? '')));
+
+        if (! in_array($role, ['admin', 'superadmin', 'petugas'], true)) {
             abort(403, 'Akses ditolak.');
         }
 
@@ -244,7 +246,9 @@ class PetugasSetoranController extends Controller
                     ]
                 );
 
-        $view = $user->role === 'admin'
+        $role = strtolower((string) $user->role);
+
+        $view = in_array($role, ['admin', 'superadmin'], true)
             ? 'admin.transaksi.history'
             : 'petugas.transaksi.history';
 
@@ -368,7 +372,9 @@ class PetugasSetoranController extends Controller
     {
         $user = Auth::user();
 
-        if (! $user || ! in_array($user->role, ['admin', 'petugas'])) {
+        $role = strtolower(trim((string) ($user?->role ?? '')));
+
+        if (! in_array($role, ['admin', 'superadmin', 'petugas'], true)) {
             abort(403, 'Akses ditolak.');
         }
 

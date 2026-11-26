@@ -14,10 +14,13 @@ use Illuminate\Validation\ValidationException;
 
 class KeuanganController extends Controller
 {
-    
+
     public function index(Request $request)
         {
-            abort_unless(auth()->user()?->role === 'admin', 403);
+            abort_unless(
+                in_array(strtolower((string) auth()->user()?->role), ['admin', 'superadmin'], true),
+                403
+            );
 
             $validated = $request->validate([
                 'q' => ['nullable', 'string', 'max:100'],
