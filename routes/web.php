@@ -223,6 +223,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/transaksi/history', [PetugasSetoranController::class, 'history'])
             ->name('admin.transaksi.history');
 
+        Route::get('/admin/transaksi/history/export', [PetugasSetoranController::class, 'exportRekapSetoran'])
+            ->name('admin.transaksi.history.export');
+
     });
 
 
@@ -261,6 +264,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/petugas/transaksi/history', [PetugasSetoranController::class, 'history'])
             ->name('petugas.transaksi.history');
+
+        Route::get('/petugas/transaksi/history/export', [PetugasSetoranController::class, 'exportRekapSetoran'])
+            ->name('petugas.transaksi.history.export');
 
 
         // --------------------------------------------------

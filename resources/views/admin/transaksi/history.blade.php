@@ -850,34 +850,22 @@
 
                     <div class="filter-group">
                         <label for="tanggal_mulai">Dari Tanggal</label>
-                        <select id="tanggal_mulai" name="tanggal_mulai">
-                            <option value="">Tanggal awal</option>
-                        </select>
+                        <input
+                            type="date"
+                            id="tanggal_mulai"
+                            name="tanggal_mulai"
+                            value="{{ request('tanggal_mulai') }}"
+                        >
                     </div>
 
                     <div class="filter-group">
                         <label for="tanggal_akhir">Sampai Tanggal</label>
-                        <select id="tanggal_akhir" name="tanggal_akhir">
-                            <option value="">Tanggal akhir</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="bulan">Bulan</label>
-                        <select id="bulan" name="bulan">
-                            <option value="">Pilih Bulan</option>
-                            @foreach ([
-                                1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
-                                4 => 'April', 5 => 'Mei', 6 => 'Juni',
-                                7 => 'Juli', 8 => 'Agustus', 9 => 'September',
-                                10 => 'Oktober', 11 => 'November', 12 => 'Desember'
-                            ] as $nomor => $nama)
-                                <option value="{{ $nomor }}"
-                                    {{ request('bulan') == $nomor ? 'selected' : '' }}>
-                                    {{ $nama }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <input
+                            type="date"
+                            id="tanggal_akhir"
+                            name="tanggal_akhir"
+                            value="{{ request('tanggal_akhir') }}"
+                        >
                     </div>
 
                     <div class="filter-group">
@@ -902,6 +890,22 @@
                             <i class="fa-solid fa-rotate-left"></i> Reset
                         </a>
                     </div>
+                </form>
+
+                {{-- TOMBOL EXPORT LAPORAN SETORAN --}}
+                <form action="{{ route('admin.transaksi.history.export') }}" method="GET"
+                    style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+
+                    <input type="hidden" name="tanggal_mulai"
+                        value="{{ request('tanggal_mulai') }}">
+
+                    <input type="hidden" name="tanggal_akhir"
+                        value="{{ request('tanggal_akhir') }}">
+
+                    <button type="submit" class="btn-filter">
+                        <i class="fa-solid fa-file-excel"></i>
+                        Export Laporan Setoran
+                    </button>
                 </form>
 
                 @if($transactions->isEmpty())
@@ -1033,44 +1037,5 @@
 
         </div>
     </main>
-    <script>
-        const tanggalMulai = document.getElementById('tanggal_mulai');
-        const tanggalAkhir = document.getElementById('tanggal_akhir');
-        const bulan = document.getElementById('bulan');
-
-        const nilaiMulai = "{{ request('tanggal_mulai') }}";
-        const nilaiAkhir = "{{ request('tanggal_akhir') }}";
-
-        function sesuaikanTanggal() {
-            const nomorBulan = parseInt(bulan.value);
-            const tahun = new Date().getFullYear();
-
-            const jumlahHari = nomorBulan
-                ? new Date(tahun, nomorBulan, 0).getDate()
-                : 31;
-
-            [tanggalMulai, tanggalAkhir].forEach((select, index) => {
-                const nilaiLama = index === 0 ? nilaiMulai : nilaiAkhir;
-
-                select.innerHTML = '<option value="">Pilih tanggal</option>';
-
-                for (let i = 1; i <= jumlahHari; i++) {
-                    const option = document.createElement('option');
-                    option.value = i;
-                    option.textContent = i;
-
-                    if (nilaiLama == i) {
-                        option.selected = true;
-                    }
-
-                    select.appendChild(option);
-                }
-            });
-        }
-
-        bulan.addEventListener('change', sesuaikanTanggal);
-
-        sesuaikanTanggal();
-    </script>
 </body>
 </html>

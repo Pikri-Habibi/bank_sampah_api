@@ -121,9 +121,21 @@ class LaporanController extends Controller
                 'distinct',
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
-            'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0', 'max:50'],
             'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        foreach ($validated['items'] as $index => $item) {
+            $subtotal = (float) $item['berat_kg']
+                * (float) ($item['harga_per_kg'] ?? 0);
+
+            if ($subtotal > 9999999999999.99) {
+                throw ValidationException::withMessages([
+                    "items.$index.harga_per_kg" =>
+                        'Subtotal melebihi batas maksimum yang dapat disimpan.',
+                ]);
+            }
+        }
 
         foreach ($validated['items'] as $index => $item) {
             if (
@@ -249,9 +261,21 @@ class LaporanController extends Controller
                 'distinct',
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
-            'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0', 'max:50'],
             'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        foreach ($validated['items'] as $index => $item) {
+            $subtotal = (float) $item['berat_kg']
+                * (float) ($item['harga_per_kg'] ?? 0);
+
+            if ($subtotal > 9999999999999.99) {
+                throw ValidationException::withMessages([
+                    "items.$index.harga_per_kg" =>
+                        'Subtotal melebihi batas maksimum yang dapat disimpan.',
+                ]);
+            }
+        }
 
         foreach ($validated['items'] as $index => $item) {
             if (
@@ -497,9 +521,26 @@ class LaporanController extends Controller
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
 
-            'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.berat_kg' => [
+                'required',
+                'numeric',
+                'min:0',
+                'max:50',
+            ],
             'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        foreach ($validated['items'] as $index => $item) {
+            $subtotal = (float) $item['berat_kg']
+                * (float) ($item['harga_per_kg'] ?? 0);
+
+            if ($subtotal > 9999999999999.99) {
+                throw ValidationException::withMessages([
+                    "items.$index.harga_per_kg" =>
+                        'Subtotal melebihi batas maksimum yang dapat disimpan.',
+                ]);
+            }
+        }
 
         foreach ($validated['items'] as $index => $item) {
             if (
@@ -692,9 +733,21 @@ class LaporanController extends Controller
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
 
-            'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0', 'max:50'],
             'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        foreach ($validated['items'] as $index => $item) {
+            $subtotal = (float) $item['berat_kg']
+                * (float) ($item['harga_per_kg'] ?? 0);
+
+            if ($subtotal > 9999999999999.99) {
+                throw ValidationException::withMessages([
+                    "items.$index.harga_per_kg" =>
+                        'Subtotal melebihi batas maksimum yang dapat disimpan.',
+                ]);
+            }
+        }
 
         foreach ($validated['items'] as $index => $item) {
             if (

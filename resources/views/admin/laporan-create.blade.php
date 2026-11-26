@@ -506,7 +506,9 @@
                                                 name="items[{{ $index }}][berat_kg]"
                                                 value="{{ old("items.$index.berat_kg", rtrim(rtrim(number_format($jenis->berat_otomatis, 3, '.', ''), '0'), '.')) }}"
                                                 min="0"
+                                                max="50"
                                                 step="0.001"
+                                                title="Maksimal 50 kg"
                                                 required
                                             >
                                         </td>

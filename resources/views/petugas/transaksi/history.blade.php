@@ -61,7 +61,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            background: linear-gradient(135deg, #1b3b32 0%, #357865 100%);
             color: #fff;
             padding: 9px 16px;
             border-radius: 999px;
@@ -334,9 +334,8 @@
             border-color: #fde68a;
         }
 
-
-        .status-rejected,
-        .status-ditolak {
+        .status-ditolak,
+        .status-rejected {
             background: #fee2e2;
             color: #991b1b;
             border-color: #fecaca;
@@ -428,15 +427,220 @@
                 font-size: 22px;
             }
         }
-/* Mode Gelap */
-html.dark-mode .setoran-table .jenis-transaksi {
-    color: #e4efec !important;
-}
 
-/* Mode Terang */
-html:not(.dark-mode) .setoran-table .jenis-transaksi {
-    color: #172b2b !important;
-}
+        /* =========================
+        FILTER RIWAYAT TRANSAKSI
+        ========================= */
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(150px, 1fr));
+            gap: 16px;
+            align-items: end;
+            padding: 20px;
+            margin-bottom: 24px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: #fff;
+            color: #374151;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: #6366f1;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            grid-column: 1 / -1;
+        }
+
+        .btn-filter,
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 40px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-filter {
+            background: #2c8069;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-filter:hover {
+            background: #2f6357;
+        }
+
+        .btn-reset:hover {
+            background: #d1d5db;
+        }
+
+        /* =========================
+        PAGINATION
+        ========================= */
+
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #edf1f0;
+        }
+
+        .pagination-info {
+            font-size: 13px;
+            color: #7b8b88;
+        }
+
+        .pagination-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-link,
+        .pagination-active,
+        .pagination-disabled {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 11px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .pagination-link {
+            background: #f5f8f7;
+            color: #2c8069;
+            transition: 0.2s;
+        }
+
+        .pagination-link:hover {
+            background: #e6f4ef;
+        }
+
+        .pagination-active {
+            background: #2c8069;
+            color: white;
+        }
+
+        .pagination-disabled {
+            background: #f5f8f7;
+            color: #c0cbc7;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 600px) {
+            .pagination-wrapper {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .pagination-links {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .filter-form {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-actions {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Mode Gelap */
+        html.dark-mode .filter-form {
+            background: #1a332d !important;
+            border-color: #315248 !important;
+        }
+
+        html.dark-mode .filter-group label {
+            color: #dbe7e2 !important;
+        }
+
+        html.dark-mode .filter-group input,
+        html.dark-mode .filter-group select {
+            background: #0d211c !important;
+            color: #f1f5f9 !important;
+            border-color: #34564b !important;
+            color-scheme: dark;
+        }
+
+        html.dark-mode .btn-filter {
+            background: #2b5e4f !important;
+            color: #fff !important;
+        }
+
+        html.dark-mode .btn-reset {
+            background: #29443d !important;
+            color: #e2e8f0 !important;
+        }
+
+        /* Mode Gelap */
+        html.dark-mode .setoran-table .jenis-transaksi {
+            color: #e4efec !important;
+        }
+
+        /* Mode Terang */
+        html:not(.dark-mode) .setoran-table .jenis-transaksi {
+            color: #172b2b !important;
+        }
 
     </style>
 </head>
@@ -452,7 +656,7 @@ html:not(.dark-mode) .setoran-table .jenis-transaksi {
                     <h1>Riwayat Transaksi</h1>
                     <p>Daftar seluruh transaksi setoran dan penarikan nasabah</p>
                 </div>
-                <span class="count-badge">{{ $transactions->count() }} transaksi</span>
+                <span class="count-badge">{{ $transactions->total() }} transaksi</span>
             </div>
 
             <!-- CARD TABLE -->
@@ -463,6 +667,80 @@ html:not(.dark-mode) .setoran-table .jenis-transaksi {
                         <p class="card-description">Semua riwayat transaksi yang telah tercatat dalam sistem</p>
                     </div>
                 </div>
+                
+                <form action="{{ route('petugas.transaksi.history') }}" method="GET" class="filter-form">
+
+                    <div class="filter-group">
+                        <label for="nama_nasabah">Nama Nasabah</label>
+                        <input
+                            type="text"
+                            id="nama_nasabah"
+                            name="nama_nasabah"
+                            placeholder="Cari nama nasabah..."
+                            value="{{ request('nama_nasabah') }}"
+                        >
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="tanggal_mulai">Dari Tanggal</label>
+                        <input
+                            type="date"
+                            id="tanggal_mulai"
+                            name="tanggal_mulai"
+                            value="{{ request('tanggal_mulai') }}"
+                        >
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="tanggal_akhir">Sampai Tanggal</label>
+                        <input
+                            type="date"
+                            id="tanggal_akhir"
+                            name="tanggal_akhir"
+                            value="{{ request('tanggal_akhir') }}"
+                        >
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="jenis_transaksi">Jenis Transaksi</label>
+                        <select id="jenis_transaksi" name="jenis_transaksi">
+                            <option value="">Semua Transaksi</option>
+                            <option value="Setoran" {{ request('jenis_transaksi') == 'Setoran' ? 'selected' : '' }}>
+                                Setoran
+                            </option>
+                            <option value="Penarikan" {{ request('jenis_transaksi') == 'Penarikan' ? 'selected' : '' }}>
+                                Penarikan
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="btn-filter">
+                            <i class="fa-solid fa-search"></i> Cari
+                        </button>
+
+                        <a href="{{ route('petugas.transaksi.history') }}" class="btn-reset">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </a>
+                    </div>
+
+                </form>
+
+                {{-- TOMBOL EXPORT LAPORAN SETORAN --}}
+                <form action="{{ route('petugas.transaksi.history.export') }}" method="GET"
+                    style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+
+                    <input type="hidden" name="tanggal_mulai"
+                        value="{{ request('tanggal_mulai') }}">
+
+                    <input type="hidden" name="tanggal_akhir"
+                        value="{{ request('tanggal_akhir') }}">
+
+                    <button type="submit" class="btn-filter">
+                        <i class="fa-solid fa-file-excel"></i>
+                        Export Laporan Setoran
+                    </button>
+                </form>
 
                 @if($transactions->isEmpty())
                     <div class="empty-state">
@@ -503,6 +781,47 @@ html:not(.dark-mode) .setoran-table .jenis-transaksi {
                             </tbody>
                         </table>
                     </div>
+
+                    {{-- PAGINATION --}}
+                    @if($transactions->hasPages())
+                        <div class="pagination-wrapper">
+                            <div class="pagination-info">
+                                Menampilkan {{ $transactions->firstItem() }}
+                                - {{ $transactions->lastItem() }}
+                                dari {{ $transactions->total() }} transaksi
+                            </div>
+
+                            <div class="pagination-links">
+                                @if($transactions->onFirstPage())
+                                    <span class="pagination-disabled">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </span>
+                                @else
+                                    <a href="{{ $transactions->previousPageUrl() }}" class="pagination-link">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </a>
+                                @endif
+
+                                @foreach($transactions->getUrlRange(1, $transactions->lastPage()) as $page => $url)
+                                    @if($page == $transactions->currentPage())
+                                        <span class="pagination-active">{{ $page }}</span>
+                                    @else
+                                        <a href="{{ $url }}" class="pagination-link">{{ $page }}</a>
+                                    @endif
+                                @endforeach
+
+                                @if($transactions->hasMorePages())
+                                    <a href="{{ $transactions->nextPageUrl() }}" class="pagination-link">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                @else
+                                    <span class="pagination-disabled">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                 @endif
             </div>
 

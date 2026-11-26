@@ -566,7 +566,7 @@
 
                             <thead>
                                 <tr>
-                                    <th>ID Laporan</th>
+                                    <th>No.</th>
                                     <th>Tanggal Pendataan</th>
                                     <th>Jumlah Jenis Sampah</th>
                                     <th>Status</th>
@@ -581,7 +581,7 @@
                                     <tr>
 
                                         <td>
-                                            #{{ $item->id_laporan }}
+                                            {{ $laporan->firstItem() + $loop->index }}
                                         </td>
 
                                         <td>

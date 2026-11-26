@@ -15,6 +15,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Pagination\LengthAwarePaginator;
+use App\Exports\RekapSetoranNasabahExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PetugasSetoranController extends Controller
 {
@@ -116,6 +118,15 @@ class PetugasSetoranController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
+        $request->validate([
+            'tanggal_mulai' => ['nullable', 'date_format:Y-m-d'],
+            'tanggal_akhir' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after_or_equal:tanggal_mulai',
+            ],
+        ]);
+
         $setoran = Setoran::with(['nasabah.user', 'petugas.user', 'detailSetoran.jenisSampah'])
             ->orderByDesc('created_at')
             ->get()
@@ -189,21 +200,19 @@ class PetugasSetoranController extends Controller
                         }
                     }
 
-                    // Filter berdasarkan rentang tanggal dan bulan
-                    if ($request->filled('bulan')) {
-                        if ($item['waktu']->month != (int) $request->bulan) {
-                            return false;
-                        }
-                    }
-
+                    // Filter berdasarkan rentang tanggal lengkap
                     if ($request->filled('tanggal_mulai')) {
-                        if ($item['waktu']->day < (int) $request->tanggal_mulai) {
+                        $tanggalMulai = Carbon::parse($request->tanggal_mulai)->startOfDay();
+
+                        if ($item['waktu']->lt($tanggalMulai)) {
                             return false;
                         }
                     }
 
                     if ($request->filled('tanggal_akhir')) {
-                        if ($item['waktu']->day > (int) $request->tanggal_akhir) {
+                        $tanggalAkhir = Carbon::parse($request->tanggal_akhir)->endOfDay();
+
+                        if ($item['waktu']->gt($tanggalAkhir)) {
                             return false;
                         }
                     }
@@ -353,5 +362,31 @@ class PetugasSetoranController extends Controller
         return redirect()
             ->route('petugas.dashboard')
             ->with('success', 'Setoran berhasil diproses dan saldo nasabah bertambah.');
+    }
+
+    public function exportRekapSetoran(Request $request)
+    {
+        $user = Auth::user();
+
+        if (! $user || ! in_array($user->role, ['admin', 'petugas'])) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $request->validate([
+            'tanggal_mulai' => ['nullable', 'date_format:Y-m-d'],
+            'tanggal_akhir' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after_or_equal:tanggal_mulai',
+            ],
+        ]);
+
+        $tanggalMulai = $request->tanggal_mulai;
+        $tanggalAkhir = $request->tanggal_akhir;
+
+        return Excel::download(
+            new RekapSetoranNasabahExport($tanggalMulai, $tanggalAkhir),
+            'Rekap_Setoran_SIRAYA_' . now()->format('Ymd_His') . '.xlsx'
+        );
     }
 }
