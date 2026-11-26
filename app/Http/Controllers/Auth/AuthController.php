@@ -26,8 +26,8 @@ class AuthController extends Controller
         if (Auth::check()) {
             $user = Auth::user();
 
-            return match (strtolower($user->role)) {
-                'admin' => redirect()->route('dashboard.admin'),
+            return match (strtolower((string) $user->role)) {
+                'admin', 'superadmin' => redirect()->route('dashboard.admin'),
                 'petugas' => redirect()->route('petugas.dashboard'),
                 'nasabah' => redirect()->route('nasabah.dashboard'),
                 default => view('auth.login'),
@@ -109,8 +109,8 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return match ($user->role) {
-            'admin' => redirect()->route('dashboard.admin'),
+        return match (strtolower((string) $user->role)) {
+            'admin', 'superadmin' => redirect()->route('dashboard.admin'),
             'petugas' => redirect()->route('petugas.dashboard'),
             'nasabah' => redirect()->route('nasabah.dashboard'),
             default => redirect()->route('login')
@@ -122,7 +122,7 @@ class AuthController extends Controller
      * Login API Flutter dengan token Sanctum.
      */
 
-    
+
     /**
      * Mengarahkan pengguna ke halaman autentikasi Google.
      */
@@ -230,7 +230,7 @@ class AuthController extends Controller
         $role = strtolower((string) $user->role);
 
         $dashboard = match ($role) {
-            'admin' => 'dashboard.admin',
+            'admin', 'superadmin' => 'dashboard.admin',
             'petugas' => 'petugas.dashboard',
             'nasabah' => 'nasabah.dashboard',
             default => null,
@@ -477,7 +477,7 @@ class AuthController extends Controller
             ->with('success', 'Registrasi berhasil. Silakan login.');
     }
 
-    
+
     public function requestOtp(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([

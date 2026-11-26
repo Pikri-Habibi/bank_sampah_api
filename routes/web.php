@@ -190,7 +190,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/kelola-sampah', function () {
 
-            if (Auth::user()?->role !== 'admin') {
+            if (! in_array(strtolower((string) Auth::user()?->role), ['admin', 'superadmin'], true)) {
                 abort(403, 'Akses ditolak.');
             }
 

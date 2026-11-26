@@ -12,13 +12,24 @@ class EnsureUserHasRole
     {
         $user = $request->user();
 
+        if (! $user) {
+            return response()->json([
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
+
+        $userRole = strtolower((string) $user->role);
+        $allowedRoles = array_map('strtolower', $roles);
+
+        // Superadmin juga diperbolehkan mengakses route Admin.
         if (
-            ! $user ||
-            ! in_array(
-                strtolower((string) $user->role),
-                array_map('strtolower', $roles)
-            )
+            $userRole === 'superadmin' &&
+            in_array('admin', $allowedRoles)
         ) {
+            return $next($request);
+        }
+
+        if (! in_array($userRole, $allowedRoles)) {
             return response()->json([
                 'message' => 'Akses ditolak.',
             ], 403);

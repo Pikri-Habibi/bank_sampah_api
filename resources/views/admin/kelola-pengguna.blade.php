@@ -282,6 +282,12 @@
             color: #6b21a8;
         }
 
+        .badge-superadmin {
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
         .badge-petugas {
             background-color: #dbeafe;
             color: #1e40af;
@@ -537,7 +543,7 @@
         }
 
         /* ================= RESPONSIVE ================= */
-        
+
         @media (max-width: 900px) {
 
             .main {
@@ -696,6 +702,19 @@
 
                 <div class="stat-sub">
                     Pengelola sistem
+                </div>
+            </div>
+
+
+            <div class="stat-card">
+                <div class="stat-label">Superadmin</div>
+
+                <div class="stat-value">
+                    {{ $users->where('role', 'superadmin')->count() }}
+                </div>
+
+                <div class="stat-sub">
+                    Pengelola utama sistem
                 </div>
             </div>
 
@@ -873,30 +892,32 @@
                                     <div class="actions">
 
                                         <!-- EDIT -->
-                                        <button
-                                            type="button"
-                                            class="btn-icon btn-edit"
-                                            onclick="openEditModal(
-                                                {{ $u->id }},
-                                                @js($u->name),
-                                                @js($u->role),
-                                                @js($u->status ?? 'active'),
-                                                @js($phone),
-                                                @js($u->isProtected())
-                                            )"
-                                            title="Edit"
-                                        >
-
-                                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    stroke-linecap="round"
-                                                    stroke-linejoin="round"
-                                                    stroke-width="2"
-                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                            </svg>
-
-                                        </button>
-
+                                        @if (
+                                            strtolower((string) Auth::user()->role) === 'superadmin'
+                                            || strtolower((string) $u->role) !== 'superadmin'
+                                        )
+                                            <button
+                                                type="button"
+                                                class="btn-icon btn-edit"
+                                                onclick="openEditModal(
+                                                    {{ $u->id }},
+                                                    @js($u->name),
+                                                    @js($u->role),
+                                                    @js($u->status ?? 'active'),
+                                                    @js($phone),
+                                                    @js($u->isProtected())
+                                                )"
+                                                title="Edit"
+                                            >
+                                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                </svg>
+                                            </button>
+                                        @endif
 
                                         <!-- DELETE -->
                                         @if (! $u->isProtected())
@@ -1073,7 +1094,7 @@
                         maxlength="50"
                     >
 
-                </div> 
+                </div>
 
                 <div class="form-group">
 

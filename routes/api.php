@@ -410,3 +410,12 @@ Route::middleware('auth:sanctum')->group(function () {
     ]);
 
 });
+
+Route::middleware('auth:sanctum')->get('/cek-role-login', function (\Illuminate\Http\Request $request) {
+    return response()->json([
+        'id' => $request->user()->id,
+        'email' => $request->user()->email,
+        'role' => $request->user()->role,
+        'is_superadmin' => $request->user()->is_superadmin,
+    ]);
+});

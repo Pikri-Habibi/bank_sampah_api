@@ -168,6 +168,17 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
+        // Admin biasa tidak boleh mengedit akun Superadmin.
+        $actorRole = strtolower((string) $request->user()->role);
+        $targetRole = strtolower((string) $user->role);
+
+        if (
+            $targetRole === 'superadmin' &&
+            $actorRole !== 'superadmin'
+        ) {
+            abort(403, 'Admin biasa tidak dapat mengedit akun Superadmin.');
+        }
+
         $request->merge([
             'name' => trim((string) $request->input('name')),
             'no_telepon' => trim((string) $request->input('no_telepon')),
