@@ -11,7 +11,7 @@
     ===================================================== */
     .sidebar {
         width: 230px;
-        min-height: 100vh;
+       height: 100vh;
         background: #0f463d;
         color: white;
         position: fixed;
@@ -23,7 +23,28 @@
         box-sizing: border-box;
         z-index: 1000;
         font-family: 'Segoe UI', Arial, sans-serif;
+        overflow-y: auto; /* Aktifkan scroll vertikal */
+        overflow-x: hidden; /* Cegah scroll ke samping */
+        scrollbar-width: thin; /* Scrollbar ramping untuk Firefox */
+        scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
         transition: background-color 0.95s ease-in-out;
+    }
+    /* Tampilan scrollbar rapi untuk Chrome, Edge, & Safari */
+    .sidebar::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.22);
+        border-radius: 10px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.38);
     }
 
     .brand-icon {
