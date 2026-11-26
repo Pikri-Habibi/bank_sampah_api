@@ -329,7 +329,7 @@
 
         .statistik-nama {
             font-size: 13px;
-            color: #344a45;
+            color: #93aba4;
         }
 
         .statistik-berat {

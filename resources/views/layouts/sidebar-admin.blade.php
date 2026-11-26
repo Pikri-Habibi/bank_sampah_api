@@ -556,7 +556,7 @@
     }
 
     /* =====================================================
-       ANIMASI MASUK HALAMAN (CEPAT & RESPONSIF - 0.4s)
+       ANIMASI MASUK HALAMAN 
     ===================================================== */
     @keyframes pageFadeIn {
         0% {

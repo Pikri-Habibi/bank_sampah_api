@@ -103,7 +103,7 @@
             display: block;
             font-size: 14px;
             font-weight: bold;
-            color: #253735;
+            color: #93aba4;
         }
 
         /* =====================================================

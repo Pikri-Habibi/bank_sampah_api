@@ -317,7 +317,7 @@
                     href="{{ route('nasabah.penarikan.create') }}"
                     class="btn btn-secondary"
                 >
-                    ← Batal
+                    Batal
                 </a>
 
                 <button

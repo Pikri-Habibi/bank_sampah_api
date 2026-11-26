@@ -99,7 +99,7 @@
         .section-title {
             font-size: 15px;
             font-weight: bold;
-            color: #263b34;
+            color: #68736f;
         }
 
         .section-subtitle {
@@ -213,7 +213,7 @@
         .secondary-value {
             font-size: 19px;
             font-weight: bold;
-            color: #263b34;
+            color: #68736f;
         }
 
         /* CHARTS */
@@ -299,7 +299,7 @@
         .waste-name {
             font-size: 12px;
             font-weight: bold;
-            color: #30433d;
+            color: #68736f;
         }
 
         .waste-value {
