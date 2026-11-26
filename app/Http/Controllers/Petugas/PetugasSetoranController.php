@@ -189,9 +189,21 @@ class PetugasSetoranController extends Controller
                         }
                     }
 
-                    // Filter berdasarkan tanggal
-                    if ($request->filled('tanggal')) {
-                        if ($item['waktu']->toDateString() !== $request->tanggal) {
+                    // Filter berdasarkan rentang tanggal dan bulan
+                    if ($request->filled('bulan')) {
+                        if ($item['waktu']->month != (int) $request->bulan) {
+                            return false;
+                        }
+                    }
+
+                    if ($request->filled('tanggal_mulai')) {
+                        if ($item['waktu']->day < (int) $request->tanggal_mulai) {
+                            return false;
+                        }
+                    }
+
+                    if ($request->filled('tanggal_akhir')) {
+                        if ($item['waktu']->day > (int) $request->tanggal_akhir) {
                             return false;
                         }
                     }
@@ -255,8 +267,11 @@ class PetugasSetoranController extends Controller
         $request->validate([
             'id_pengguna_nasabah' => 'required|exists:nasabah,id_pengguna_nasabah',
             'items' => 'required|array|min:1',
-            'items.*.id_jenis_sampah' => 'required|exists:jenis_sampah,id_jenis_sampah',
-            'items.*.berat_gram' => 'required|numeric|min:1',
+            'items.*.id_jenis_sampah' => 'required|distinct|exists:jenis_sampah,id_jenis_sampah',
+            'items.*.berat_gram' => 'required|numeric|min:1|max:100000',
+        ], [
+            'items.*.id_jenis_sampah.distinct' => 'Jenis sampah yang sama tidak boleh dipilih lebih dari satu kali dalam satu setoran.',
+            'items.*.berat_gram.max' => 'Berat sampah maksimal adalah 100.000 gram (100 kg) per jenis sampah.',
         ]);
 
         $petugas = $user->petugas;

@@ -130,6 +130,248 @@
 }
 
 @media(max-width:768px){.main{margin-left:64px;padding:18px}.form-grid{grid-template-columns:1fr}.detail-row{grid-template-columns:1fr 1fr}.detail-row select{grid-column:1/-1}.heading{align-items:flex-start;flex-direction:column}}
+
+/* =========================================
+   MODE GELAP - MANAJEMEN KEUANGAN SIRAYA
+========================================= */
+
+html.dark-mode body {
+    background: #0d1715;
+    color: #e4efec;
+}
+
+html.dark-mode .main {
+    color: #e4efec;
+}
+
+html.dark-mode .heading h1,
+html.dark-mode .panel h2 {
+    color: #e4efec;
+}
+
+html.dark-mode .muted,
+html.dark-mode .help {
+    color: #93aba4;
+}
+
+/* KARTU DAN PANEL */
+
+html.dark-mode .card,
+html.dark-mode .panel {
+    background: #142421;
+    border: 1px solid #1f3631;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+}
+
+html.dark-mode .card small {
+    color: #a9beb8;
+}
+
+html.dark-mode .card strong {
+    color: #42c9a5;
+}
+
+html.dark-mode .green {
+    color: #4ade80;
+}
+
+html.dark-mode .red {
+    color: #fb7185;
+}
+
+/* FORM INPUT */
+
+html.dark-mode .field label {
+    color: #dce9e5;
+}
+
+html.dark-mode .field input,
+html.dark-mode .field select,
+html.dark-mode .field textarea,
+html.dark-mode .detail-row input,
+html.dark-mode .detail-row select {
+    background: #0e1c19;
+    color: #e4efec;
+    border: 1px solid #304b43;
+    color-scheme: dark;
+}
+
+html.dark-mode .field input::placeholder,
+html.dark-mode .field textarea::placeholder,
+html.dark-mode .detail-row input::placeholder {
+    color: #829991;
+}
+
+html.dark-mode .field input:focus,
+html.dark-mode .field select:focus,
+html.dark-mode .field textarea:focus,
+html.dark-mode .detail-row input:focus,
+html.dark-mode .detail-row select:focus {
+    border-color: #2dd4a5;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(45, 212, 165, .12);
+}
+
+
+/* FILTER MODE GELAP */
+
+html.dark-mode .filter-form {
+    background: #142421;
+    border: 1px solid #1f3631;
+}
+
+html.dark-mode .filter-form .field label {
+    color: #dce9e5;
+}
+
+html.dark-mode .filter-form .field input,
+html.dark-mode .filter-form .field select {
+    background: #0e1c19;
+    color: #e4efec;
+    border: 1px solid #304b43;
+    color-scheme: dark;
+}
+
+html.dark-mode .filter-form .field input::placeholder {
+    color: #829991;
+}
+
+html.dark-mode .filter-form .field input:focus,
+html.dark-mode .filter-form .field select:focus {
+    border-color: #2dd4a5;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(45, 212, 165, .12);
+}
+
+html.dark-mode .filter-actions .btn-light {
+    background: #24443b;
+    color: #d1fae5;
+}
+
+html.dark-mode .filter-actions .btn-light:hover {
+    background: #31594d;
+}
+
+
+/* TABEL RIWAYAT */
+
+html.dark-mode table {
+    color: #e4efec;
+}
+
+html.dark-mode th {
+    background: #1a302b;
+    color: #b9ccc5;
+    border-bottom: 1px solid #30463f;
+}
+
+html.dark-mode td {
+    color: #dce9e5;
+    border-bottom: 1px solid #263b35;
+}
+
+html.dark-mode tbody tr {
+    background: #142421;
+}
+
+html.dark-mode tbody tr:hover {
+    background: #1b332d;
+}
+
+html.dark-mode .table-info {
+    color: #93aba4;
+}
+
+/* TAG TRANSAKSI */
+
+html.dark-mode .tag.in {
+    background: #14532d;
+    color: #bbf7d0;
+}
+
+html.dark-mode .tag.out {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+/* BUKTI TRANSAKSI */
+
+html.dark-mode .proof a {
+    color: #5eead4;
+}
+
+html.dark-mode .proof a:hover {
+    color: #99f6e4;
+}
+
+/* ALERT */
+
+html.dark-mode .alert {
+    background: #123d2c;
+    color: #bbf7d0;
+    border: 1px solid #166534;
+}
+
+html.dark-mode .errors {
+    background: #451a1a;
+    color: #fecaca;
+    border: 1px solid #991b1b;
+}
+
+/* BUTTON */
+
+html.dark-mode .btn-light {
+    background: #24443b;
+    color: #d1fae5;
+}
+
+html.dark-mode .btn-light:hover {
+    background: #31594d;
+}
+
+html.dark-mode .btn-danger {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+/* PAGINATION */
+
+html.dark-mode .pagination-custom {
+    border-top-color: #30463f;
+}
+
+html.dark-mode .pagination-info {
+    color: #a9beb8;
+}
+
+html.dark-mode .pagination-info strong {
+    color: #e4efec;
+}
+
+html.dark-mode .page-btn {
+    background: #1a302b;
+    color: #dce9e5;
+    border-color: #30463f;
+}
+
+html.dark-mode .page-btn:hover:not(.disabled):not(.active) {
+    background: #24483e;
+    border-color: #2dd4a5;
+    color: #5eead4;
+}
+
+html.dark-mode .page-btn.active {
+    background: #0f766e;
+    border-color: #0f766e;
+    color: #ffffff;
+}
+
+html.dark-mode .page-btn.disabled {
+    background: #172622;
+    color: #60756e;
+    border-color: #263b35;
+}
+
     </style>
 </head>
 <body>
@@ -167,7 +409,7 @@
                     </select>@if($saldoAwalSudahAda)<div class="help">Saldo awal sudah pernah dicatat. Gunakan Tambahan Modal untuk dana berikutnya.</div>@endif</div>
                     <div class="field" id="nominalField"><label>Nominal (Rp)</label><input type="number" name="nominal" id="nominal" min="1" step="0.01" placeholder="Contoh: 100000"></div>
                     <div class="field"><label>Tanggal Transaksi</label><input type="date" name="tanggal_transaksi" value="{{ old('tanggal_transaksi', today()->toDateString()) }}" required></div>
-                    <div class="field full"><label>Keterangan</label><textarea name="keterangan" placeholder="Tuliskan keterangan transaksi...">{{ old('keterangan') }}</textarea></div>
+                    <div class="field full"><label>Keterangan</label><textarea name="keterangan" placeholder="Tuliskan keterangan transaksi..." onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9_()]/g, ''); searchTable()">{{ old('keterangan') }}</textarea></div>
                     <div class="field full" id="detailPenjualan" style="display:none">
                         <label>Detail Penjualan Sampah ke Induk</label>
                         <div id="barisPenjualan">
@@ -201,7 +443,7 @@
                             id="q"
                             name="q"
                             value="{{ request('q') }}"
-                            placeholder="Kode, keterangan, atau pencatat..."
+                            placeholder="Kode, keterangan, atau pencatat..."onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9_()]/g, ''); searchTable()"
                         >
                     </div>
 

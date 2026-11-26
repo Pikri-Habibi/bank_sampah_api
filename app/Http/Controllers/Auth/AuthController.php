@@ -51,8 +51,14 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email' => ['required', 'email'],
+            'email' => [
+                'required',
+                'email',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
+            ],
             'password' => ['required', 'string'],
+        ], [
+            'email.regex' => 'Email harus menggunakan domain @gmail.com.',
         ]);
 
         $user = User::where('email', $request->email)->first();
@@ -153,11 +159,12 @@ class AuthController extends Controller
         if (
             $googleId === '' ||
             !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+            !preg_match('/^[A-Za-z0-9._%+-]+@gmail\.com$/i', $email) ||
             !$emailVerified
         ) {
             return redirect()->route('login')
                 ->withErrors([
-                    'email' => 'Email Google tidak valid atau belum terverifikasi.',
+                    'email' => 'Gunakan akun Google dengan email @gmail.com yang sudah terverifikasi.',
                 ]);
         }
 
@@ -248,8 +255,14 @@ class AuthController extends Controller
     public function apiLogin(Request $request)
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'email' => [
+                'required',
+                'email',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
+            ],
             'password' => ['required', 'string'],
+        ], [
+            'email.regex' => 'Email harus menggunakan domain @gmail.com.',
         ]);
 
         $user = User::where('email', $credentials['email'])->first();
@@ -333,11 +346,12 @@ class AuthController extends Controller
             empty($payload['sub']) ||
             empty($payload['email']) ||
             !filter_var($payload['email'], FILTER_VALIDATE_EMAIL) ||
+            !preg_match('/^[A-Za-z0-9._%+-]+@gmail\.com$/i', $payload['email']) ||
             ($payload['email_verified'] ?? false) !== true
         ) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token Google tidak valid atau email belum terverifikasi.',
+                'message' => 'Gunakan akun Google dengan email @gmail.com yang sudah terverifikasi.',
             ], 401);
         }
 
@@ -428,8 +442,16 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'no_telepon' => 'required|string|max:20',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
+                'unique:users,email',
+            ],
             'password' => 'required|string|min:8|confirmed',
+        ], [
+            'email.regex' => 'Email harus menggunakan domain @gmail.com.',
         ]);
 
         // Buat user.

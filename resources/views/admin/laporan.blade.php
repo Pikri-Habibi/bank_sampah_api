@@ -283,6 +283,167 @@
                 width: 100%;
             }
         }
+
+        /* Hilangkan background tambahan pada area konten laporan */
+        html.dark-mode body .laporan-container {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        /* =========================================
+        PERBAIKAN KONTRAS MODE GELAP
+        HALAMAN LAPORAN PENYERAHAN SIRAYA
+        ========================================= */
+
+        /* Judul halaman */
+        .laporan-header h1 {
+            color: #f1f5f9 !important;
+        }
+
+        .laporan-header p {
+            color: #a8bbb3 !important;
+        }
+
+        /* Tombol buat laporan */
+        .btn-tambah {
+            background: #176b57 !important;
+            border-color: #23866d !important;
+            color: #ffffff !important;
+        }
+
+        .btn-tambah:hover {
+            background: #21866d !important;
+            color: #ffffff !important;
+        }
+
+        /* Kartu ringkasan */
+        .summary-card {
+            background: #132a25 !important;
+            border: 1px solid #29443d !important;
+        }
+
+        .summary-label {
+            color: #a8bbb3 !important;
+        }
+
+        .summary-value {
+            color: #f1f5f9 !important;
+        }
+
+        /* Kartu tabel */
+        .laporan-table-card {
+            background: #132a25 !important;
+            border: 1px solid #29443d !important;
+        }
+
+        .laporan-table-title {
+            color: #f1f5f9 !important;
+        }
+
+        .laporan-table-subtitle {
+            color: #a8bbb3 !important;
+        }
+
+        /* Header tabel */
+        .laporan-table thead {
+            background: #1b352e !important;
+        }
+
+        .laporan-table th {
+            background: #1b352e !important;
+            color: #b6d0c5 !important;
+            border-bottom: 1px solid #315248 !important;
+        }
+
+        /* Isi tabel */
+        .laporan-table td {
+            color: #e2e8f0 !important;
+            border-bottom: 1px solid #29443d !important;
+        }
+
+        .laporan-table tbody tr:hover {
+            background: #1d3a31 !important;
+        }
+
+        .laporan-table tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        /* Badge status */
+        .status-draft {
+            background: #713f12 !important;
+            color: #fde68a !important;
+        }
+
+        .status-siap {
+            background: #1e3a5f !important;
+            color: #bfdbfe !important;
+        }
+
+        .status-selesai {
+            background: #14532d !important;
+            color: #bbf7d0 !important;
+        }
+
+        /* Tombol detail */
+        .btn-detail {
+            background: #176b57 !important;
+            color: #ffffff !important;
+        }
+
+        .btn-detail:hover {
+            background: #21866d !important;
+            color: #ffffff !important;
+        }
+
+        /* Tampilan ketika belum ada laporan */
+        .laporan-empty {
+            color: #a8bbb3 !important;
+        }
+
+        .laporan-empty-icon {
+            background: #1b352e !important;
+            color: #a8c9bc !important;
+        }
+
+        .laporan-empty-title {
+            color: #e2e8f0 !important;
+        }
+
+        .laporan-empty-text {
+            color: #a8bbb3 !important;
+        }
+
+        /* Pagination Laravel */
+        .pagination-wrapper nav > div {
+            background: transparent !important;
+        }
+
+        .pagination-wrapper nav span,
+        .pagination-wrapper nav a {
+            color: #d1e5dc !important;
+        }
+
+        .pagination-wrapper nav a {
+            background: #1b352e !important;
+            border-color: #315248 !important;
+        }
+
+        .pagination-wrapper nav a:hover {
+            background: #285044 !important;
+        }
+
+        .pagination-wrapper nav span[aria-current="page"] span {
+            background: #21866d !important;
+            color: #ffffff !important;
+            border-color: #21866d !important;
+        }
+
+        .pagination-wrapper nav span[aria-disabled="true"] {
+            color: #71877d !important;
+        }
+
     </style>
 </head>
 

@@ -454,6 +454,99 @@
         color: #d6e6e2 !important;
     }
 
+
+    /* =====================================================
+    PERBAIKAN MODE GELAP DASHBOARD ADMIN
+    ===================================================== */
+
+    /* Judul dan keterangan section */
+    html.dark-mode .section-title,
+    html.dark-mode .chart-title {
+        color: #e4efec !important;
+    }
+
+    html.dark-mode .section-subtitle {
+        color: #93aba4 !important;
+    }
+
+    /* Kartu statistik utama */
+    html.dark-mode .stat-title {
+        color: #a9bcb6 !important;
+    }
+
+    html.dark-mode .stat-value {
+        color: #eef6f4 !important;
+    }
+
+    html.dark-mode .stat-description {
+        color: #4fd1a5 !important;
+    }
+
+    /* Statistik aktivitas */
+    html.dark-mode .secondary-label {
+        color: #a9bcb6 !important;
+    }
+
+    html.dark-mode .secondary-value {
+        color: #eef6f4 !important;
+    }
+
+    /* Grafik berat sampah per jenis */
+    html.dark-mode .waste-name {
+        color: #dbe8e4 !important;
+    }
+
+    html.dark-mode .waste-value {
+        color: #a9bcb6 !important;
+    }
+
+    html.dark-mode .waste-progress {
+        background: #293d37 !important;
+    }
+
+    html.dark-mode .waste-progress-bar {
+        background: #4eb17f !important;
+    }
+
+    /* Grafik batang bulanan */
+    html.dark-mode .bar-chart {
+        border-bottom-color: #344a43 !important;
+    }
+
+    html.dark-mode .bar {
+        background: #4eb17f;
+    }
+
+    html.dark-mode .bar.dark {
+        background: #276f58;
+    }
+
+    html.dark-mode .month {
+        color: #a9bcb6 !important;
+    }
+
+    /* Tabel transaksi terbaru */
+    html.dark-mode .transaction-header {
+        border-bottom-color: #293d37 !important;
+    }
+
+    html.dark-mode .transaction-title {
+        color: #e4efec !important;
+    }
+
+    html.dark-mode .see-all {
+        color: #4fd1a5 !important;
+    }
+
+    html.dark-mode .customer {
+        color: #e4efec !important;
+    }
+
+    html.dark-mode .date {
+        color: #a9bcb6 !important;
+    }
+
+
     /* =====================================================
        RESPONSIVE SIDEBAR ADMIN
     ===================================================== */
@@ -553,6 +646,21 @@
             height: 38px;
             min-width: 38px;
         }
+
+        /* Tombol download aplikasi di sidebar mobile */
+        .app-download-link {
+            width: 44px;
+            box-sizing: border-box;
+            justify-content: center;
+            padding: 12px;
+            gap: 0;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .app-download-link > span:not(.menu-icon) {
+            display: none;
+        }
     }
 
     /* =====================================================
@@ -597,6 +705,109 @@
             animation: none !important;
         }
     }
+
+
+    /* =====================================================
+    PERBAIKAN MODE TERANG - RIWAYAT TRANSAKSI & LAPORAN
+    ===================================================== */
+
+    /* Background dan teks halaman */
+    html:not(.dark-mode) body {
+        background: #f4f7fb !important;
+        color: #1f2937 !important;
+    }
+
+    /* Judul halaman */
+    html:not(.dark-mode) .page-header-left h1,
+    html:not(.dark-mode) .laporan-header h1 {
+        color: #153b38 !important;
+    }
+
+    /* Deskripsi halaman */
+    html:not(.dark-mode) .page-header-left p,
+    html:not(.dark-mode) .laporan-header p {
+        color: #6b7f7b !important;
+    }
+
+    /* Card utama */
+    html:not(.dark-mode) .main .card,
+    html:not(.dark-mode) .laporan-table-card {
+        background: #ffffff !important;
+        border: 1px solid #e5ece9 !important;
+        color: #1f2937 !important;
+        box-shadow: 0 4px 15px rgba(15, 60, 53, 0.06) !important;
+    }
+
+    /* Judul dan deskripsi card */
+    html:not(.dark-mode) .card-title,
+    html:not(.dark-mode) .laporan-table-title {
+        color: #172b2b !important;
+    }
+
+    html:not(.dark-mode) .card-description,
+    html:not(.dark-mode) .laporan-table-subtitle {
+        color: #71807d !important;
+    }
+
+    /* Filter transaksi */
+    html:not(.dark-mode) .filter-form {
+        background: #ffffff !important;
+        border-color: #e5e7eb !important;
+    }
+
+    html:not(.dark-mode) .filter-group label {
+        color: #374151 !important;
+    }
+
+    html:not(.dark-mode) .filter-group input,
+    html:not(.dark-mode) .filter-group select {
+        background: #ffffff !important;
+        color: #374151 !important;
+        border-color: #d1d5db !important;
+    }
+
+    /* Tabel */
+    html:not(.dark-mode) .setoran-table th,
+    html:not(.dark-mode) .laporan-table th {
+        background: #f5f8f7 !important;
+        color: #4f625e !important;
+    }
+
+    html:not(.dark-mode) .setoran-table td,
+    html:not(.dark-mode) .laporan-table td {
+        color: #344541 !important;
+        border-bottom-color: #edf1f0 !important;
+    }
+
+    /* Hover baris tabel */
+    html:not(.dark-mode) .setoran-table tbody tr:hover,
+    html:not(.dark-mode) .laporan-table tbody tr:hover {
+        background: #f9fbfa !important;
+    }
+
+    /* Ringkasan laporan */
+    html:not(.dark-mode) .laporan-summary .summary-card {
+        background: #ffffff !important;
+        color: #172b27 !important;
+    }
+
+    html:not(.dark-mode) .laporan-summary .summary-label {
+        color: #7b8b88 !important;
+    }
+
+    html:not(.dark-mode) .laporan-summary .summary-value {
+        color: #153b38 !important;
+    }
+
+    /* State kosong */
+    html:not(.dark-mode) .laporan-empty-title {
+        color: #536560 !important;
+    }
+
+    html:not(.dark-mode) .laporan-empty-text {
+        color: #899693 !important;
+    }
+
 </style>
 
 
@@ -711,6 +922,18 @@
 
     {{-- DARK MODE + USER + LOGOUT --}}
     <div class="sidebar-bottom">
+
+        {{-- DOWNLOAD APLIKASI --}}
+        <a
+            href="{{ url('/aplikasi') }}"
+            class="menu-item app-download-link"
+            title="Download Aplikasi SIRAYA"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+            </span>
+            <span>Download Aplikasi</span>
+        </a>
 
         {{-- TOMBOL TOGGLE MODE GELAP --}}
         <button

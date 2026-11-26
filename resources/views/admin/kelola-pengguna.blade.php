@@ -545,6 +545,78 @@
             }
 
         }
+
+        /* =====================================================
+        DARK MODE - HALAMAN KELOLA PENGGUNA
+        ===================================================== */
+
+        html.dark-mode .table-title,
+        html.dark-mode .user-cell-name,
+        html.dark-mode .stat-value,
+        html.dark-mode .modal-title,
+        html.dark-mode .delete-title,
+        html.dark-mode .delete-message strong {
+            color: #eef6f4 !important;
+        }
+
+        html.dark-mode .stat-label {
+            color: #93aba4 !important;
+        }
+
+        html.dark-mode .stat-sub,
+        html.dark-mode .delete-message {
+            color: #a9bdb7 !important;
+        }
+
+        /* Tabel dan pencarian */
+        html.dark-mode .table-container {
+            background: #142421 !important;
+            border-color: #1f3631 !important;
+        }
+
+        html.dark-mode .table-header {
+            border-bottom-color: #223b35 !important;
+        }
+
+        html.dark-mode .search-box input {
+            background: #101d1b !important;
+            border-color: #27423c !important;
+            color: #e4efec !important;
+        }
+
+        html.dark-mode .search-box input::placeholder {
+            color: #849b94 !important;
+        }
+
+        /* Modal */
+        html.dark-mode .modal-content {
+            background: #142421 !important;
+            border: 1px solid #1f3631 !important;
+        }
+
+        html.dark-mode .btn-close {
+            color: #a9bdb7 !important;
+        }
+
+        html.dark-mode .btn-close:hover {
+            background: #203a33 !important;
+            color: #ffffff !important;
+        }
+
+        /* Tombol batal */
+        html.dark-mode .btn-cancel {
+            background: #263a35 !important;
+            color: #e4efec !important;
+        }
+
+        html.dark-mode .btn-cancel:hover {
+            background: #344e46 !important;
+        }
+
+        /* Kondisi data kosong */
+        html.dark-mode .empty-state {
+            color: #a9bdb7 !important;
+        }
     </style>
 </head>
 
@@ -701,7 +773,8 @@
                         type="text"
                         id="searchInput"
                         placeholder="Cari pengguna..."
-                        oninput="searchTable()"
+                        onkeydown="blokirKarakterSearch(event)"
+                        oninput="this.value = this.value.replace(/[^A-Za-z0-9_()]/g, ''); searchTable()"
                     >
 
                 </div>
@@ -1382,6 +1455,17 @@
 
             });
 
+        }
+
+        function blokirKarakterSearch(event) {
+            const karakterDiizinkan = /^[A-Za-z0-9_()]$/;
+
+            if (
+                event.key.length === 1 &&
+                !karakterDiizinkan.test(event.key)
+            ) {
+                event.preventDefault();
+            }
         }
 
 

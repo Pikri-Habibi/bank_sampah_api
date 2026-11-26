@@ -48,6 +48,7 @@ class AdminDashboardController extends Controller
             ->take(5)
             ->get();
 
+        
         // ==================================================
         // DATA GRAFIK PER BULAN
         // ==================================================
@@ -78,6 +79,7 @@ class AdminDashboardController extends Controller
 
             $jumlahTransaksi = $setoran->count();
 
+            // Menghitung total nilai setoran dalam rupiah
             $nilaiSetoran = $setoran->sum(function ($item) {
                 return $item->detailSetoran->sum(function ($detail) {
                     return (float) $detail->total_berat
@@ -86,11 +88,19 @@ class AdminDashboardController extends Controller
                 });
             });
 
+            // Menghitung total berat sampah dalam gram
+            $totalBerat = $setoran->sum(function ($item) {
+                return $item->detailSetoran->sum(function ($detail) {
+                    return (float) $detail->total_berat * 1000;
+                });
+            });
+
             return [
                 'bulan' => $bulan,
                 'label' => $labelBulan[$bulan],
                 'jumlah_transaksi' => $jumlahTransaksi,
                 'nilai_setoran' => $nilaiSetoran,
+                'total_berat' => $totalBerat,
             ];
         });
 
@@ -109,6 +119,14 @@ class AdminDashboardController extends Controller
             ->map(fn ($nilai) => round($nilai, 2))
             ->values()
             ->toArray();
+
+        // Data khusus grafik berat sampah per bulan
+        $grafikBeratBulanan = $dataBulanan
+            ->pluck('total_berat')
+            ->map(fn ($berat) => round($berat, 0))
+            ->values()
+            ->toArray();
+
         // ==================================================
         // GRAFIK JENIS SAMPAH TERBANYAK
         // ==================================================
@@ -188,7 +206,10 @@ class AdminDashboardController extends Controller
             'beratSampah',
             'totalBeratSampah',
             'totalPendapatan',
-            'setoranTerbaru'
+            'setoranTerbaru',
+            'grafikNilaiSetoran',
+            'grafikBeratBulanan',
+            'namaSampah',
         ));
     }
 }

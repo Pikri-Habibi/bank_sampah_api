@@ -185,6 +185,116 @@
                 padding: 20px;
             }
         }
+
+
+        /* =========================================
+        DARK MODE - PENGATURAN AKUN SIRAYA
+        ========================================= */
+
+        /* Latar belakang halaman */
+        html.dark-mode body {
+            background: #0f1f1b !important;
+            color: #e2e8f0 !important;
+        }
+
+        /* Judul halaman */
+        html.dark-mode .page-header h1 {
+            color: #f1f5f9 !important;
+        }
+
+        html.dark-mode .page-header p {
+            color: #a8bbb3 !important;
+        }
+
+        /* Kartu Ubah Email dan Ubah Password */
+        html.dark-mode .settings-card {
+            background: #132a25 !important;
+            border: 1px solid #29443d !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        /* Judul dan deskripsi kartu */
+        html.dark-mode .card-header h2 {
+            color: #f1f5f9 !important;
+        }
+
+        html.dark-mode .card-header p {
+            color: #a8bbb3 !important;
+        }
+
+        /* Ikon kartu */
+        html.dark-mode .card-icon {
+            background: #1b493b !important;
+            color: #86efac !important;
+        }
+
+        /* Label input */
+        html.dark-mode .form-label {
+            color: #d1e5dc !important;
+        }
+
+        /* Kolom input email dan password */
+        html.dark-mode .form-input {
+            background: #0d211c !important;
+            color: #f1f5f9 !important;
+            border: 1px solid #3b5b50 !important;
+        }
+
+        /* Teks di dalam input */
+        html.dark-mode .form-input::placeholder {
+            color: #82978e !important;
+            opacity: 1;
+        }
+
+        /* Efek ketika input dipilih */
+        html.dark-mode .form-input:focus {
+            background: #102820 !important;
+            border-color: #34a783 !important;
+            box-shadow: 0 0 0 3px rgba(52, 167, 131, 0.18) !important;
+        }
+
+        /* Keterangan di bawah input */
+        html.dark-mode .form-hint {
+            color: #9aafa5 !important;
+        }
+
+        /* Informasi email saat ini */
+        html.dark-mode .account-info {
+            background: #1b352e !important;
+            border: 1px solid #315248 !important;
+        }
+
+        html.dark-mode .info-label {
+            color: #a8bbb3 !important;
+        }
+
+        html.dark-mode .info-value {
+            color: #86efac !important;
+        }
+
+        /* Tombol simpan */
+        html.dark-mode .btn-submit {
+            background: #176b57 !important;
+            color: #ffffff !important;
+        }
+
+        html.dark-mode .btn-submit:hover {
+            background: #21866d !important;
+        }
+
+        /* Pesan berhasil dan error */
+        html.dark-mode .alert-success {
+            background: #123d30 !important;
+            border-color: #246b50 !important;
+            color: #bbf7d0 !important;
+        }
+
+        html.dark-mode .alert-error {
+            background: #451f24 !important;
+            border-color: #7f3039 !important;
+            color: #fecaca !important;
+        }
+
     </style>
 </head>
 

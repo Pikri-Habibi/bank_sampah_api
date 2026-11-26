@@ -122,8 +122,20 @@ class LaporanController extends Controller
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
             'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
-            'items.*.harga_per_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        foreach ($validated['items'] as $index => $item) {
+            if (
+                (float) $item['berat_kg'] > 0 &&
+                blank($item['harga_per_kg'] ?? null)
+            ) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    "items.$index.harga_per_kg" =>
+                        'Harga jual BSI wajib diisi jika berat final lebih dari 0 kg.',
+                ]);
+            }
+        }
 
         $jenisSampahAktif = JenisSampah::where('status', 1)
             ->orderBy('nama_sampah')
@@ -146,7 +158,7 @@ class LaporanController extends Controller
             throw ValidationException::withMessages([
                 'items' => 'Daftar jenis sampah tidak sesuai dengan jenis sampah aktif.',
             ]);
-    }
+        }
 
         $beratOtomatis = DB::table('detail_setoran as ds')
             ->join('setoran as s', 's.id_setoran', '=', 'ds.id_setoran')
@@ -181,7 +193,7 @@ class LaporanController extends Controller
 
                 $beratAuto = (float) $beratOtomatis->get($idJenis, 0);
                 $beratFinal = (float) $item['berat_kg'];
-                $harga = (float) $item['harga_per_kg'];
+                $harga = (float) ($item['harga_per_kg'] ?? 0);
 
                 $laporan->detailLaporan()->create([
                     'id_jenis_sampah' => $idJenis,
@@ -238,8 +250,20 @@ class LaporanController extends Controller
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
             'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
-            'items.*.harga_per_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        foreach ($validated['items'] as $index => $item) {
+            if (
+                (float) $item['berat_kg'] > 0 &&
+                blank($item['harga_per_kg'] ?? null)
+            ) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    "items.$index.harga_per_kg" =>
+                        'Harga jual BSI wajib diisi jika berat final lebih dari 0 kg.',
+                ]);
+            }
+        }
 
         $jenisSampahAktif = JenisSampah::where('status', 1)
         ->orderBy('nama_sampah')
@@ -308,7 +332,7 @@ class LaporanController extends Controller
 
                 $beratAuto = (float) $beratOtomatis->get($idJenis, 0);
                 $beratFinal = (float) $item['berat_kg'];
-                $harga = (float) $item['harga_per_kg'];
+                $harga = (float) ($item['harga_per_kg'] ?? 0);
 
                 $laporan->detailLaporan()->create([
                     'id_jenis_sampah' => $idJenis,
@@ -473,18 +497,21 @@ class LaporanController extends Controller
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
 
-            'items.*.berat_kg' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-
-            'items.*.harga_per_kg' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        foreach ($validated['items'] as $index => $item) {
+            if (
+                (float) $item['berat_kg'] > 0 &&
+                blank($item['harga_per_kg'] ?? null)
+            ) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    "items.$index.harga_per_kg" =>
+                        'Harga jual BSI wajib diisi jika berat final lebih dari 0 kg.',
+                ]);
+            }
+        }
 
         // Ambil seluruh jenis sampah yang masih aktif.
         $jenisSampahAktif = JenisSampah::where('status', 1)
@@ -548,7 +575,7 @@ class LaporanController extends Controller
 
                 $beratAuto = (float) ($beratOtomatis->get($idJenis, 0));
                 $beratFinal = (float) $item['berat_kg'];
-                $harga = (float) $item['harga_per_kg'];
+                $harga = (float) ($item['harga_per_kg'] ?? 0);
 
                 $laporan->detailLaporan()->create([
                     'id_jenis_sampah' => $idJenis,
@@ -665,18 +692,21 @@ class LaporanController extends Controller
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
 
-            'items.*.berat_kg' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-
-            'items.*.harga_per_kg' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0'],
+            'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        foreach ($validated['items'] as $index => $item) {
+            if (
+                (float) $item['berat_kg'] > 0 &&
+                blank($item['harga_per_kg'] ?? null)
+            ) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    "items.$index.harga_per_kg" =>
+                        'Harga jual BSI wajib diisi jika berat final lebih dari 0 kg.',
+                ]);
+            }
+        }
 
         $jenisSampahAktif = JenisSampah::where('status', 1)
             ->orderBy('nama_sampah')
@@ -746,7 +776,7 @@ class LaporanController extends Controller
 
                 $beratAuto = (float) ($beratOtomatis->get($idJenis, 0));
                 $beratFinal = (float) $item['berat_kg'];
-                $harga = (float) $item['harga_per_kg'];
+                $harga = (float) ($item['harga_per_kg'] ?? 0);
 
                 $laporan->detailLaporan()->create([
                     'id_jenis_sampah' => $idJenis,

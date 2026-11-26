@@ -80,6 +80,18 @@
     {{-- PROFIL + DARK MODE + LOGOUT --}}
     <div class="sidebar-bottom">
 
+        {{-- DOWNLOAD APLIKASI --}}
+        <a
+            href="{{ url('/aplikasi') }}"
+            class="menu-item app-download-link"
+            title="Download Aplikasi SIRAYA"
+        >
+            <span class="menu-icon">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+            </span>
+            <span>Download Aplikasi</span>
+        </a>
+
         {{-- TOMBOL TOGGLE MODE GELAP --}}
         <button
             type="button"
@@ -748,7 +760,21 @@
             padding: 20px 16px;
             min-width: 0;
         }
+        
+        /* Tombol download aplikasi di sidebar mobile */
+        .app-download-link {
+            width: 44px;
+            box-sizing: border-box;
+            justify-content: center;
+            padding: 12px;
+            gap: 0;
+            margin-left: auto;
+            margin-right: auto;
+        }
 
+        .app-download-link > span:not(.menu-icon) {
+            display: none;
+        }
     }
 
     /* =====================================================

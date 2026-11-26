@@ -83,13 +83,13 @@
         .filter-area {
             display: flex;
             gap: 14px;
-
+            border-radius: 8px;
             margin-bottom: 22px;
         }
 
         .search-box {
             flex: 1;
-
+            
             position: relative;
         }
 
@@ -484,6 +484,7 @@
 
             .filter-area {
                 flex-direction: column;
+                border-radius: 8px;
             }
 
             .status-filter {

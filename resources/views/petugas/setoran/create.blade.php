@@ -829,6 +829,7 @@
                         name="items[${index}][berat_gram]"
                         class="berat-sampah"
                         min="1"
+                        max="100000"
                         step="1"
                         placeholder="Masukkan berat (gram)"
                         oninput="hitungSubtotal(this)"
@@ -864,7 +865,7 @@
 
 
             tbody.appendChild(row);
-
+            perbaruiPilihanJenisSampah();
         }
 
 
@@ -875,14 +876,12 @@
         */
 
         function ubahHarga(select)
-        {
+{
             const row = select.closest('tr');
 
-            const option =
-                select.options[select.selectedIndex];
+            const option = select.options[select.selectedIndex];
 
-            const harga =
-                Number(option.dataset.harga || 0);
+            const harga = Number(option.dataset.harga || 0);
 
             row.querySelector('.harga').textContent =
                 formatRupiah(harga);
@@ -890,8 +889,41 @@
             hitungSubtotal(
                 row.querySelector('.berat-sampah')
             );
+
+            perbaruiPilihanJenisSampah();
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Mencegah Jenis Sampah Dipilih Dua Kali
+        |--------------------------------------------------------------------------
+        */
+
+        function perbaruiPilihanJenisSampah()
+        {
+            const semuaSelect = document.querySelectorAll('.jenis-sampah');
+
+            const jenisTerpilih = Array.from(semuaSelect)
+                .map(select => select.value)
+                .filter(value => value !== '');
+
+            semuaSelect.forEach(function(select) {
+
+                Array.from(select.options).forEach(function(option) {
+
+                    if (option.value === '') {
+                        return;
+                    }
+
+                    // Nonaktifkan pilihan yang sudah digunakan di baris lain.
+                    option.disabled =
+                        jenisTerpilih.includes(option.value) &&
+                        select.value !== option.value;
+
+                });
+
+            });
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -1026,6 +1058,7 @@
             }
 
             hitungTotal();
+            perbaruiPilihanJenisSampah();
         }
 
         // ==================================================
