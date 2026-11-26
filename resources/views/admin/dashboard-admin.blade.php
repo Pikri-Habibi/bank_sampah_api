@@ -50,8 +50,8 @@
         /* PERLU PERHATIAN */
 
         .attention {
-            border: 1px solid #f2a51a;
-            background: #fffaf0;
+            border: 1px solid #f2a61a;
+            background: #473615;
             border-radius: 10px;
             padding: 14px 17px;
             margin-bottom: 22px;

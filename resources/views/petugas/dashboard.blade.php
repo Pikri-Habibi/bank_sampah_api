@@ -43,7 +43,7 @@
         .topbar h2 {
             margin: 0;
             font-size: 24px;
-            color: #0d463f;
+            color: #16715e;
         }
 
         .btn {
@@ -129,7 +129,7 @@
             font-size: 26px;
             font-weight: bold;
             margin-top: 8px;
-            color: #0d463f;
+            color: #16715e;
         }
 
         /* ===== BOX ===== */
@@ -144,7 +144,7 @@
         .box h3 {
             margin: 0 0 16px 0;
             font-size: 17px;
-            color: #0d463f;
+            color: #16715e;
         }
 
         /* ===== FORM ===== */

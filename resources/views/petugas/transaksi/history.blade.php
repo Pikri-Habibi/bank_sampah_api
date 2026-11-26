@@ -428,6 +428,16 @@
                 font-size: 22px;
             }
         }
+/* Mode Gelap */
+html.dark-mode .setoran-table .jenis-transaksi {
+    color: #e4efec !important;
+}
+
+/* Mode Terang */
+html:not(.dark-mode) .setoran-table .jenis-transaksi {
+    color: #172b2b !important;
+}
+
     </style>
 </head>
 <body>

@@ -454,6 +454,38 @@
         color: #d6e6e2 !important;
     }
 
+    /* Mode Gelap untuk .attention */
+html.dark-mode .attention {
+    background: #272213 !important; /* Cokelat-kuning gelap yang menyatu dengan tema hijau tua */
+    border-color: #b47812 !important;
+    color: #fde68a !important;
+}
+
+/* Memastikan teks judul/paragraf di dalam .attention ikut terang */
+html.dark-mode .attention strong,
+html.dark-mode .attention h4,
+html.dark-mode .attention .attention-title {
+    color: #fcd34d !important;
+}
+
+html.dark-mode .attention p,
+html.dark-mode .attention span,
+html.dark-mode .attention small {
+    color: #f3e8c8 !important;
+}
+
+/* Warna ikon di dalam .attention */
+html.dark-mode .attention i,
+html.dark-mode .attention svg {
+    color: #f59e0b !important;
+}
+body.theme-animating .attention,
+body.theme-animating .attention * {
+    transition:
+        background-color 0.95s ease-in-out,
+        color 0.95s ease-in-out,
+        border-color 0.95s ease-in-out !important;
+}
 
     /* =====================================================
     PERBAIKAN MODE GELAP DASHBOARD ADMIN
@@ -807,6 +839,27 @@
     html:not(.dark-mode) .laporan-empty-text {
         color: #899693 !important;
     }
+
+/* =====================================================
+   PAKSA MODE TERANG UNTUK .attention
+===================================================== */
+html:not(.dark-mode) .attention {
+    background: #fffaf0 !important;
+    border: 1px solid #f2a61a !important;
+    color: #374151 !important;
+}
+
+html:not(.dark-mode) .attention strong,
+html:not(.dark-mode) .attention h4,
+html:not(.dark-mode) .attention .attention-title {
+    color: #1f2937 !important;
+}
+
+html:not(.dark-mode) .attention p,
+html:not(.dark-mode) .attention span,
+html:not(.dark-mode) .attention small {
+    color: #4b5563 !important;
+}
 
 </style>
 
