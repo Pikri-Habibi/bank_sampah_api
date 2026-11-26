@@ -25,6 +25,14 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// ======================================================
+// INFORMASI DOWNLOAD APLIKASI
+// ======================================================
+
+Route::get('/aplikasi', function () {
+    return view('aplikasi');
+})->name('aplikasi');
+
 
 // ======================================================
 // AUTENTIKASI

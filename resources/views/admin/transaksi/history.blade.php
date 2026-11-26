@@ -599,6 +599,206 @@
                 flex-wrap: wrap;
             }
         }
+
+
+        
+        /* =========================================
+        PERBAIKAN KONTRAS MODE GELAP
+        RIWAYAT TRANSAKSI SIRAYA
+        ========================================= */
+
+        /* Card utama */
+        html.dark-mode .card {
+            background: #132a25 !important;
+            color: #e2e8f0 !important;
+        }
+
+        /* Judul dan deskripsi */
+        html.dark-mode .page-header-left h1,
+        html.dark-mode .card-title {
+            color: #f1f5f9 !important;
+        }
+
+        html.dark-mode .page-header-left p,
+        html.dark-mode .card-description {
+            color: #a7c0b8 !important;
+        }
+
+        html.dark-mode .card-header {
+            border-bottom-color: #29443d !important;
+        }
+
+        /* Filter */
+        html.dark-mode .filter-form {
+            background: #1a332d !important;
+            border: 1px solid #315248 !important;
+        }
+
+        html.dark-mode .filter-group label {
+            color: #dbe7e2 !important;
+        }
+
+        html.dark-mode .filter-group input,
+        html.dark-mode .filter-group select {
+            background: #0d211c !important;
+            color: #f1f5f9 !important;
+            border: 1px solid #34564b !important;
+            color-scheme: dark;
+        }
+
+        html.dark-mode .filter-group input::placeholder {
+            color: #8ba69c !important;
+        }
+
+        html.dark-mode .filter-group input:focus,
+        html.dark-mode .filter-group select:focus {
+            border-color: #2dd4a0 !important;
+            box-shadow: 0 0 0 2px rgba(45, 212, 160, 0.12);
+        }
+
+        /* Tombol filter */
+        html.dark-mode .btn-filter {
+            background: #21866d !important;
+            color: #ffffff !important;
+        }
+
+        html.dark-mode .btn-filter:hover {
+            background: #176b57 !important;
+        }
+
+        html.dark-mode .btn-reset {
+            background: #29443d !important;
+            color: #e2e8f0 !important;
+        }
+
+        html.dark-mode .btn-reset:hover {
+            background: #36584e !important;
+        }
+
+        /* Tabel */
+        html.dark-mode .setoran-table th {
+            background: #1b352e !important;
+            color: #a9c9bd !important;
+            border-bottom: 1px solid #315248 !important;
+        }
+
+        html.dark-mode .setoran-table td {
+            color: #e2e8f0 !important;
+            border-bottom: 1px solid #29443d !important;
+        }
+
+        html.dark-mode .setoran-table tbody tr:hover {
+            background: #1d3a31 !important;
+        }
+
+        /* Waktu transaksi */
+        html.dark-mode .setoran-table .waktu {
+            color: #b6c9c1 !important;
+        }
+
+        /* Jenis transaksi */
+        html.dark-mode .setoran-table .jenis-transaksi {
+            color: #e2e8f0 !important;
+        }
+
+        html.dark-mode .setoran-table .jenis-transaksi::before {
+            background: #34d399 !important;
+        }
+
+        /* Detail jenis sampah */
+        html.dark-mode .setoran-table td strong {
+            color: #f1f5f9 !important;
+        }
+
+        html.dark-mode .setoran-table td span[style] {
+            color: #a8bbb3 !important;
+        }
+
+        /* Berat total */
+        html.dark-mode .setoran-table .berat {
+            color: #e2e8f0 !important;
+        }
+
+        /* Nominal */
+        html.dark-mode .setoran-table .nominal {
+            color: #34d399 !important;
+        }
+
+        /* Status */
+        html.dark-mode .status-disetujui,
+        html.dark-mode .status-approved,
+        html.dark-mode .status-success {
+            background: #14532d !important;
+            color: #bbf7d0 !important;
+            border-color: #166534 !important;
+        }
+
+        html.dark-mode .status-menunggu,
+        html.dark-mode .status-pending {
+            background: #713f12 !important;
+            color: #fde68a !important;
+            border-color: #a16207 !important;
+        }
+
+        html.dark-mode .status-rejected,
+        html.dark-mode .status-ditolak {
+            background: #7f1d1d !important;
+            color: #fecaca !important;
+            border-color: #991b1b !important;
+        }
+
+        /* Empty state */
+        html.dark-mode .empty-state {
+            color: #a8bbb3 !important;
+        }
+
+        html.dark-mode .empty-state-icon {
+            background: #1b352e !important;
+            color: #a8c9bc !important;
+        }
+
+        html.dark-mode .empty-state-title {
+            color: #e2e8f0 !important;
+        }
+
+        html.dark-mode .empty-state-text {
+            color: #a8bbb3 !important;
+        }
+
+        /* Pagination */
+        html.dark-mode .pagination-wrapper {
+            border-top-color: #29443d !important;
+        }
+
+        html.dark-mode .pagination-info {
+            color: #a8bbb3 !important;
+        }
+
+        html.dark-mode .pagination a {
+            background: #1b352e !important;
+            color: #6ee7b7 !important;
+        }
+
+        html.dark-mode .pagination a:hover {
+            background: #285044 !important;
+        }
+
+        html.dark-mode .pagination .active {
+            background: #21866d !important;
+            color: #ffffff !important;
+        }
+
+        html.dark-mode .pagination .disabled {
+            background: #1b352e !important;
+            color: #647b71 !important;
+        }
+
+        /* Jumlah transaksi */
+        html.dark-mode .count-badge {
+            color: #ffffff !important;
+        }
+
+
     </style>
 </head>
 <body>
@@ -632,7 +832,7 @@
                             type="text"
                             id="nama_nasabah"
                             name="nama_nasabah"
-                            placeholder="Cari nama nasabah..."
+                            placeholder="Cari nama nasabah..."onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9_()]/g, ''); searchTable()"
                             value="{{ request('nama_nasabah') }}"
                         >
                     </div>
@@ -643,19 +843,41 @@
                             type="text"
                             id="nama_petugas"
                             name="nama_petugas"
-                            placeholder="Cari nama petugas..."
+                            placeholder="Cari nama petugas..."onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9_()]/g, ''); searchTable()"
                             value="{{ request('nama_petugas') }}"
                         >
                     </div>
 
                     <div class="filter-group">
-                        <label for="tanggal">Tanggal Transaksi</label>
-                        <input
-                            type="date"
-                            id="tanggal"
-                            name="tanggal"
-                            value="{{ request('tanggal') }}"
-                        >
+                        <label for="tanggal_mulai">Dari Tanggal</label>
+                        <select id="tanggal_mulai" name="tanggal_mulai">
+                            <option value="">Tanggal awal</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="tanggal_akhir">Sampai Tanggal</label>
+                        <select id="tanggal_akhir" name="tanggal_akhir">
+                            <option value="">Tanggal akhir</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="bulan">Bulan</label>
+                        <select id="bulan" name="bulan">
+                            <option value="">Pilih Bulan</option>
+                            @foreach ([
+                                1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
+                                4 => 'April', 5 => 'Mei', 6 => 'Juni',
+                                7 => 'Juli', 8 => 'Agustus', 9 => 'September',
+                                10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                            ] as $nomor => $nama)
+                                <option value="{{ $nomor }}"
+                                    {{ request('bulan') == $nomor ? 'selected' : '' }}>
+                                    {{ $nama }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div class="filter-group">
@@ -811,5 +1033,44 @@
 
         </div>
     </main>
+    <script>
+        const tanggalMulai = document.getElementById('tanggal_mulai');
+        const tanggalAkhir = document.getElementById('tanggal_akhir');
+        const bulan = document.getElementById('bulan');
+
+        const nilaiMulai = "{{ request('tanggal_mulai') }}";
+        const nilaiAkhir = "{{ request('tanggal_akhir') }}";
+
+        function sesuaikanTanggal() {
+            const nomorBulan = parseInt(bulan.value);
+            const tahun = new Date().getFullYear();
+
+            const jumlahHari = nomorBulan
+                ? new Date(tahun, nomorBulan, 0).getDate()
+                : 31;
+
+            [tanggalMulai, tanggalAkhir].forEach((select, index) => {
+                const nilaiLama = index === 0 ? nilaiMulai : nilaiAkhir;
+
+                select.innerHTML = '<option value="">Pilih tanggal</option>';
+
+                for (let i = 1; i <= jumlahHari; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = i;
+
+                    if (nilaiLama == i) {
+                        option.selected = true;
+                    }
+
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        bulan.addEventListener('change', sesuaikanTanggal);
+
+        sesuaikanTanggal();
+    </script>
 </body>
 </html>

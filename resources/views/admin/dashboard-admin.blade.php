@@ -241,6 +241,14 @@
 
         /* BAR CHART */
 
+        .bar-value {
+            font-size: 9px;
+            color: #52635c;
+            font-weight: bold;
+            white-space: nowrap;
+            margin-bottom: 0;
+        }
+
         .bar-chart {
             height: 145px;
             display: flex;
@@ -732,49 +740,55 @@
 
         <div class="charts-grid">
 
-            <!-- GRAFIK NILAI SETORAN -->
+            
+        <!-- GRAFIK BERAT SAMPAH PER BULAN -->
 
-            <div class="chart-card">
+        <div class="chart-card">
 
-                <div class="chart-title">
-                    Nilai Setoran per Bulan
-                </div>
+            <div class="chart-title">
+                Berat Sampah Terkumpul per Bulan
+            </div>
 
-                <div class="bar-chart">
+            <div class="bar-chart">
+
+                @php
+                    $beratMaksimal = max($grafikBeratBulanan ?: [1]);
+                @endphp
+
+                @foreach ($grafikBulan as $index => $bulan)
 
                     @php
-                        $nilaiMaksimal = max($grafikNilaiSetoran ?: [1]);
+                        $berat = $grafikBeratBulanan[$index] ?? 0;
+
+                        $tinggi = $beratMaksimal > 0
+                            ? ($berat / $beratMaksimal) * 110
+                            : 0;
                     @endphp
 
-                    @foreach ($grafikBulan as $index => $bulan)
+                    <div class="bar-container">
 
-                        @php
-                            $nilai = $grafikNilaiSetoran[$index] ?? 0;
+                        <span class="bar-value">
+                            {{ number_format($berat, 0, ',', '.') }}
+                        </span>
 
-                            $tinggi = $nilaiMaksimal > 0
-                                ? ($nilai / $nilaiMaksimal) * 110
-                                : 0;
-                        @endphp
+                        <div
+                            class="bar {{ $berat == $beratMaksimal && $beratMaksimal > 0 ? 'dark' : '' }}"
+                            style="height: {{ $tinggi }}px;"
+                            title="{{ number_format($berat, 0, ',', '.') }} gram"
+                        ></div>
 
-                        <div class="bar-container">
+                        <span class="month">
+                            {{ $bulan }}
+                        </span>
 
-                            <div
-                                class="bar {{ $nilai == $nilaiMaksimal && $nilaiMaksimal > 0 ? 'dark' : '' }}"
-                                style="height: {{ $tinggi }}px;"
-                                title="Rp {{ number_format($nilai, 0, ',', '.') }}"
-                            ></div>
+                    </div>
 
-                            <span class="month">
-                                {{ $bulan }}
-                            </span>
-
-                        </div>
-
-                    @endforeach
-
-                </div>
+                @endforeach
 
             </div>
+
+        </div>
+
 
             <!-- GRAFIK BERAT SAMPAH -->
 

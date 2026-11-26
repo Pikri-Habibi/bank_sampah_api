@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\HargaSampah;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
 
 class HargaSampahController extends Controller
 {
@@ -72,18 +74,33 @@ class HargaSampahController extends Controller
 
     public function destroy($id)
     {
-        $harga = HargaSampah::findOrFail($id);
+        try {
+            DB::transaction(function () use ($id) {
 
-        $jenisSampah = $harga->jenisSampah;
+                $harga = HargaSampah::findOrFail($id);
 
-        $harga->delete();
+                $jenisSampah = $harga->jenisSampah;
 
-        if ($jenisSampah) {
-            $jenisSampah->delete();
+                // Hapus data harga
+                $harga->delete();
+
+                // Nonaktifkan jenis sampah
+                if ($jenisSampah) {
+                    $jenisSampah->update([
+                        'status' => 0
+                    ]);
+                }
+            });
+
+            return response()->json([
+                'message' => 'Jenis sampah berhasil dinonaktifkan.'
+            ]);
+
+        } catch (\Illuminate\Database\QueryException $e) {
+
+            return response()->json([
+                'message' => 'Jenis sampah gagal dinonaktifkan.'
+            ], 422);
         }
-
-        return response()->json([
-            'message' => 'Jenis sampah dan harga berhasil dihapus'
-        ]);
     }
 }

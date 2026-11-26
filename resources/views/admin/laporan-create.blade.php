@@ -247,6 +247,160 @@
                 width: 100%;
             }
         }
+
+        /* =========================================
+        DARK MODE - BUAT LAPORAN PENYERAHAN SIRAYA
+        ========================================= */
+
+        /* Background halaman */
+        html.dark-mode body {
+            background: #0b1b17 !important;
+            color: #e2e8f0 !important;
+        }
+
+        /* Header tetap di luar card */
+        html.dark-mode .header h1 {
+            color: #f1f5f9 !important;
+        }
+
+        html.dark-mode .header p {
+            color: #a8bbb3 !important;
+        }
+
+        /* Container tidak memiliki background sendiri */
+        html.dark-mode .laporan-container {
+            background: transparent !important;
+        }
+
+        /* Card informasi laporan */
+        html.dark-mode .form-card {
+            background: #132a25 !important;
+            border: 1px solid #29443d !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12) !important;
+        }
+
+        /* Judul bagian */
+        html.dark-mode .section-title {
+            color: #f1f5f9 !important;
+        }
+
+        /* Label dan input tanggal */
+        html.dark-mode .field label {
+            color: #c5d8d0 !important;
+        }
+
+        html.dark-mode .field input {
+            background: #0d211c !important;
+            color: #f1f5f9 !important;
+            border: 1px solid #34564b !important;
+            color-scheme: dark;
+        }
+
+        html.dark-mode .field input:focus {
+            border-color: #2dd4a0 !important;
+            box-shadow: 0 0 0 3px rgba(45, 212, 160, 0.12) !important;
+        }
+
+        /* Tabel */
+        html.dark-mode .jenis-table thead,
+        html.dark-mode .jenis-table th {
+            background: #1b352e !important;
+        }
+
+        html.dark-mode .jenis-table th {
+            color: #b6d0c5 !important;
+            border-bottom: 1px solid #315248 !important;
+        }
+
+        html.dark-mode .jenis-table td {
+            color: #e2e8f0 !important;
+            border-bottom: 1px solid #29443d !important;
+        }
+
+        /* Input berat dan harga */
+        html.dark-mode .jenis-table input {
+            background: #0d211c !important;
+            color: #f1f5f9 !important;
+            border: 1px solid #34564b !important;
+            color-scheme: dark;
+        }
+
+        html.dark-mode .jenis-table input:focus {
+            border-color: #2dd4a0 !important;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(45, 212, 160, 0.12) !important;
+        }
+
+        /* Berat dan subtotal */
+        html.dark-mode .berat-otomatis {
+            color: #c5d8d0 !important;
+        }
+
+        html.dark-mode .subtotal {
+            color: #34d399 !important;
+        }
+
+        /* Ringkasan total */
+        html.dark-mode .total-card {
+            background: #1b352e !important;
+            border: 1px solid #315248 !important;
+        }
+
+        html.dark-mode .total-row {
+            color: #c5d8d0 !important;
+        }
+
+        html.dark-mode .total-row:last-child {
+            color: #f1f5f9 !important;
+            border-top-color: #3a5a4e !important;
+        }
+
+        html.dark-mode .total-row strong {
+            color: #f1f5f9 !important;
+        }
+
+        /* Tombol */
+        html.dark-mode .btn-back {
+            background: #1b352e !important;
+            color: #d1e5dc !important;
+            border-color: #315248 !important;
+        }
+
+        html.dark-mode .btn-back:hover {
+            background: #285044 !important;
+            color: #ffffff !important;
+        }
+
+        html.dark-mode .btn-save {
+            background: #176b57 !important;
+            color: #ffffff !important;
+            border-color: #23866d !important;
+        }
+
+        html.dark-mode .btn-save:hover {
+            background: #21866d !important;
+        }
+
+        /* Kondisi kosong */
+        html.dark-mode .empty {
+            color: #a8bbb3 !important;
+        }
+
+        /* Pesan validasi */
+        html.dark-mode .error-message {
+            background: #3b2020 !important;
+            color: #fecaca !important;
+            border: 1px solid #7f3030 !important;
+        }
+
+        html.dark-mode .error-message strong {
+            color: #fee2e2 !important;
+        }
+
+        html.dark-mode .error-message li {
+            color: #fecaca !important;
+        }
+
     </style>
 </head>
 
@@ -255,15 +409,13 @@
     @include('layouts.sidebar-admin')
 
     <main class="laporan-main">
-
+        <div class="header">
+            <h1>Buat Laporan Penyerahan</h1>
+            <p>
+                Catat stok sampah yang akan diserahkan kepada Bank Sampah Induk.
+            </p>
+        </div>
         <div class="laporan-container">
-
-            <div class="header">
-                <h1>Buat Laporan Penyerahan</h1>
-                <p>
-                    Catat stok sampah yang akan diserahkan kepada Bank Sampah Induk.
-                </p>
-            </div>
 
             <form action="{{ route('admin.laporan.store') }}" method="POST">
 
@@ -338,7 +490,7 @@
                                         </td>
 
                                         <td class="berat-otomatis">
-                                            {{ number_format($jenis->berat_otomatis, 3, ',', '.') }}
+                                            {{ rtrim(rtrim(number_format($jenis->berat_otomatis, 3, ',', '.'), '0'), ',') }}
 
                                             <input
                                                 type="hidden"
@@ -352,7 +504,7 @@
                                                 type="number"
                                                 class="input-berat"
                                                 name="items[{{ $index }}][berat_kg]"
-                                                value="{{ old("items.$index.berat_kg", $jenis->berat_otomatis) }}"
+                                                value="{{ old("items.$index.berat_kg", rtrim(rtrim(number_format($jenis->berat_otomatis, 3, '.', ''), '0'), '.')) }}"
                                                 min="0"
                                                 step="0.001"
                                                 required
@@ -364,10 +516,9 @@
                                                 type="number"
                                                 class="input-harga"
                                                 name="items[{{ $index }}][harga_per_kg]"
-                                                value="{{ old("items.$index.harga_per_kg", 0) }}"
+                                                value="{{ old("items.$index.harga_per_kg", '') }}"
                                                 min="0"
                                                 step="0.01"
-                                                required
                                             >
                                         </td>
 
@@ -444,6 +595,13 @@
             });
         }
 
+        // Format berat tanpa angka nol yang tidak diperlukan
+        function formatBerat(angka) {
+            return Number(angka).toLocaleString('id-ID', {
+                maximumFractionDigits: 3
+            });
+        }
+
         function hitungTotal() {
 
             let totalBerat = 0;
@@ -471,19 +629,23 @@
 
             });
 
+            // Total berat
             document.getElementById('total-berat').textContent =
-                formatAngka(totalBerat, 3) + ' Kg';
+                formatBerat(totalBerat) + ' Kg';
 
+            // Total nominal
             document.getElementById('total-nominal').textContent =
                 'Rp ' + formatAngka(totalNominal);
 
         }
 
+        // Hitung ulang ketika berat atau harga berubah
         document.querySelectorAll('.input-berat, .input-harga')
             .forEach(input => {
                 input.addEventListener('input', hitungTotal);
             });
 
+        // Hitung saat halaman pertama kali dibuka
         hitungTotal();
     </script>
 

@@ -25,15 +25,45 @@ class JenisSampahController extends Controller
             'nama_sampah.required' => 'Nama sampah wajib diisi.',
         ]);
 
+        // Cek apakah nama sampah sudah pernah terdaftar
+        $jenisSampah = JenisSampah::where(
+            'nama_sampah',
+            $request->nama_sampah
+        )->first();
+
+        // Jika ditemukan dan statusnya nonaktif, aktifkan kembali
+        if ($jenisSampah) {
+
+            if ($jenisSampah->status == 0) {
+                $jenisSampah->update([
+                    'status' => 1
+                ]);
+
+                return response()->json([
+                    'message' => 'Jenis sampah berhasil diaktifkan kembali.',
+                    'data' => $jenisSampah
+                ], 200);
+            }
+
+            // Jika sudah aktif, tolak pendaftaran
+            return response()->json([
+                'message' => 'Jenis sampah sudah terdaftar.'
+            ], 422);
+        }
+
+        // Jika belum pernah terdaftar, buat data baru
         $data = JenisSampah::create([
             'nama_sampah' => $request->nama_sampah,
+            'status' => 1
         ]);
 
         return response()->json([
-            'message' => 'Jenis sampah berhasil ditambahkan',
+            'message' => 'Jenis sampah berhasil ditambahkan.',
             'data' => $data
         ], 201);
     }
+
+    
 
     public function storeWithHarga(Request $request)
     {
@@ -46,38 +76,47 @@ class JenisSampahController extends Controller
             [
                 'nama_sampah.required' => 'Nama sampah wajib diisi.',
                 'nama_sampah.regex' => 'Nama sampah hanya boleh berisi huruf, angka, spasi, underscore (_) dan tanda kurung ().',
-
                 'harga_per_gram.required' => 'Harga per gram wajib diisi.',
                 'harga_per_gram.numeric' => 'Harga per gram harus berupa angka.',
                 'harga_per_gram.min' => 'Harga per gram harus lebih dari Rp0.',
                 'harga_per_gram.max' => 'Harga per gram tidak boleh lebih dari Rp100.000.',
-
                 'status.required' => 'Status wajib dipilih.',
                 'status.boolean' => 'Status harus berupa Aktif atau Nonaktif.',
             ]
         );
 
-        // Cek apakah nama jenis sampah sudah ada
-        $sudahAda = JenisSampah::whereRaw(
-            'LOWER(nama_sampah) = ?',
-            [strtolower($request->nama_sampah)]
-        )->exists();
-
-        if ($sudahAda) {
-            return response()->json([
-                'message' => 'Jenis sampah sudah tersedia.'
-            ], 422);
-        }
-
         return DB::transaction(function () use ($request) {
 
-            // Simpan jenis sampah baru
-            $jenisSampah = JenisSampah::create([
-                'nama_sampah' => $request->nama_sampah,
-                'status' => $request->status,
-            ]);
+            // Cari jenis sampah berdasarkan nama, termasuk yang nonaktif
+            $jenisSampah = JenisSampah::whereRaw(
+                'LOWER(nama_sampah) = ?',
+                [strtolower(trim($request->nama_sampah))]
+            )->first();
 
-            // Simpan harga per gram
+            if ($jenisSampah) {
+
+                // Tolak jika jenis sampah masih aktif
+                if ($jenisSampah->status == 1) {
+                    return response()->json([
+                        'message' => 'Jenis sampah sudah tersedia.'
+                    ], 422);
+                }
+
+                // Aktifkan kembali jenis sampah lama
+                $jenisSampah->update([
+                    'status' => $request->status,
+                ]);
+
+            } else {
+
+                // Buat jenis sampah baru
+                $jenisSampah = JenisSampah::create([
+                    'nama_sampah' => trim($request->nama_sampah),
+                    'status' => $request->status,
+                ]);
+            }
+
+            // Buat harga baru
             $hargaSampah = HargaSampah::create([
                 'id_jenis_sampah' => $jenisSampah->id_jenis_sampah,
                 'harga_per_gram' => $request->harga_per_gram,
@@ -86,7 +125,7 @@ class JenisSampahController extends Controller
             ]);
 
             return response()->json([
-                'message' => 'Jenis sampah berhasil ditambahkan',
+                'message' => 'Jenis sampah berhasil ditambahkan.',
                 'data' => [
                     'jenis_sampah' => $jenisSampah,
                     'harga_sampah' => $hargaSampah,
@@ -94,7 +133,6 @@ class JenisSampahController extends Controller
             ], 201);
         });
     }
-
     public function update(Request $request, $id)
     {
         $request->validate(
@@ -166,18 +204,33 @@ class JenisSampahController extends Controller
 
     public function destroy($id)
     {
-        $jenisSampah = JenisSampah::findOrFail($id);
+        try {
+            DB::transaction(function () use ($id) {
 
-        if ($jenisSampah->harga()->exists()) {
+                $harga = HargaSampah::findOrFail($id);
+
+                $jenisSampah = $harga->jenisSampah;
+
+                // Hapus data harga
+                $harga->delete();
+
+                // Nonaktifkan jenis sampah
+                if ($jenisSampah) {
+                    $jenisSampah->update([
+                        'status' => 0
+                    ]);
+                }
+            });
+
             return response()->json([
-                'message' => 'Jenis sampah tidak bisa dihapus karena masih memiliki data harga'
+                'message' => 'Jenis sampah berhasil dinonaktifkan.'
+            ]);
+
+        } catch (\Illuminate\Database\QueryException $e) {
+
+            return response()->json([
+                'message' => 'Jenis sampah gagal dinonaktifkan.'
             ], 422);
         }
-
-        $jenisSampah->delete();
-
-        return response()->json([
-            'message' => 'Jenis sampah berhasil dihapus'
-        ]);
     }
 }

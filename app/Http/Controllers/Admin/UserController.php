@@ -122,6 +122,7 @@ class UserController extends Controller
                 'string',
                 'email',
                 'max:255',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
                 'unique:users,email',
             ],
             'password' => [
@@ -134,7 +135,9 @@ class UserController extends Controller
                 'required',
                 'in:admin,petugas,nasabah',
             ],
-        ]);
+            ], [
+                'email.regex' => 'Email harus menggunakan domain @gmail.com.',
+            ]);
 
         DB::transaction(function () use ($validated) {
             $user = User::create([

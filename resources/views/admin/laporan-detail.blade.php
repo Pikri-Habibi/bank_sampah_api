@@ -278,6 +278,518 @@
                 width: 100%;
             }
         }
+
+        /* =========================================================
+        DARK MODE - DETAIL LAPORAN PENYERAHAN
+        ========================================================= */
+
+        /* Background halaman */
+        html.dark-mode body {
+            background: #0b1b17;
+            color: #e2e8f0;
+        }
+
+        /* Header halaman */
+        html.dark-mode .header h1 {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .header p {
+            color: #a8bbb3;
+        }
+
+        /* Card */
+        html.dark-mode .card {
+            background: #132a25;
+            border: 1px solid #29443d;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Judul card */
+        html.dark-mode .card-title {
+            color: #f1f5f9;
+        }
+
+        /* Informasi laporan */
+        html.dark-mode .info-label {
+            color: #9fb5ac;
+        }
+
+        html.dark-mode .info-value {
+            color: #e2e8f0;
+        }
+
+        /* Status laporan */
+        html.dark-mode .status-draft {
+            color: #fcd34d;
+            background: #493817;
+        }
+
+        html.dark-mode .status-siap {
+            color: #93c5fd;
+            background: #193b5b;
+        }
+
+        html.dark-mode .status-selesai {
+            color: #86efac;
+            background: #16432e;
+        }
+
+        /* Tabel */
+        html.dark-mode thead {
+            background: #1b352e;
+        }
+
+        html.dark-mode th {
+            color: #c5d8d0;
+            border-bottom-color: #355248;
+        }
+
+        html.dark-mode td {
+            color: #d5e3dc;
+            border-bottom-color: #29443d;
+        }
+
+        html.dark-mode tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Nominal */
+        html.dark-mode .nominal {
+            color: #6ee7b7;
+        }
+
+        /* Kotak total */
+        html.dark-mode .total-content {
+            background: #1b352e;
+            border: 1px solid #355248;
+        }
+
+        html.dark-mode .total-row {
+            color: #d5e3dc;
+        }
+
+        html.dark-mode .total-row strong {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .total-row:last-child {
+            color: #6ee7b7;
+            border-top-color: #456458;
+        }
+
+        /* Tombol kembali */
+        html.dark-mode .btn-back {
+            color: #d5e3dc;
+            background: #1b352e;
+            border-color: #456458;
+        }
+
+        html.dark-mode .btn-back:hover {
+            background: #285044;
+        }
+
+        /* Tombol edit */
+        html.dark-mode .btn-edit {
+            color: #ffffff;
+            background: #176b57;
+        }
+
+        html.dark-mode .btn-edit:hover {
+            background: #21866d;
+        }
+
+        /* Tombol export Excel */
+        html.dark-mode .btn-excel {
+            color: #6ee7b7;
+            background: #132a25;
+            border-color: #21866d;
+        }
+
+        html.dark-mode .btn-excel:hover {
+            background: #1b4035;
+        }
+
+        /* Tombol cetak */
+        html.dark-mode .btn-print {
+            color: #93c5fd;
+            background: #132a25;
+            border-color: #3975a8;
+        }
+
+        html.dark-mode .btn-print:hover {
+            background: #1b354b;
+        }
+
+        /* Tombol siap diserahkan */
+        html.dark-mode .btn-ready {
+            color: #ffffff;
+            background: #245f91;
+        }
+
+        html.dark-mode .btn-ready:hover {
+            background: #3078b0;
+        }
+
+        /* Tombol sudah diserahkan */
+        html.dark-mode .btn-done {
+            color: #ffffff;
+            background: #176b45;
+        }
+
+        html.dark-mode .btn-done:hover {
+            background: #21865a;
+        }
+
+        /* Tombol hapus */
+        html.dark-mode .btn-delete {
+            color: #fca5a5;
+            background: #132a25;
+            border-color: #8f3939;
+        }
+
+        html.dark-mode .btn-delete:hover {
+            background: #482323;
+        }
+
+        /* Alert sukses */
+        html.dark-mode .alert {
+            color: #86efac;
+            background: #16432e;
+            border: 1px solid #286344;
+        }
+
+        /* Form tombol aksi */
+        .actions form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+        /* Responsif tombol aksi */
+        @media (max-width: 650px) {
+            .actions form {
+                width: 100%;
+            }
+
+            .actions form .btn {
+                width: 100%;
+            }
+        }
+
+        /* =====================================================
+        DELETE MODAL - DETAIL LAPORAN
+        ===================================================== */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            position: relative;
+            animation: slideUp 0.25s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .delete-modal-content {
+            text-align: center;
+        }
+
+        .delete-icon {
+            width: 56px;
+            height: 56px;
+            background-color: #fee2e2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .delete-icon i {
+            font-size: 26px;
+            color: #dc2626;
+        }
+
+        .delete-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #111827;
+            margin: 0 0 8px;
+        }
+
+        .delete-message {
+            font-size: 14px;
+            color: #6b7280;
+            margin: 0 0 20px;
+            line-height: 1.6;
+        }
+
+        .delete-message strong {
+            color: #111827;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .btn-cancel {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-cancel:hover {
+            background-color: #e5e7eb;
+        }
+
+        .btn-danger {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
+
+        /* DARK MODE */
+        html.dark-mode .modal-content {
+            background: #142421;
+            border: 1px solid #29443d;
+        }
+
+        html.dark-mode .delete-title,
+        html.dark-mode .delete-message strong {
+            color: #eef6f4;
+        }
+
+        html.dark-mode .delete-message {
+            color: #a9bdb7;
+        }
+
+        html.dark-mode .delete-icon {
+            background: #482323;
+        }
+
+        html.dark-mode .delete-icon i {
+            color: #f87171;
+        }
+
+        html.dark-mode .btn-cancel {
+            background: #263a35;
+            color: #e4efec;
+        }
+
+        html.dark-mode .btn-cancel:hover {
+            background: #344e46;
+        }
+
+        html.dark-mode .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        html.dark-mode .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        /* =====================================================
+        MODAL SIAP DISERAHKAN
+        ===================================================== */
+
+        .siap-modal-content {
+            text-align: center;
+        }
+
+        .siap-icon {
+            width: 56px;
+            height: 56px;
+            background: #dbeafe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .siap-icon i {
+            font-size: 26px;
+            color: #2563eb;
+        }
+
+        .siap-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #111827;
+            margin: 0 0 8px;
+        }
+
+        .siap-message {
+            font-size: 14px;
+            color: #6b7280;
+            margin: 0 0 20px;
+            line-height: 1.6;
+        }
+
+        .siap-message strong {
+            color: #111827;
+        }
+
+        .btn-confirm-ready {
+            background: #23619a;
+            color: white;
+        }
+
+        .btn-confirm-ready:hover {
+            background: #1d4f7d;
+        }
+
+        /* DARK MODE */
+        html.dark-mode .siap-icon {
+            background: #193b5b;
+        }
+
+        html.dark-mode .siap-icon i {
+            color: #93c5fd;
+        }
+
+        html.dark-mode .siap-title,
+        html.dark-mode .siap-message strong {
+            color: #eef6f4;
+        }
+
+        html.dark-mode .siap-message {
+            color: #a9bdb7;
+        }
+
+        html.dark-mode .btn-confirm-ready {
+            background: #245f91;
+            color: white;
+        }
+
+        html.dark-mode .btn-confirm-ready:hover {
+            background: #3078b0;
+        }
+
+        /* =====================================================
+        MODAL SUDAH DISERAHKAN
+        ===================================================== */
+
+        .sudah-modal-content {
+            text-align: center;
+        }
+
+        .sudah-icon {
+            width: 56px;
+            height: 56px;
+            background: #dcfce7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .sudah-icon i {
+            font-size: 26px;
+            color: #16a34a;
+        }
+
+        .sudah-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #111827;
+            margin: 0 0 8px;
+        }
+
+        .sudah-message {
+            font-size: 14px;
+            color: #6b7280;
+            margin: 0 0 20px;
+            line-height: 1.6;
+        }
+
+        .sudah-message strong {
+            color: #111827;
+        }
+
+        .btn-confirm-done {
+            background: #167346;
+            color: white;
+        }
+
+        .btn-confirm-done:hover {
+            background: #125c38;
+        }
+
+        /* DARK MODE */
+        html.dark-mode .sudah-icon {
+            background: #16432e;
+        }
+
+        html.dark-mode .sudah-icon i {
+            color: #86efac;
+        }
+
+        html.dark-mode .sudah-title,
+        html.dark-mode .sudah-message strong {
+            color: #eef6f4;
+        }
+
+        html.dark-mode .sudah-message {
+            color: #a9bdb7;
+        }
+
+        html.dark-mode .btn-confirm-done {
+            background: #176b45;
+            color: white;
+        }
+
+        html.dark-mode .btn-confirm-done:hover {
+            background: #21865a;
+        }
     </style>
 </head>
 
@@ -287,14 +799,14 @@
 
     <main class="main">
 
-        <div class="container">
-
-            <div class="header">
-                <div>
-                    <h1>Detail Laporan Penyerahan</h1>
-                    <p>Rincian stok sampah untuk Bank Sampah Induk.</p>
-                </div>
+        <div class="header">
+            <div>
+                <h1>Detail Laporan Penyerahan</h1>
+                <p>Rincian stok sampah untuk Bank Sampah Induk.</p>
             </div>
+        </div>
+
+        <div class="container">
 
             @if(session('success'))
                 <div class="alert">
@@ -389,7 +901,7 @@
                                     </td>
 
                                     <td>
-                                        {{ number_format($detail->berat_kg, 3, ',', '.') }}
+                                        {{ rtrim(rtrim(number_format($detail->berat_kg, 3, ',', '.'), '0'), ',') }}
                                     </td>
 
                                     <td>
@@ -428,7 +940,7 @@
                             <span>Total Berat</span>
 
                             <strong>
-                                {{ number_format($totalBerat, 3, ',', '.') }} Kg
+                                {{ rtrim(rtrim(number_format($totalBerat, 3, ',', '.'), '0'), ',') }} Kg
                             </strong>
                         </div>
 
@@ -468,23 +980,27 @@
                         </a>
 
                         <form
+                            id="formHapusLaporan"
                             action="{{ route('admin.laporan.destroy', $laporan->id_laporan) }}"
                             method="POST"
-                            onsubmit="return confirm('Yakin ingin menghapus Draft laporan ini?')"
                         >
                             @csrf
                             @method('DELETE')
 
-                            <button type="submit" class="btn btn-delete">
+                            <button
+                                type="button"
+                                class="btn btn-delete"
+                                onclick="konfirmasiHapusLaporan()"
+                            >
                                 <i class="fa-solid fa-trash"></i>
                                 Hapus
                             </button>
                         </form>
 
                         <form
+                            id="formSiapDiserahkan"
                             action="{{ route('admin.laporan.status', $laporan->id_laporan) }}"
                             method="POST"
-                            onsubmit="return confirm('Laporan akan dikunci dan setoran yang memenuhi syarat akan dialokasikan. Lanjutkan?')"
                         >
                             @csrf
                             @method('PATCH')
@@ -495,7 +1011,11 @@
                                 value="siap_diserahkan"
                             >
 
-                            <button type="submit" class="btn btn-ready">
+                            <button
+                                type="button"
+                                class="btn btn-ready"
+                                onclick="konfirmasiSiapDiserahkan()"
+                            >
                                 <i class="fa-solid fa-box"></i>
                                 Siap Diserahkan
                             </button>
@@ -504,9 +1024,9 @@
                     @elseif($laporan->status === 'siap_diserahkan')
 
                         <form
+                            id="formSudahDiserahkan"
                             action="{{ route('admin.laporan.status', $laporan->id_laporan) }}"
                             method="POST"
-                            onsubmit="return confirm('Apakah sampah dalam laporan ini benar-benar sudah diserahkan ke Bank Sampah Induk?')"
                         >
                             @csrf
                             @method('PATCH')
@@ -517,7 +1037,11 @@
                                 value="sudah_diserahkan"
                             >
 
-                            <button type="submit" class="btn btn-done">
+                            <button
+                                type="button"
+                                class="btn btn-done"
+                                onclick="konfirmasiSudahDiserahkan()"
+                            >
                                 <i class="fa-solid fa-circle-check"></i>
                                 Sudah Diserahkan
                             </button>
@@ -549,6 +1073,210 @@
         </div>
 
     </main>
+    <!-- DELETE MODAL LAPORAN -->
+    <div id="deleteLaporanModal" class="modal">
 
+        <div class="modal-content delete-modal-content">
+
+            <div class="delete-icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+
+            <h3 class="delete-title">
+                Hapus Laporan
+            </h3>
+
+            <p class="delete-message">
+                Apakah Anda yakin ingin menghapus
+                <strong>Laporan #{{ $laporan->id_laporan }}</strong>?
+                Tindakan ini tidak dapat dibatalkan.
+            </p>
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="btn btn-cancel"
+                    onclick="tutupPopupHapus()"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-danger"
+                    onclick="prosesHapusLaporan()"
+                >
+                    Ya, Hapus
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL SIAP DISERAHKAN -->
+    <div id="siapDiserahkanModal" class="modal">
+
+        <div class="modal-content siap-modal-content">
+
+            <div class="siap-icon">
+                <i class="fa-solid fa-box"></i>
+            </div>
+
+            <h3 class="siap-title">
+                Siap Diserahkan
+            </h3>
+
+            <p class="siap-message">
+                Apakah Anda yakin ingin mengubah
+                <strong>Laporan #{{ $laporan->id_laporan }}</strong>
+                menjadi siap diserahkan?
+                <br><br>
+                Laporan akan dikunci dan setoran yang memenuhi syarat akan dialokasikan.
+            </p>
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="btn btn-cancel"
+                    onclick="tutupPopupSiapDiserahkan()"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-confirm-ready"
+                    onclick="prosesSiapDiserahkan()"
+                >
+                    Ya, Lanjutkan
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL SUDAH DISERAHKAN -->
+    <div id="sudahDiserahkanModal" class="modal">
+
+        <div class="modal-content sudah-modal-content">
+
+            <div class="sudah-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+
+            <h3 class="sudah-title">
+                Konfirmasi Penyerahan
+            </h3>
+
+            <p class="sudah-message">
+                Apakah Anda yakin bahwa
+                <strong>Laporan #{{ $laporan->id_laporan }}</strong>
+                benar-benar sudah diserahkan ke Bank Sampah Induk?
+                <br><br>
+                Setelah dikonfirmasi, status laporan akan berubah menjadi
+                <strong>Sudah Diserahkan</strong>.
+            </p>
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="btn btn-cancel"
+                    onclick="tutupPopupSudahDiserahkan()"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-confirm-done"
+                    onclick="prosesSudahDiserahkan()"
+                >
+                    Ya, Sudah Diserahkan
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+    <script>
+        function konfirmasiHapusLaporan() {
+            document
+                .getElementById('deleteLaporanModal')
+                .classList.add('active');
+        }
+
+        function tutupPopupHapus() {
+            document
+                .getElementById('deleteLaporanModal')
+                .classList.remove('active');
+        }
+
+        function prosesHapusLaporan() {
+            document
+                .getElementById('formHapusLaporan')
+                .submit();
+        }
+
+        window.addEventListener('click', function(event) {
+            const modalHapus = document.getElementById('deleteLaporanModal');
+            const modalSiap = document.getElementById('siapDiserahkanModal');
+            const modalSudah = document.getElementById('sudahDiserahkanModal');
+
+            if (event.target === modalHapus) {
+                tutupPopupHapus();
+            }
+
+            if (event.target === modalSiap) {
+                tutupPopupSiapDiserahkan();
+            }
+
+            if (event.target === modalSudah) {
+                tutupPopupSudahDiserahkan();
+            }
+        });
+
+        function konfirmasiSiapDiserahkan() {
+            document
+                .getElementById('siapDiserahkanModal')
+                .classList.add('active');
+        }
+
+        function tutupPopupSiapDiserahkan() {
+            document
+                .getElementById('siapDiserahkanModal')
+                .classList.remove('active');
+        }
+
+        function prosesSiapDiserahkan() {
+            document
+                .getElementById('formSiapDiserahkan')
+                .submit();
+        }
+
+        function konfirmasiSudahDiserahkan() {
+            document
+                .getElementById('sudahDiserahkanModal')
+                .classList.add('active');
+        }
+
+        function tutupPopupSudahDiserahkan() {
+            document
+                .getElementById('sudahDiserahkanModal')
+                .classList.remove('active');
+        }
+
+        function prosesSudahDiserahkan() {
+            document
+                .getElementById('formSudahDiserahkan')
+                .submit();
+        }
+    </script>
 </body>
 </html>

@@ -44,14 +44,21 @@ class AccountSettingController extends Controller
         $validated = $request->validate([
             'email' => [
                 'required',
+                'string',
                 'email',
                 'max:255',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
                 'unique:users,email,' . $user->id,
             ],
             'current_password' => [
                 'required',
                 'string',
             ],
+        ], [
+            'email.required' => 'Email baru wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Email harus menggunakan domain @gmail.com.',
+            'email.unique' => 'Email tersebut sudah digunakan.',
         ]);
 
         if (!Hash::check($validated['current_password'], $user->password)) {
