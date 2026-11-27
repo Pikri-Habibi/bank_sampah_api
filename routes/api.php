@@ -333,6 +333,23 @@ Route::middleware(['auth:sanctum', 'role:petugas'])->group(function () {
         'proses'
     ]);
 
+    // --------------------------------------------------
+    // PROFIL PETUGAS
+    // --------------------------------------------------
+
+    Route::get('/petugas/profil', [
+        PetugasApiController::class,
+        'profil'
+    ]);
+
+    Route::put('/petugas/profil', [
+        PetugasApiController::class,
+        'updateProfil'
+    ]);
+
+    Route::put('/petugas/email', [PetugasApiController::class, 'updateEmail']);
+    Route::put('/petugas/password', [PetugasApiController::class, 'updatePassword']);
+
 });
 
 
