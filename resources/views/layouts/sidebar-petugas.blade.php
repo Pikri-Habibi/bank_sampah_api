@@ -1,14 +1,23 @@
+
 {{-- Anti-flash: terapkan class dark-mode sebelum halaman dirender --}}
 <script>
-    if (localStorage.getItem('griya_ayu_theme') === 'dark') {
-        document.documentElement.classList.add('dark-mode');
-    }
+    @if (session('reset_theme'))
+        // Login baru: mulai dengan mode terang.
+        localStorage.setItem('griya_ayu_theme', 'light');
+        document.documentElement.classList.remove('dark-mode');
+    @else
+        // Perpindahan halaman: pertahankan tema sebelumnya.
+        if (localStorage.getItem('griya_ayu_theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    @endif
 </script>
 
 <style>
     /* =====================================================
        SIDEBAR PETUGAS
     ===================================================== */
+
     .sidebar {
         width: 230px;
         min-height: 100vh;
@@ -27,6 +36,7 @@
     }
 
     /* LOGO */
+
     .brand-icon {
         width: 45px;
         height: 45px;
@@ -62,6 +72,8 @@
         margin: 2px 0 0;
         font-size: 14px;
     }
+
+    /* MENU */
 
     .menu-title {
         margin-top: 0;
@@ -105,7 +117,8 @@
         font-size: 14px;
     }
 
-    /* TOMBOL MODE GELAP DI SIDEBAR */
+    /* TOMBOL MODE GELAP */
+
     .theme-toggle-btn {
         width: 100%;
         display: flex;
@@ -120,7 +133,10 @@
         font-size: 13px;
         font-family: inherit;
         cursor: pointer;
-        transition: background-color 0.25s ease, transform 0.2s ease, border-color 0.25s ease;
+        transition:
+            background-color 0.25s ease,
+            transform 0.2s ease,
+            border-color 0.25s ease;
     }
 
     .theme-toggle-btn:hover {
@@ -137,16 +153,18 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: transform 0.95s cubic-bezier(0.34, 1.56, 0.64, 1);
+        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .theme-toggle-btn.spinning .theme-icon-wrap {
-        transform: rotate(360deg);
+        transform: rotate(180deg);
     }
+
+    /* BAGIAN BAWAH SIDEBAR */
 
     .sidebar-bottom {
         margin-top: auto;
-        border-top: 1px solid rgba(255,255,255,.15);
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
         padding-top: 16px;
     }
 
@@ -189,8 +207,9 @@
     }
 
     /* =====================================================
-       ANIMASI TRANSISI MODE GELAP (HALUS TANPA CEKET)
+       ANIMASI TEMA
     ===================================================== */
+
     body.theme-animating,
     body.theme-animating .sidebar,
     body.theme-animating .card,
@@ -219,11 +238,13 @@
     body.theme-animating span,
     body.theme-animating div {
         transition:
-            background-color 0.95s ease-in-out,
-            color 0.95s ease-in-out,
-            border-color 0.95s ease-in-out,
-            box-shadow 0.95s ease-in-out !important;
+            background-color 0.45s ease,
+            color 0.45s ease,
+            border-color 0.45s ease,
+            box-shadow 0.45s ease !important;
     }
+
+    /* Lapisan swipe transparan */
 
     .theme-wave-overlay {
         position: fixed;
@@ -231,31 +252,54 @@
         pointer-events: none;
         z-index: 9998;
         opacity: 0;
-        will-change: clip-path, opacity;
+        transform: translateX(-100%);
+        background: linear-gradient(
+            90deg,
+            transparent 0%,
+            var(--swipe-color, rgba(13, 23, 21, 0.10)) 35%,
+            var(--swipe-color, rgba(13, 23, 21, 0.10)) 65%,
+            transparent 100%
+        );
+        will-change: transform, opacity;
     }
 
     .theme-wave-overlay.active {
-        animation: themeRadialSweep 1.05s ease-out forwards;
+        animation: horizontalSwipe 0.75s
+            cubic-bezier(0.76, 0, 0.24, 1) forwards;
     }
 
-    @keyframes themeRadialSweep {
+    @keyframes horizontalSwipe {
         0% {
-            opacity: 0.4;
-            clip-path: circle(0% at var(--wave-x, 115px) var(--wave-y, 85%));
+            opacity: 0;
+            transform: translateX(-100%);
         }
-        60% {
-            opacity: 0.18;
-            clip-path: circle(145% at var(--wave-x, 115px) var(--wave-y, 85%));
+
+        8% {
+            opacity: 1;
         }
+
         100% {
             opacity: 0;
-            clip-path: circle(150% at var(--wave-x, 115px) var(--wave-y, 85%));
+            transform: translateX(100%);
+        }
+    }
+
+    /* Aksesibilitas */
+
+    @media (prefers-reduced-motion: reduce) {
+        .theme-wave-overlay,
+        .theme-icon-wrap,
+        body.theme-animating,
+        body.theme-animating * {
+            animation: none !important;
+            transition: none !important;
         }
     }
 
     /* =====================================================
-       TEMA MODE GELAP (GLOBAL SELURUH HALAMAN PETUGAS)
+       TEMA MODE GELAP GLOBAL
     ===================================================== */
+
     html.dark-mode body {
         background: #0d1715 !important;
         color: #e4efec !important;
@@ -274,7 +318,8 @@
         background: #144439 !important;
     }
 
-    /* Header & Judul */
+    /* Header dan judul */
+
     html.dark-mode .page-header h1,
     html.dark-mode .card-title,
     html.dark-mode .panel-title,
@@ -300,7 +345,8 @@
         color: #93aba4 !important;
     }
 
-    /* Card, Panel, Table Card, Filter, Modal */
+    /* Card, panel, tabel, filter, modal */
+
     html.dark-mode .card,
     html.dark-mode .panel,
     html.dark-mode .table-card,
@@ -330,6 +376,7 @@
     }
 
     /* Tabel */
+
     html.dark-mode thead {
         background: #182b27 !important;
     }
@@ -349,7 +396,8 @@
         border-color: #1f3631 !important;
     }
 
-    /* Fallback global untuk elemen tabel/komponen yang belum memiliki class dark */
+    /* Fallback global */
+
     html.dark-mode .main,
     html.dark-mode .content,
     html.dark-mode .container,
@@ -406,7 +454,8 @@
         border-color: #223b35 !important;
     }
 
-    /* Input & Select */
+    /* Input dan select */
+
     html.dark-mode input,
     html.dark-mode select,
     html.dark-mode textarea {
@@ -424,7 +473,8 @@
         color: #d6e6e2 !important;
     }
 
-    /* Pagination & Tombol Sekunder */
+    /* Pagination dan tombol sekunder */
+
     html.dark-mode .page-btn {
         background: #142421 !important;
         border-color: #26423b !important;
@@ -451,8 +501,9 @@
     }
 
     /* =====================================================
-       RESPONSIVE SIDEBAR PETUGAS
+       RESPONSIVE SIDEBAR
     ===================================================== */
+
     @media (max-width: 768px) {
 
         .sidebar {
@@ -466,6 +517,7 @@
         }
 
         /* Header */
+
         .sidebar-header {
             justify-content: center;
             gap: 0;
@@ -484,6 +536,7 @@
         }
 
         /* Menu */
+
         .sidebar-menu {
             width: 100%;
         }
@@ -512,7 +565,24 @@
             font-size: 14px;
         }
 
-        /* Tombol mode gelap mode mobile (ikon saja) */
+        /* Download aplikasi */
+
+        .app-download-link {
+            width: 44px;
+            box-sizing: border-box;
+            justify-content: center;
+            padding: 12px;
+            gap: 0;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .app-download-link > span:not(.menu-icon) {
+            display: none;
+        }
+
+        /* Tombol mode gelap */
+
         .theme-toggle-btn {
             width: 44px;
             justify-content: center;
@@ -525,7 +595,8 @@
             display: none;
         }
 
-        /* User dan Logout */
+        /* User dan logout */
+
         .sidebar-bottom {
             width: 100%;
         }
@@ -550,6 +621,7 @@
         }
 
         /* Konten halaman */
+
         .sidebar ~ .main,
         .sidebar ~ main {
             margin-left: 64px !important;
@@ -559,30 +631,18 @@
     }
 
     /* =====================================================
-       ANIMASI MASUK HALAMAN (CEPAT & RESPONSIF - 0.4s)
+       ANIMASI MASUK HALAMAN
     ===================================================== */
+
     @keyframes pageFadeIn {
         0% {
             opacity: 0;
             transform: translateY(10px);
         }
+
         100% {
             opacity: 1;
             transform: translateY(0);
-        }
-        /* Tombol download aplikasi di sidebar mobile */
-        .app-download-link {
-            width: 44px;
-            box-sizing: border-box;
-            justify-content: center;
-            padding: 12px;
-            gap: 0;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .app-download-link > span:not(.menu-icon) {
-            display: none;
         }
     }
 
@@ -590,6 +650,7 @@
         0% {
             opacity: 0;
         }
+
         100% {
             opacity: 1;
         }
@@ -616,6 +677,10 @@
     }
 </style>
 
+
+{{-- =====================================================
+     SIDEBAR PETUGAS
+===================================================== --}}
 
 <aside class="sidebar">
 
@@ -720,8 +785,12 @@
             <span class="theme-text" id="themeLabel">Mode Gelap</span>
         </button>
 
-        <div class="user-info">
-
+        {{-- PROFIL PETUGAS --}}
+        <a
+            href="{{ route('petugas.profil') }}"
+            class="user-info"
+            style="text-decoration: none; color: inherit; cursor: pointer;"
+        >
             <div class="user-avatar">
                 {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
             </div>
@@ -730,11 +799,12 @@
                 <strong>{{ auth()->user()->name ?? 'Petugas' }}</strong>
                 <small>Petugas Pelayanan</small>
             </div>
+        </a>
 
-        </div>
-
+        {{-- LOGOUT --}}
         <form action="{{ route('logout') }}" method="POST">
             @csrf
+
             <button
                 type="submit"
                 class="logout-petugas"
@@ -758,8 +828,10 @@
 
 </aside>
 
+
 {{-- OVERLAY ANIMASI GELOMBANG SAAT GANTI TEMA --}}
 <div id="themeWaveOverlay" class="theme-wave-overlay"></div>
+
 
 <script>
     let themeTimeout = null;
@@ -792,49 +864,63 @@
             clearTimeout(themeTimeout);
         }
 
-        if (wave && event) {
-            const rect = btn.getBoundingClientRect();
-            const x = rect.left + rect.width / 2;
-            const y = rect.top + rect.height / 2;
+        // Atur warna swipe transparan
+        if (wave) {
+            wave.style.setProperty(
+                '--swipe-color',
+                willBeDark
+                    ? 'rgba(13, 23, 21, 0.10)'
+                    : 'rgba(255, 255, 255, 0.18)'
+            );
 
-            wave.style.setProperty('--wave-x', `${x}px`);
-            wave.style.setProperty('--wave-y', `${y}px`);
-            wave.style.background = willBeDark
-                ? 'rgba(13, 23, 21, 0.85)'
-                : 'rgba(244, 248, 247, 0.85)';
+            // Gelap: kiri ke kanan
+            // Terang: kanan ke kiri
+            wave.style.animationDirection = willBeDark
+                ? 'normal'
+                : 'reverse';
 
             wave.classList.remove('active');
             void wave.offsetWidth;
             wave.classList.add('active');
         }
 
+        // Aktifkan transisi warna
         body.classList.add('theme-animating');
 
+        // Animasi ikon
         if (btn) {
             btn.classList.remove('spinning');
             void btn.offsetWidth;
             btn.classList.add('spinning');
         }
 
-        requestAnimationFrame(() => {
-            if (willBeDark) {
-                html.classList.add('dark-mode');
-                localStorage.setItem('griya_ayu_theme', 'dark');
-            } else {
-                html.classList.remove('dark-mode');
-                localStorage.setItem('griya_ayu_theme', 'light');
-            }
+        // Ganti tema ketika swipe mencapai tengah
+        setTimeout(() => {
+            html.classList.toggle('dark-mode', willBeDark);
+
+            localStorage.setItem(
+                'griya_ayu_theme',
+                willBeDark ? 'dark' : 'light'
+            );
 
             syncThemeButtonUI();
-        });
+        }, 375);
 
+        // Bersihkan animasi
         themeTimeout = setTimeout(() => {
             body.classList.remove('theme-animating');
-            if (wave) wave.classList.remove('active');
-        }, 1050);
+
+            if (wave) {
+                wave.classList.remove('active');
+            }
+
+            if (btn) {
+                btn.classList.remove('spinning');
+            }
+        }, 800);
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener('DOMContentLoaded', () => {
         syncThemeButtonUI();
 
         const targets = [
@@ -863,7 +949,9 @@
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    el.style.transition = `opacity 0.4s ease-out ${delay}s, transform 0.4s ease-out ${delay}s`;
+                    el.style.transition =
+                        `opacity 0.4s ease-out ${delay}s, transform 0.4s ease-out ${delay}s`;
+
                     el.style.opacity = '1';
                     el.style.transform = 'translateY(0)';
 

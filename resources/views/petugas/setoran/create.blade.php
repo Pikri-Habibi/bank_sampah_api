@@ -477,6 +477,57 @@
             background: #e8f7f1;
             color: #246c59;
         }
+
+        /* =========================
+        TOM SELECT - DARK MODE
+        ========================= */
+
+        html.dark-mode .ts-wrapper.single .ts-control {
+            background: #0d1f1a;
+            border-color: #365449;
+            color: #e2e8f0;
+        }
+
+        html.dark-mode .ts-wrapper.single .ts-control > input {
+            color: #e2e8f0 !important;
+            caret-color: #4caf91;
+        }
+
+        html.dark-mode .ts-wrapper.single .ts-control > input::placeholder {
+            color: #91a69d;
+        }
+
+        html.dark-mode .ts-wrapper.single.focus .ts-control {
+            border-color: #4caf91;
+            box-shadow: 0 0 0 3px rgba(76, 175, 145, 0.12);
+        }
+
+        /* DROPDOWN */
+        html.dark-mode .ts-wrapper .ts-dropdown {
+            background: #142a24;
+            border-color: #365449;
+            color: #e2e8f0;
+        }
+
+        html.dark-mode .ts-wrapper .ts-dropdown .option {
+            color: #d1ddd7;
+            background: #142a24;
+        }
+
+        html.dark-mode .ts-wrapper .ts-dropdown .active {
+            background: #245746;
+            color: #ffffff;
+        }
+
+        html.dark-mode .ts-wrapper .ts-dropdown .selected {
+            background: #1b4033;
+            color: #ffffff;
+        }
+
+        /* HASIL PENCARIAN KOSONG */
+        html.dark-mode .ts-wrapper .ts-dropdown .no-results {
+            color: #a3b8b1;
+        }
     </style>
 </head>
 
@@ -707,12 +758,24 @@
         document.addEventListener('DOMContentLoaded', function () {
             new TomSelect('#nasabahSelect', {
                 create: false,
+
                 sortField: {
                     field: 'text',
                     direction: 'asc'
                 },
+
                 placeholder: 'Ketik nama nasabah untuk mencari...',
-                searchField: ['text']
+
+                searchField: ['text'],
+
+                onType: function (str) {
+                    const teksBersih = str.replace(/[^\p{L}\p{M}0-9\s.'’-]/gu, '');
+
+                    if (str !== teksBersih) {
+                        this.setTextboxValue(teksBersih);
+                        this.refreshOptions(false);
+                    }
+                }
             });
         });
 
@@ -735,7 +798,7 @@
                 return [
                     'id' => $jenis->id_jenis_sampah,
                     'nama' => $jenis->nama_sampah,
-                    'harga' => $harga ? (float) $harga->harga_per_gram : 0,
+                    'harga' => $harga ? (string) $harga->harga_per_gram : '0',
                 ];
             })->values()
         ) }};
@@ -752,7 +815,8 @@
             return new Intl.NumberFormat('id-ID', {
                 style: 'currency',
                 currency: 'IDR',
-                maximumFractionDigits: 0
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
             }).format(angka);
         }
 

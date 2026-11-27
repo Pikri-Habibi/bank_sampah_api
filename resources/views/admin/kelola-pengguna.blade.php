@@ -792,8 +792,9 @@
                         type="text"
                         id="searchInput"
                         placeholder="Cari pengguna..."
+                        maxlength="100"
                         onkeydown="blokirKarakterSearch(event)"
-                        oninput="this.value = this.value.replace(/[^A-Za-z0-9_()]/g, ''); searchTable()"
+                        oninput="validasiSearch(this)"
                     >
 
                 </div>
@@ -1038,7 +1039,10 @@
                         name="name"
                         class="form-input"
                         value="{{ old('name') }}"
+                        maxlength="100"
                         required
+                        onkeydown="blokirKarakterNama(event)"
+                        oninput="validasiNama(this)"
                     >
 
                 </div>
@@ -1056,7 +1060,10 @@
                         id="addPhone"
                         class="form-input"
                         maxlength="12"
+                        inputmode="numeric"
                         required
+                        onkeydown="blokirKarakterTelepon(event)"
+                        oninput="validasiTelepon(this)"
                     >
 
                 </div>
@@ -1071,9 +1078,14 @@
                     <input
                         type="email"
                         name="email"
+                        id="addEmail"
                         class="form-input"
                         value="{{ old('email') }}"
+                        maxlength="254"
+                        autocomplete="email"
                         required
+                        onkeydown="blokirKarakterEmail(event)"
+                        oninput="validasiEmail(this)"
                     >
 
                 </div>
@@ -1092,6 +1104,7 @@
                         required
                         minlength="8"
                         maxlength="50"
+                        autocomplete="new-password"
                     >
 
                 </div>
@@ -1210,7 +1223,10 @@
                         name="name"
                         id="editName"
                         class="form-input"
+                        maxlength="100"
                         required
+                        onkeydown="blokirKarakterNama(event)"
+                        oninput="validasiNama(this)"
                     >
 
                 </div>
@@ -1227,7 +1243,10 @@
                         id="editPhone"
                         class="form-input"
                         maxlength="20"
+                        inputmode="numeric"
                         required
+                        onkeydown="blokirKarakterTelepon(event)"
+                        oninput="validasiTelepon(this)"
                     >
 
                 </div>
@@ -1360,7 +1379,72 @@
     <!-- ================================================= -->
 
     <script>
+        /* ==========================================
+        VALIDASI INPUT PENGGUNA
+        ========================================== */
 
+        // Karakter nama yang diperbolehkan:
+        // Huruf, spasi, titik, apostrof, dan tanda hubung.
+
+        function blokirKarakterNama(event) {
+            const karakterDiizinkan = /^[A-Za-zÀ-ÿ\s.'-]$/;
+
+            if (
+                event.key.length === 1 &&
+                !karakterDiizinkan.test(event.key)
+            ) {
+                event.preventDefault();
+            }
+        }
+
+        function validasiNama(input) {
+            input.value = input.value.replace(
+                /[^A-Za-zÀ-ÿ\s.'-]/g,
+                ''
+            );
+        }
+
+
+        // Nomor telepon hanya boleh angka.
+
+        function blokirKarakterTelepon(event) {
+            const karakterDiizinkan = /^[0-9]$/;
+
+            if (
+                event.key.length === 1 &&
+                !karakterDiizinkan.test(event.key)
+            ) {
+                event.preventDefault();
+            }
+        }
+
+        function validasiTelepon(input) {
+            input.value = input.value.replace(
+                /[^0-9]/g,
+                ''
+            );
+        }
+
+        // Email hanya menerima huruf, angka, titik,
+        // underscore, tanda hubung, plus, dan @.
+
+        function blokirKarakterEmail(event) {
+            const karakterDiizinkan = /^[A-Za-z0-9._+@-]$/;
+
+            if (
+                event.key.length === 1 &&
+                !karakterDiizinkan.test(event.key)
+            ) {
+                event.preventDefault();
+            }
+        }
+
+        function validasiEmail(input) {
+            input.value = input.value.replace(
+                /[^A-Za-z0-9._+@-]/g,
+                ''
+            );
+        }
         /* ================= ADD MODAL ================= */
 
         function openAddModal() {
@@ -1479,7 +1563,7 @@
         }
 
         function blokirKarakterSearch(event) {
-            const karakterDiizinkan = /^[A-Za-z0-9_()]$/;
+            const karakterDiizinkan = /^[A-Za-z0-9 @._()-]$/;
 
             if (
                 event.key.length === 1 &&
@@ -1487,6 +1571,15 @@
             ) {
                 event.preventDefault();
             }
+        }
+
+        function validasiSearch(input) {
+            input.value = input.value.replace(
+                /[^A-Za-z0-9 @._()-]/g,
+                ''
+            );
+
+            searchTable();
         }
 
 

@@ -3,12 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Dashboard Petugas</title>
+
+    <title>Dashboard Petugas - SIRAYA</title>
+
     <style>
         * {
             box-sizing: border-box;
@@ -16,18 +20,19 @@
 
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
-            background: #f4f7fb;
+            background: #f3f6fa;
             margin: 0;
             padding: 0;
             color: #1f2937;
         }
 
+        /* ==============================
+           MAIN CONTENT
+        ============================== */
 
-
-        /* ===== MAIN CONTENT ===== */
         .main {
             margin-left: 230px;
-            padding: 32px 36px;
+            padding: 28px 32px;
             min-height: 100vh;
         }
 
@@ -35,513 +40,672 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
+            margin-bottom: 24px;
             gap: 16px;
         }
 
-        .topbar h2 {
+        .page-title h2 {
             margin: 0;
-            font-size: 24px;
-            color: #16715e;
+            font-size: 27px;
+            color: #1f2937;
+            font-weight: 700;
         }
 
-        .btn {
-            display: inline-block;
-            background: #0f766e;
-            color: white;
-            text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 8px;
+        .page-title p {
+            margin: 5px 0 0;
             font-size: 14px;
-            font-weight: 500;
+            color: #7b8794;
+        }
+
+        /* ==============================
+           NOTIFICATION
+        ============================== */
+
+        .notification-wrapper {
+            position: relative;
+        }
+
+        .notification-button {
+            position: relative;
+            width: 44px;
+            height: 44px;
             border: none;
+            border-radius: 12px;
+            background: white;
+            color: #16715e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
             cursor: pointer;
-            transition: background 0.2s ease, transform 0.1s ease;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            transition: 0.2s;
         }
 
-        .btn:hover {
-            background: #0b5e58;
+        .notification-button:hover {
+            background: #eaf5f1;
         }
 
-        .btn:active {
-            transform: scale(0.98);
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border-radius: 20px;
+            background: #e53935;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f3f6fa;
         }
 
-        .btn-secondary {
-            background: #2563eb;
+        .notification-dropdown {
+            position: absolute;
+            top: 52px;
+            right: 0;
+            width: 350px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
         }
 
-        .btn-secondary:hover {
-            background: #1d4ed8;
+        .notification-dropdown.show {
+            display: block;
         }
 
-        /* ===== ALERTS ===== */
+        .notification-header {
+            padding: 16px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #17332e;
+            border-bottom: 1px solid #edf1ef;
+        }
+
+        .notification-list {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 14px 18px;
+            border-bottom: 1px solid #edf1ef;
+            transition: background 0.2s;
+        }
+
+        .notification-item:hover {
+            background: #f7faf8;
+        }
+
+        .notification-item.unread {
+            background: #f0f8f5;
+        }
+
+        .notification-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #17332e;
+        }
+
+        .notification-message {
+            margin-top: 5px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #71847f;
+        }
+
+        .notification-time {
+            margin-top: 7px;
+            font-size: 10px;
+            color: #9aa9a5;
+        }
+
+        .notification-empty {
+            padding: 25px 17px;
+            text-align: center;
+            font-size: 12px;
+            color: #879691;
+        }
+
+        /* ==============================
+           ALERT
+        ============================== */
+
+        .alert-success,
+        .alert-error {
+            padding: 13px 17px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
         .alert-success {
             background: #dcfce7;
             color: #166534;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            border-left: 4px solid #22c55e;
+            border: 1px solid #bbf7d0;
         }
 
         .alert-error {
             background: #fee2e2;
             color: #991b1b;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            border-left: 4px solid #ef4444;
+            border: 1px solid #fecaca;
         }
 
-        /* ===== CARDS ===== */
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 18px;
-            margin-bottom: 28px;
+        /* ==============================
+           SECTION HEADING
+        ============================== */
+
+        .section-heading {
+            margin: 24px 0 13px;
         }
 
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            border-left: 4px solid #2c8069;
+        .section-heading h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #52615e;
         }
 
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
-        }
-
-        .card .label {
-            color: #6b7280;
+        .section-heading p {
+            margin: 4px 0 0;
             font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-weight: 600;
+            color: #879691;
         }
 
-        .card .value {
-            font-size: 26px;
-            font-weight: bold;
-            margin-top: 8px;
-            color: #16715e;
-        }
+        /* ==============================
+           SUMMARY CARDS
+        ============================== */
 
-        /* ===== BOX ===== */
-        .box {
-            background: white;
-            border-radius: 12px;
-            padding: 24px;
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
             margin-bottom: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
         }
 
-        .box h3 {
-            margin: 0 0 16px 0;
-            font-size: 17px;
-            color: #16715e;
+        .summary-card {
+            position: relative;
+            background: white;
+            border-radius: 13px;
+            padding: 20px;
+            min-height: 145px;
+            box-shadow: 0 4px 13px rgba(31,41,55,0.045);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
         }
 
-        /* ===== FORM ===== */
-        .search-form {
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(31,41,55,0.08);
+        }
+
+        .summary-card-top {
             display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            align-items: flex-end;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
         }
 
-        .form-group {
-            flex: 1;
-            min-width: 220px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
+        .summary-label {
             font-size: 13px;
-            color: #374151;
+            color: #718079;
+            font-weight: 500;
         }
 
-        .form-group input {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid #d1d5db;
+        .summary-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .summary-value {
+            margin-top: 12px;
+            font-size: 25px;
+            font-weight: 750;
+            color: #1f2937;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-description {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #89958f;
+        }
+
+        .icon-green {
+            background: #e9f7ef;
+            color: #10a66a;
+        }
+
+        .icon-blue {
+            background: #edf4ff;
+            color: #3478e5;
+        }
+
+        .icon-orange {
+            background: #fff3e8;
+            color: #ed8b25;
+        }
+
+        .icon-purple {
+            background: #f2edff;
+            color: #805ad5;
+        }
+
+        .icon-red {
+            background: #fff0f0;
+            color: #e05252;
+        }
+
+        .icon-teal {
+            background: #e7f7f5;
+            color: #0d9488;
+        }
+
+        /* ==============================
+           DASHBOARD PANELS
+        ============================== */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 13px;
+            padding: 21px;
+            box-shadow: 0 4px 13px rgba(31,41,55,0.045);
+            min-width: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-header h3 {
+            margin: 0;
+            font-size: 15px;
+            color: #25313f;
+            font-weight: 700;
+        }
+
+        .panel-subtitle {
+            display: block;
+            margin-top: 5px;
+            font-size: 11px;
+            color: #879691;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+        }
+
+        .bar-chart-container {
+            position: relative;
+            height: 280px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .bar-chart-inner {
+            position: relative;
+            min-height: 280px;
+        }
+
+        .month-filter {
+            border: 1px solid #dce8e3;
             border-radius: 8px;
-            font-size: 14px;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            padding: 7px 9px;
+            font-size: 11px;
+            color: #315c50;
+            background: #fff;
+            cursor: pointer;
             outline: none;
+            max-width: 135px;
         }
 
-        .form-group input:focus {
+        .month-filter:focus {
             border-color: #2c8069;
-            box-shadow: 0 0 0 3px rgba(44, 128, 105, 0.15);
         }
 
-        /* ===== TABLE ===== */
-        table {
+        /* ==============================
+           TRANSACTION TABLE
+        ============================== */
+
+        .recent-transactions {
+            grid-column: 1 / -1;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .dashboard-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 12px;
+            font-size: 13px;
         }
 
-        th {
-            padding: 12px 14px;
-            border-bottom: 2px solid #e5e7eb;
+        .dashboard-table th {
+            padding: 13px 12px;
             text-align: left;
-            font-size: 12px;
-            text-transform: uppercase;
-            color: #6b7280;
-            letter-spacing: 0.5px;
-            background: #f9fafb;
+            color: #71847f;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            background: #f8faf9;
+            border-bottom: 1px solid #edf1ef;
+            white-space: nowrap;
         }
 
-        td {
-            padding: 12px 14px;
-            border-bottom: 1px solid #f3f4f6;
-            font-size: 14px;
+        .dashboard-table td {
+            padding: 14px 12px;
+            color: #465650;
+            border-bottom: 1px solid #f0f3f2;
+            vertical-align: middle;
         }
 
-        tr:hover td {
-            background: #f9fafb;
+        .dashboard-table tbody tr:hover {
+            background: #f8fbfa;
+        }
+
+        .nominal {
+            font-weight: 700;
+            color: #238052 !important;
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: capitalize;
+            white-space: nowrap;
+        }
+
+        .status-approved {
+            background: #e8f6ef;
+            color: #238052;
+        }
+
+        .status-pending {
+            background: #fff4df;
+            color: #b7791f;
+        }
+
+        .status-rejected {
+            background: #fdecec;
+            color: #c0392b;
+        }
+
+        .status-default {
+            background: #edf0f2;
+            color: #64748b;
         }
 
         .empty-state {
-            color: #9ca3af;
-            font-style: italic;
-            padding: 16px 0;
+            padding: 35px 15px;
             text-align: center;
+            color: #9aa6a1;
+            font-size: 13px;
         }
 
-        /* ==================================================
-            NOTIFIKASI
-            ================================================== */
+        .empty-state i {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 27px;
+            color: #c4d2cc;
+        }
 
-            .notification-wrapper {
-                position: relative;
-            }
+        /* ==============================
+           RESPONSIVE
+        ============================== */
 
-            .notification-button {
-                position: relative;
-                width: 42px;
-                height: 42px;
-                border: none;
-                border-radius: 10px;
-                background: white;
-                color: #2d765d;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 18px;
-                cursor: pointer;
-                box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
-                transition: 0.2s;
-            }
-
-            .notification-button:hover {
-                background: #eaf5f1;
-            }
-
-            .notification-badge {
-                position: absolute;
-                top: -4px;
-                right: -4px;
-                min-width: 17px;
-                height: 17px;
-                padding: 0 4px;
-                border-radius: 50%;
-                background: #e53935;
-                color: white;
-                font-size: 9px;
-                font-weight: bold;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border: 2px solid #f4f8f7;
-            }
-
-            .notification-dropdown {
-                position: absolute;
-                top: 50px;
-                right: 0;
-                width: 350px;
-                background: white;
-                border-radius: 12px;
-                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-                padding: 0;
-                display: none;
-                z-index: 1000;
-                overflow: hidden;
-            }
-
-            .notification-dropdown.show {
-                display: block;
-            }
-
-            .notification-header {
-                padding: 15px 17px;
-                font-size: 14px;
-                font-weight: bold;
-                color: #17332e;
-                border-bottom: 1px solid #edf1ef;
-            }
-
-            .notification-list {
-                max-height: 350px;
-                overflow-y: auto;
-            }
-
-            .notification-item {
-                padding: 14px 17px;
-                border-bottom: 1px solid #edf1ef;
-                cursor: pointer;
-                transition: background 0.2s;
-            }
-
-            .notification-item:hover {
-                background: #f7faf8;
-            }
-
-            .notification-item.unread {
-                background: #f0f8f5;
-            }
-
-            .notification-title {
-                font-size: 13px;
-                font-weight: bold;
-                color: #17332e;
-            }
-
-            .notification-message {
-                margin-top: 5px;
-                font-size: 12px;
-                line-height: 1.5;
-                color: #71847f;
-            }
-
-            .notification-time {
-                margin-top: 7px;
-                font-size: 10px;
-                color: #9aa9a5;
-            }
-
-            .notification-empty {
-                padding: 25px 17px;
-                text-align: center;
-                font-size: 12px;
-                color: #879691;
-            }
-            .card-info {
-                margin-top: 8px;
-                font-size: 12px;
-                color: #0f766e;
-            }
-
-            .dashboard-grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 20px;
-                margin-bottom: 24px;
-            }
-
-            .recent-transactions {
-                margin-top: 0px;
-                width: 100%;
-                grid-column: 1 / -1;
-            }
-
-            .chart-box {
-                min-height: 360px;
-            }
-
-            .box-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                margin-bottom: 10px;
-            }
-
-            .box-header h3 {
-                margin: 0;
-            }
-
-            .box-subtitle {
-                font-size: 12px;
-                color: #879691;
-            }
-
-            .chart-container {
-                position: relative;
-                height: 280px;
-            }
-
-            .bar-chart-container {
-                position: relative;
-                height: 280px;
-                overflow-y: auto;
-            }
-            .bar-chart-container {
-                position: relative;
-                height: 280px;
-                overflow-y: auto;
-                padding-right: 6px;
-            }
-
-            .bar-chart-inner {
-                position: relative;
-                min-height: 280px;
-            }
-
-            .month-filter {
-                border: 1px solid #dce8e3;
-                border-radius: 8px;
-                padding: 7px 10px;
-                font-size: 12px;
-                color: #315c50;
-                background: #ffffff;
-                cursor: pointer;
-                outline: none;
-            }
-
-            .month-filter:focus {
-                border-color: #2c8069;
-            }
-            
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 200px;
-                padding: 16px 14px;
+        @media (max-width: 1100px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             .main {
+                padding: 25px 22px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main {
                 margin-left: 200px;
-                padding: 24px 20px;
+                padding: 22px 18px;
             }
 
-            .cards {
-                grid-template-columns: 1fr 1fr;
+            .dashboard-grid {
+                grid-template-columns: 1fr;
             }
 
-            .table-container {
-                width: 100%;
-                overflow-x: auto;
-            }
-
-            .dashboard-table {
-                width: 100%;
-                border-collapse: collapse;
-                font-size: 12px;
-            }
-
-            .dashboard-table th {
-                padding: 12px 10px;
-                text-align: left;
-                color: #71847f;
-                font-weight: 600;
-                border-bottom: 1px solid #edf1ef;
-                white-space: nowrap;
-            }
-
-            .dashboard-table td {
-                padding: 13px 10px;
-                color: #315c50;
-                border-bottom: 1px solid #f0f3f2;
-            }
-
-            .dashboard-table tbody tr:hover {
-                background: #f8fbfa;
-            }
-
-            .nominal {
-                font-weight: 600;
-                color: #2c8069 !important;
-            }
-
-            .status-badge {
-                display: inline-block;
-                padding: 5px 9px;
-                border-radius: 20px;
-                font-size: 10px;
-                font-weight: 600;
-            }
-
-            .status-approved {
-                background: #e8f6ef;
-                color: #238052;
-            }
-
-            .status-pending {
-                background: #fff4df;
-                color: #b7791f;
-            }
-
-            .status-rejected {
-                background: #fdecec;
-                color: #c0392b;
+            .recent-transactions {
+                grid-column: auto;
             }
         }
 
         @media (max-width: 600px) {
-            .sidebar {
-                width: 64px;
-                padding: 16px 10px;
-                align-items: center;
-            }
-
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .brand-text,
-            .menu-title,
-            .menu a span:not(.menu-icon),
-            .petugas-info > div,
-            .sidebar-bottom .logout {
-                display: none;
-            }
-
-            .brand {
-                justify-content: center;
-                margin-bottom: 24px;
-            }
-
-            .menu a {
-                justify-content: center;
-                padding: 12px;
-            }
-
             .main {
                 margin-left: 64px;
-                padding: 20px 16px;
+                padding: 18px 13px;
             }
 
-            .cards {
+            .summary-grid {
                 grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .summary-card {
+                min-height: 125px;
+            }
+
+            .page-title h2 {
+                font-size: 22px;
             }
 
             .topbar {
-                flex-direction: column;
                 align-items: flex-start;
             }
+
+            .notification-dropdown {
+                width: min(330px, calc(100vw - 90px));
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .panel-header {
+                flex-wrap: wrap;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        /* ==============================
+        DARK MODE - DASHBOARD PETUGAS
+        ============================== */
+
+        html.dark-mode body {
+            background: #0b1f1a;
+            color: #e2e8f0;
+        }
+
+        /* JUDUL HALAMAN */
+        html.dark-mode .page-title h2 {
+            color: #e2e8f0;
+        }
+
+        html.dark-mode .page-title p {
+            color: #a3b8b1;
+        }
+
+        /* JUDUL SECTION */
+        html.dark-mode .section-heading h3 {
+            color: #d1e5dd;
+        }
+
+        html.dark-mode .section-heading p {
+            color: #a3b8b1;
+        }
+
+        /* KARTU RINGKASAN */
+        html.dark-mode .summary-card {
+            background: #142a24;
+            border: 1px solid #243d35;
+        }
+
+        html.dark-mode .summary-label {
+            color: #b5c9c1;
+        }
+
+        html.dark-mode .summary-value {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .summary-description {
+            color: #9fb3aa;
+        }
+
+        /* PANEL GRAFIK DAN TRANSAKSI */
+        html.dark-mode .panel {
+            background: #142a24;
+            border: 1px solid #243d35;
+        }
+
+        html.dark-mode .panel-header h3 {
+            color: #e2e8f0;
+        }
+
+        html.dark-mode .panel-subtitle {
+            color: #a3b8b1;
+        }
+
+        /* FILTER BULAN */
+        html.dark-mode .month-filter {
+            background: #1b352d;
+            color: #e2e8f0;
+            border-color: #365449;
+        }
+
+        html.dark-mode .month-filter:focus {
+            border-color: #4caf91;
+        }
+
+        /* TABEL TRANSAKSI */
+        html.dark-mode .dashboard-table th {
+            background: #1b352d;
+            color: #b8cec4;
+            border-bottom-color: #365047;
+        }
+
+        html.dark-mode .dashboard-table td {
+            color: #d1ddd7;
+            border-bottom-color: #294139;
+        }
+
+        html.dark-mode .dashboard-table tbody tr:hover {
+            background: #1b352d;
+        }
+
+        /* NOMINAL */
+        html.dark-mode .nominal {
+            color: #6ee7a8 !important;
+        }
+
+        /* EMPTY STATE */
+        html.dark-mode .empty-state {
+            color: #a3b8b1;
+        }
+
+        html.dark-mode .empty-state i {
+            color: #66877a;
+        }
+
+        /* NOTIFIKASI */
+        html.dark-mode .notification-dropdown {
+            background: #142a24;
+            border: 1px solid #365047;
+        }
+
+        html.dark-mode .notification-header,
+        html.dark-mode .notification-title {
+            color: #e2e8f0;
+        }
+
+        html.dark-mode .notification-message {
+            color: #b5c9c1;
+        }
+
+        html.dark-mode .notification-time {
+            color: #91a69d;
+        }
+
+        html.dark-mode .notification-item {
+            border-bottom-color: #294139;
+        }
+
+        html.dark-mode .notification-item:hover {
+            background: #1b352d;
+        }
+
+        html.dark-mode .notification-item.unread {
+            background: #203d32;
+        }
+
+        html.dark-mode .notification-empty {
+            color: #a3b8b1;
         }
     </style>
 </head>
+
 <body>
 
     @include('layouts.sidebar-petugas')
 
     <div class="main">
+
+        <!-- ==============================
+             HEADER
+        ============================== -->
+
         <div class="topbar">
-            <h2>Dashboard Petugas</h2>
+
+            <div class="page-title">
+                <h2>Dashboard Petugas</h2>
+                <p>Ringkasan aktivitas operasional Bank Sampah Griya Ayu</p>
+            </div>
 
             <div class="notification-wrapper">
+
                 <button
                     type="button"
                     class="notification-button"
@@ -557,13 +721,18 @@
                 </button>
 
                 <div class="notification-dropdown" id="notificationDropdown">
+
                     <div class="notification-header">
+                        <i class="fa-regular fa-bell"></i>
                         Notifikasi
                     </div>
 
                     <div class="notification-list">
+
                         @forelse($notifikasi as $item)
+
                             <div class="notification-item {{ !$item->dibaca ? 'unread' : '' }}">
+
                                 <div class="notification-title">
                                     {{ $item->judul }}
                                 </div>
@@ -575,19 +744,29 @@
                                 <div class="notification-time">
                                     {{ $item->created_at->format('d M Y, H:i') }}
                                 </div>
+
                             </div>
+
                         @empty
+
                             <div class="notification-empty">
                                 Belum ada notifikasi.
                             </div>
+
                         @endforelse
+
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- ==============================
+             ALERT
+        ============================== -->
+
         @if(session('success'))
             <div class="alert-success">
+                <i class="fa-solid fa-circle-check"></i>
                 {{ session('success') }}
             </div>
         @endif
@@ -600,87 +779,194 @@
             </div>
         @endif
 
-        <div class="cards">
+        <!-- ==============================
+             RINGKASAN OPERASIONAL
+        ============================== -->
 
-            {{-- KAS BANK SAMPAH --}}
-            <div class="card">
-                <div class="label">KAS BANK SAMPAH</div>
-                <div class="value">Rp {{ number_format($saldoKas, 0, ',', '.') }}</div>
-                <div class="card-info">Kas tunai tersedia</div>
-            </div>
+        <div class="section-heading">
+            <h3>Ringkasan Operasional</h3>
+            <p>Informasi aktivitas pelayanan petugas hari ini</p>
+        </div>
 
-            {{-- TOTAL SALDO NASABAH --}}
-            <div class="card">
-                <div class="label">TOTAL SALDO NASABAH</div>
-                <div class="value">Rp {{ number_format($totalSaldo, 0, ',', '.') }}</div>
-                <div class="card-info">Hak saldo seluruh nasabah</div>
-            </div>
+        <div class="summary-grid">
 
-            {{-- NASABAH --}}
-            <div class="card">
-                <div class="label">NASABAH AKTIF</div>
-                <div class="value">{{ $totalNasabah }}</div>
-                <div class="card-info">
-                    Nasabah terdaftar
+            <!-- SETORAN HARI INI -->
+            <div class="summary-card">
+
+                <div class="summary-card-top">
+                    <span class="summary-label">Setoran Hari Ini</span>
+
+                    <div class="summary-icon icon-green">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
                 </div>
+
+                <div class="summary-value">
+                    {{ number_format($setoranHariIni, 0, ',', '.') }}
+                </div>
+
+                <div class="summary-description">
+                    Jumlah transaksi setoran tercatat
+                </div>
+
             </div>
 
-            {{-- SETORAN HARI INI --}}
-            <div class="card">
-                <div class="label">SETORAN HARI INI</div>
-                <div class="value">
-                    Rp {{ number_format($nilaiSetoranHariIni, 0, ',', '.') }}
-                </div>
-                <div class="card-info">
-                    {{ $setoranHariIni }} transaksi setoran
-                </div>
-            </div>
+            <!-- BERAT SAMPAH -->
+            <div class="summary-card">
 
-            {{-- SAMPAH HARI INI --}}
-            <div class="card">
-                <div class="label">SAMPAH TERKUMPUL HARI INI</div>
-                <div class="value">
+                <div class="summary-card-top">
+                    <span class="summary-label">Sampah Terkumpul Hari Ini</span>
+
+                    <div class="summary-icon icon-orange">
+                        <i class="fa-solid fa-recycle"></i>
+                    </div>
+                </div>
+
+                <div class="summary-value">
                     {{ number_format($beratSampahHariIni, 0, ',', '.') }} gram
                 </div>
-                <div class="card-info">
-                    Total berat sampah
+
+                <div class="summary-description">
+                    Total berat sampah yang diterima hari ini
                 </div>
+
             </div>
 
-            {{-- PENARIKAN PENDING --}}
-            <div class="card">
-                <div class="label">PENARIKAN PENDING</div>
-                <div class="value">{{ $pendingPenarikan }}</div>
-                <div class="card-info">
-                    Perlu diproses
+            <!-- NASABAH DILAYANI -->
+            <div class="summary-card">
+
+                <div class="summary-card-top">
+                    <span class="summary-label">Nasabah Dilayani</span>
+
+                    <div class="summary-icon icon-blue">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
                 </div>
+
+                <div class="summary-value">
+                    {{ number_format($nasabahDilayaniHariIni, 0, ',', '.') }}
+                </div>
+
+                <div class="summary-description">
+                    Nasabah berbeda yang menyetor hari ini
+                </div>
+
+            </div>
+
+            <!-- NILAI SETORAN -->
+            <div class="summary-card">
+
+                <div class="summary-card-top">
+                    <span class="summary-label">Total Nilai Setoran</span>
+
+                    <div class="summary-icon icon-teal">
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                    </div>
+                </div>
+
+                <div class="summary-value">
+                    Rp {{ number_format($nilaiSetoranHariIni, 0, ',', '.') }}
+                </div>
+
+                <div class="summary-description">
+                    Total nilai transaksi setoran hari ini
+                </div>
+
+            </div>
+
+            <!-- PENARIKAN PENDING -->
+            <div class="summary-card">
+
+                <div class="summary-card-top">
+                    <span class="summary-label">Penarikan Pending</span>
+
+                    <div class="summary-icon icon-red">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+
+                <div class="summary-value">
+                    {{ number_format($pendingPenarikan, 0, ',', '.') }}
+                </div>
+
+                <div class="summary-description">
+                    Pengajuan penarikan menunggu proses
+                </div>
+
+            </div>
+
+            <!-- JENIS SAMPAH -->
+            <div class="summary-card">
+
+                <div class="summary-card-top">
+                    <span class="summary-label">Jenis Sampah Disetor</span>
+
+                    <div class="summary-icon icon-purple">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                </div>
+
+                <div class="summary-value">
+                    {{ number_format($jenisSampahHariIni, 0, ',', '.') }}
+                </div>
+
+                <div class="summary-description">
+                    Jumlah jenis sampah berbeda hari ini
+                </div>
+
             </div>
 
         </div>
 
+        <!-- ==============================
+             STATISTIK BANK SAMPAH
+        ============================== -->
+
+        <div class="section-heading">
+            <h3>Statistik Bank Sampah</h3>
+            <p>Perkembangan berat setoran dan komposisi jenis sampah</p>
+        </div>
+
         <div class="dashboard-grid">
 
-            {{-- CHART SETORAN 7 HARI --}}
-            <div class="box chart-box">
-                <div class="box-header">
-                    <h3>Setoran Sampah 7 Hari Terakhir</h3>
-                    <span class="box-subtitle">Total berat sampah</span>
+            <!-- GRAFIK SETORAN 7 HARI -->
+            <div class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Berat Sampah Terkumpul</h3>
+                        <span class="panel-subtitle">
+                            Perkembangan setoran selama 7 hari terakhir
+                        </span>
+                    </div>
+
+                    <div class="summary-icon icon-green">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
                 </div>
 
                 <div class="chart-container">
                     <canvas id="setoran7HariChart"></canvas>
                 </div>
+
             </div>
 
-            {{-- CHART KOMPOSISI SAMPAH --}}
-            <div class="box chart-box">
-                <div class="box-header">
+            <!-- GRAFIK KOMPOSISI -->
+            <div class="panel">
+
+                <div class="panel-header">
+
                     <div>
                         <h3>Komposisi Jenis Sampah</h3>
-                        <span class="box-subtitle">Total berat berdasarkan jenis</span>
+                        <span class="panel-subtitle">
+                            Total berat berdasarkan jenis sampah
+                        </span>
                     </div>
 
-                    <form method="GET" action="{{ route('petugas.dashboard') }}">
+                    <form
+                        method="GET"
+                        action="{{ route('petugas.dashboard') }}"
+                    >
                         <input
                             type="month"
                             name="bulan"
@@ -689,136 +975,171 @@
                             class="month-filter"
                         >
                     </form>
+
                 </div>
 
                 <div class="bar-chart-container">
 
                     @if($komposisiSampah->isEmpty())
-                        <div class="notification-empty">
+
+                        <div class="empty-state">
+                            <i class="fa-solid fa-chart-column"></i>
                             Belum ada data setoran pada bulan ini.
                         </div>
+
                     @else
+
                         <div class="bar-chart-inner">
                             <canvas id="komposisiSampahChart"></canvas>
                         </div>
+
                     @endif
 
                 </div>
-            </div>
-            <div class="box recent-transactions">
-
-                <div class="box-header">
-                    <div>
-                        <h3>Transaksi Setoran Terbaru</h3>
-                        <span class="box-subtitle">
-                            5 transaksi terakhir
-                        </span>
-                    </div>
-
-                    <span class="panel-link">
-                        Terbaru
-                    </span>
-                </div>
-
-                @if($transaksiTerbaru->count() > 0)
-
-                    <div class="table-container">
-
-                        <table class="dashboard-table">
-
-                            <thead>
-                                <tr>
-                                    <th>Tanggal</th>
-                                    <th>Nasabah</th>
-                                    <th>Jenis Sampah</th>
-                                    <th>Berat</th>
-                                    <th>Nominal</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                                @foreach($transaksiTerbaru as $setoran)
-
-                                    @php
-                                        $totalBerat = $setoran->detailSetoran
-                                            ->sum('total_berat') * 1000;
-
-                                        $totalNominal = $setoran->detailSetoran
-                                            ->sum(function ($detail) {
-                                                return (float) $detail->total_berat
-                                                    * 1000
-                                                    * (float) $detail->harga_per_gram;
-                                            });
-                                    @endphp
-
-                                    <tr>
-
-                                        <td>
-                                            {{ \Carbon\Carbon::parse($setoran->tgl_setoran)->format('d M Y') }}
-                                        </td>
-
-                                        <td>
-                                            {{ $setoran->nasabah->nama_lengkap ?? '-' }}
-                                        </td>
-
-                                        <td>
-                                            @foreach($setoran->detailSetoran as $detail)
-
-                                                {{ $detail->jenisSampah->nama_sampah ?? '-' }}
-
-                                                @if(!$loop->last)
-                                                    ,
-                                                @endif
-
-                                            @endforeach
-                                        </td>
-
-                                        <td>
-                                            {{ number_format($totalBerat, 0, ',', '.') }} gram
-                                        </td>
-
-                                        <td class="nominal">
-                                            Rp {{ number_format($totalNominal, 0, ',', '.') }}
-                                        </td>
-
-                                        <td>
-                                            <span class="status-badge status-{{ $setoran->status }}">
-                                                {{ ucfirst($setoran->status ?? '-') }}
-                                            </span>
-                                        </td>
-
-                                    </tr>
-
-                                @endforeach
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                @else
-
-                    <div class="empty">
-                        Belum ada transaksi setoran.
-                    </div>
-
-                @endif
 
             </div>
 
         </div>
+
+        <!-- ==============================
+             TRANSAKSI TERBARU
+        ============================== -->
+
+        <div class="panel recent-transactions">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Transaksi Setoran Terbaru</h3>
+                    <span class="panel-subtitle">
+                        Menampilkan 5 transaksi setoran terakhir
+                    </span>
+                </div>
+
+                <div class="summary-icon icon-blue">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+
+            </div>
+
+            @if($transaksiTerbaru->count() > 0)
+
+                <div class="table-container">
+
+                    <table class="dashboard-table">
+
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nasabah</th>
+                                <th>Jenis Sampah</th>
+                                <th>Berat</th>
+                                <th>Nominal</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach($transaksiTerbaru as $setoran)
+
+                                @php
+                                    $totalBerat = $setoran->detailSetoran
+                                        ->sum('total_berat') * 1000;
+
+                                    $totalNominal = $setoran->detailSetoran
+                                        ->sum(function ($detail) {
+                                            return (float) $detail->total_berat
+                                                * 1000
+                                                * (float) $detail->harga_per_gram;
+                                        });
+
+                                    $status = strtolower($setoran->status ?? '');
+                                @endphp
+
+                                <tr>
+
+                                    <td>
+                                        {{ \Carbon\Carbon::parse($setoran->tgl_setoran)->format('d M Y') }}
+                                    </td>
+
+                                    <td>
+                                        {{ $setoran->nasabah->nama_lengkap ?? '-' }}
+                                    </td>
+
+                                    <td>
+                                        @forelse($setoran->detailSetoran as $detail)
+
+                                            {{ $detail->jenisSampah->nama_sampah ?? '-' }}@if(!$loop->last), @endif
+
+                                        @empty
+                                            -
+                                        @endforelse
+                                    </td>
+
+                                    <td>
+                                        {{ number_format($totalBerat, 0, ',', '.') }} gram
+                                    </td>
+
+                                    <td class="nominal">
+                                        Rp {{ number_format($totalNominal, 0, ',', '.') }}
+                                    </td>
+
+                                    <td>
+
+                                        <span class="status-badge
+                                            @if($status === 'approved')
+                                                status-approved
+                                            @elseif($status === 'pending')
+                                                status-pending
+                                            @elseif($status === 'rejected')
+                                                status-rejected
+                                            @else
+                                                status-default
+                                            @endif
+                                        ">
+                                            {{ ucfirst($setoran->status ?? '-') }}
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            @else
+
+                <div class="empty-state">
+                    <i class="fa-solid fa-inbox"></i>
+                    Belum ada transaksi setoran.
+                </div>
+
+            @endif
+
+        </div>
+
     </div>
+
+    <!-- ==============================
+         JAVASCRIPT
+    ============================== -->
+
     
     <script>
+        // ==========================================
+        // NOTIFIKASI
+        // ==========================================
+
         function toggleNotifications() {
             const dropdown = document.getElementById('notificationDropdown');
 
-            if (!dropdown) {
-                return;
-            }
+            if (!dropdown) return;
 
             if (dropdown.classList.contains('show')) {
                 dropdown.classList.remove('show');
@@ -835,16 +1156,10 @@
                     if (data.success) {
                         const badge = document.querySelector('.notification-badge');
 
-                        if (badge) {
-                            badge.remove();
-                        }
+                        if (badge) badge.remove();
 
-                        const unreadItems =
-                            document.querySelectorAll('.notification-item.unread');
-
-                        unreadItems.forEach(item => {
-                            item.classList.remove('unread');
-                        });
+                        document.querySelectorAll('.notification-item.unread')
+                            .forEach(item => item.classList.remove('unread'));
                     }
                 })
                 .catch(error => {
@@ -856,9 +1171,10 @@
             }
         }
 
+
         // ==========================================
         // GRAFIK SETORAN 7 HARI TERAKHIR
-        // Satuan: KG
+        // GRAFIK GARIS (LINE CHART)
         // ==========================================
 
         const setoran7HariData = @json($setoran7Hari);
@@ -890,24 +1206,31 @@
                         data: dataBerat,
 
                         borderColor: '#2c8069',
-                        backgroundColor: 'rgba(44, 128, 105, 0.12)',
+                        backgroundColor: 'rgba(44, 128, 105, 0.13)',
 
                         borderWidth: 3,
-                        tension: 0.35,
                         fill: true,
+                        tension: 0.4,
 
                         pointRadius: 4,
                         pointHoverRadius: 6,
-
                         pointBackgroundColor: '#2c8069',
                         pointBorderColor: '#ffffff',
-                        pointBorderWidth: 2
+                        pointBorderWidth: 2,
+
+                        pointHoverBackgroundColor: '#17634f',
+                        pointHoverBorderColor: '#ffffff'
                     }]
                 },
 
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
 
                     plugins: {
                         legend: {
@@ -929,6 +1252,10 @@
                         y: {
                             beginAtZero: true,
 
+                            grid: {
+                                color: '#edf1ef'
+                            },
+
                             ticks: {
                                 callback: function(value) {
                                     return Number(value).toLocaleString('id-ID', {
@@ -939,7 +1266,11 @@
 
                             title: {
                                 display: true,
-                                text: 'Berat (kg)'
+                                text: 'Berat (kg)',
+                                color: '#879691',
+                                font: {
+                                    size: 11
+                                }
                             }
                         },
 
@@ -953,9 +1284,10 @@
             });
         }
 
+
         // ==========================================
         // GRAFIK KOMPOSISI JENIS SAMPAH
-        // Satuan: KG
+        // GRAFIK BATANG HORIZONTAL
         // ==========================================
 
         const komposisiSampahData = @json($komposisiSampah);
@@ -968,7 +1300,9 @@
             item => Number(item.total_berat)
         );
 
-        const komposisiCtx = document.getElementById('komposisiSampahChart');
+        const komposisiCtx = document.getElementById(
+            'komposisiSampahChart'
+        );
 
         if (komposisiCtx) {
             const chartHeight = Math.max(
@@ -990,15 +1324,19 @@
                         data: dataKomposisi,
 
                         backgroundColor: '#2c8069',
+                        hoverBackgroundColor: '#17634f',
+
                         borderRadius: 6,
                         borderSkipped: false,
+
                         barPercentage: 0.55,
-                        categoryPercentage: 0.7,
+                        categoryPercentage: 0.7
                     }]
                 },
 
                 options: {
                     indexAxis: 'y',
+
                     responsive: true,
                     maintainAspectRatio: false,
 
@@ -1022,6 +1360,10 @@
                         x: {
                             beginAtZero: true,
 
+                            grid: {
+                                color: '#edf1ef'
+                            },
+
                             ticks: {
                                 callback: function(value) {
                                     return Number(value).toLocaleString('id-ID', {
@@ -1032,7 +1374,11 @@
 
                             title: {
                                 display: true,
-                                text: 'Berat (kg)'
+                                text: 'Berat (kg)',
+                                color: '#879691',
+                                font: {
+                                    size: 11
+                                }
                             }
                         },
 
@@ -1046,5 +1392,6 @@
             });
         }
     </script>
+
 </body>
 </html>

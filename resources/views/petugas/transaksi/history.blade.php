@@ -771,7 +771,22 @@
                                         <td class="waktu">{{ $transaction['waktu']->format('d/m/Y H:i') }}</td>
                                         <td><span class="jenis-transaksi">{{ $transaction['jenis_transaksi'] }}</span></td>
                                         <td>{{ $transaction['nasabah'] }}</td>
-                                        <td>{{ $transaction['jenis_sampah'] }}</td>
+                                        <td>
+                                            @if($transaction['jenis_transaksi'] === 'Setoran' && count($transaction['detail_sampah']) > 0)
+                                                <div style="display: flex; flex-direction: column; gap: 5px;">
+                                                    @foreach($transaction['detail_sampah'] as $detail)
+                                                        <div>
+                                                            <strong>{{ $detail['nama_sampah'] }}</strong>
+                                                            <span style="color: #64748b;">
+                                                                ({{ number_format($detail['berat'], 0, ',', '.') }} gram)
+                                                            </span>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @else
+                                                -
+                                            @endif
+                                        </td>
                                         <td class="berat">{{ is_numeric($transaction['berat']) 
                                             ? number_format((float) $transaction['berat'], 0, ',', '.') . ' gram' : '-' }}</td>
                                         <td class="nominal">Rp {{ number_format((float) $transaction['nominal'], 0, ',', '.') }}</td>

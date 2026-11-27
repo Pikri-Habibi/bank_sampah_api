@@ -164,6 +164,136 @@
             color: #17332e;
         }
 
+
+        /* KEAMANAN AKUN */
+        .security-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            margin-top: 20px;
+        }
+
+        .security-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .security-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #e8f5ee;
+            color: #16715e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .security-title {
+            font-size: 17px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .security-description {
+            font-size: 13px;
+            color: #71847f;
+            margin: 5px 0 0;
+        }
+
+        .password-form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .password-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .password-input-wrapper {
+            position: relative;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px 45px 12px 13px;
+            border: 1px solid #dce5e1;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .password-input:focus {
+            border-color: #16715e;
+        }
+
+        .password-input[readonly] {
+            background: #f0f4f2;
+            color: #71847f;
+            cursor: not-allowed;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #71847f;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .password-submit {
+            width: fit-content;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 9px;
+            background: #16715e;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .password-submit:hover {
+            background: #105747;
+        }
+
+        .password-message {
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .password-message.success {
+            background: #e8f5ee;
+            color: #16715e;
+        }
+
+        .password-message.error {
+            background: #fff0f0;
+            color: #c0392b;
+        }
+
+        @media (max-width: 800px) {
+            .password-submit {
+                width: 100%;
+            }
+        }
+
+
         @media (max-width: 800px) {
             .main {
                 margin-left: 0;
@@ -258,9 +388,256 @@
                 </div>
             </div>
 
+            {{-- UBAH EMAIL --}}
+            <div class="security-card">
+
+                <div class="security-header">
+                    <div class="security-icon">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+
+                    <div>
+                        <h2 class="security-title">Ubah Email</h2>
+                        <p class="security-description">
+                            Perbarui alamat email yang digunakan untuk akun Anda.
+                        </p>
+                    </div>
+                </div>
+
+                @if ($errors->getBag('emailUpdate')->any())
+                    <div class="password-message error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        {{ $errors->getBag('emailUpdate')->first() }}
+                    </div>
+                @endif
+
+                @if (session('success_email'))
+                    <div class="password-message success">
+                        <i class="fa-solid fa-circle-check"></i>
+                        {{ session('success_email') }}
+                    </div>
+                @endif
+
+                <form
+                    action="{{ route('nasabah.profil.ganti-email') }}"
+                    method="POST"
+                    class="password-form"
+                >
+                    @csrf
+                    @method('PUT')
+
+                    <div class="password-field">
+                        <label for="email_saat_ini">Email Saat Ini</label>
+
+                        <input
+                            type="email"
+                            id="email_saat_ini"
+                            class="password-input"
+                            value="{{ auth()->user()->email }}"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="password-field">
+                        <label for="email_baru">Email Baru</label>
+
+                        <input
+                            type="email"
+                            id="email_baru"
+                            name="email_baru"
+                            class="password-input"
+                            placeholder="Contoh: nama@gmail.com"
+                            maxlength="255"
+                            autocomplete="email"
+                            pattern="[a-zA-Z0-9._+-]+@gmail\.com"
+                            title="Gunakan alamat Gmail yang valid."
+                            value="{{ old('email_baru') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="password-field">
+                        <label for="password_email">Password Saat Ini</label>
+
+                        <div class="password-input-wrapper">
+                            <input
+                                type="password"
+                                id="password_email"
+                                name="password_lama"
+                                class="password-input"
+                                placeholder="Masukkan password saat ini"
+                                maxlength="50"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                onclick="togglePassword('password_email', this)"
+                                aria-label="Tampilkan password"
+                            >
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="password-submit">
+                        <i class="fa-solid fa-envelope-circle-check"></i>
+                        Simpan Email
+                    </button>
+
+                </form>
+            </div>
+
+            {{-- KEAMANAN AKUN --}}
+            <div class="security-card">
+
+                <div class="security-header">
+                    <div class="security-icon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+
+                    <div>
+                        <h2 class="security-title">Keamanan Akun</h2>
+                        <p class="security-description">
+                            Perbarui password untuk menjaga keamanan akun Anda.
+                        </p>
+                    </div>
+                </div>
+
+                @if (session('success'))
+                    <div class="password-message success">
+                        <i class="fa-solid fa-circle-check"></i>
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if ($errors->getBag('default')->any())
+                    <div class="password-message error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        {{ $errors->getBag('default')->first() }}
+                    </div>
+                @endif
+
+                <form
+                    action="{{ route('nasabah.profil.ganti-password') }}"
+                    method="POST"
+                    class="password-form"
+                >
+                    @csrf
+                    @method('PUT')
+
+                    <div class="password-field">
+                        <label for="password_lama">Password Saat Ini</label>
+
+                        <div class="password-input-wrapper">
+                            <input
+                                type="password"
+                                id="password_lama"
+                                name="password_lama"
+                                class="password-input"
+                                placeholder="Masukkan password saat ini"
+                                maxlength="50"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                onclick="togglePassword('password_lama', this)"
+                                aria-label="Tampilkan password"
+                            >
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="password-field">
+                        <label for="password_baru">Password Baru</label>
+
+                        <div class="password-input-wrapper">
+                            <input
+                                type="password"
+                                id="password_baru"
+                                name="password_baru"
+                                class="password-input"
+                                placeholder="Masukkan password baru"
+                                minlength="8"
+                                maxlength="50"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                onclick="togglePassword('password_baru', this)"
+                                aria-label="Tampilkan password"
+                            >
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="password-field">
+                        <label for="password_baru_confirmation">
+                            Konfirmasi Password Baru
+                        </label>
+
+                        <div class="password-input-wrapper">
+                            <input
+                                type="password"
+                                id="password_baru_confirmation"
+                                name="password_baru_confirmation"
+                                class="password-input"
+                                placeholder="Ulangi password baru"
+                                minlength="8"
+                                maxlength="50"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                onclick="togglePassword('password_baru_confirmation', this)"
+                                aria-label="Tampilkan password"
+                            >
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="password-submit">
+                        <i class="fa-solid fa-lock"></i>
+                        Simpan Password
+                    </button>
+
+                </form>
+            </div>
+
         </div>
 
     </main>
+
+    <script>
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+                button.setAttribute('aria-label', 'Sembunyikan password');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+                button.setAttribute('aria-label', 'Tampilkan password');
+            }
+        }
+    </script>
 
 </body>
 

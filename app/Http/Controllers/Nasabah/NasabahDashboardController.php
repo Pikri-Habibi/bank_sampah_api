@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Setoran;
 use App\Models\Penarikan;
 use App\Models\Notifikasi;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
 class NasabahDashboardController extends Controller
 {
@@ -175,5 +178,124 @@ class NasabahDashboardController extends Controller
         });
 
         return view('nasabah.profil', compact('nasabah', 'totalSetoran', 'totalBerat', 'totalPendapatan'));
+    }
+
+    public function gantiPassword(Request $request)
+    {
+        $nasabah = $this->getAuthenticatedNasabah();
+        $user = auth()->user();
+
+        $validated = $request->validate([
+            'password_lama' => [
+                'required',
+                'string',
+            ],
+            'password_baru' => [
+                'bail',
+                'required',
+                'string',
+                'min:8',
+                'max:50',
+                'confirmed',
+                'different:password_lama',
+            ],
+        ], [
+            'password_lama.required' => 'Password saat ini wajib diisi.',
+            'password_baru.required' => 'Password baru wajib diisi.',
+            'password_baru.min' => 'Password baru minimal 8 karakter.',
+            'password_baru.max' => 'Password baru maksimal 50 karakter.',
+            'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'password_baru.different' => 'Password baru harus berbeda dari password saat ini.',
+        ]);
+
+        // Periksa password saat ini.
+        if (!Hash::check($validated['password_lama'], $user->password)) {
+            return back()
+                ->withErrors([
+                    'password_lama' => 'Password saat ini tidak sesuai.',
+                ])
+                ->withInput();
+        }
+
+        // Password baru tidak boleh sama dengan password lama.
+        if (Hash::check($validated['password_baru'], $user->password)) {
+            return back()
+                ->withErrors([
+                    'password_baru' => 'Password baru tidak boleh sama dengan password saat ini.',
+                ]);
+        }
+
+        // Simpan password baru dalam bentuk hash.
+        $user->update([
+            'password' => Hash::make($validated['password_baru']),
+        ]);
+
+        // Pertahankan sesi perangkat saat ini dan keluarkan sesi perangkat lain.
+        Auth::logoutOtherDevices($validated['password_baru']);
+
+        return back()->with('success', 'Password berhasil diperbarui!');
+    }
+
+
+    public function gantiEmail(Request $request)
+    {
+        $user = Auth::user();
+
+        if (!$user || $user->role !== 'nasabah') {
+            abort(403, 'Akses ditolak.');
+        }
+
+        // Normalisasi email sebelum validasi.
+        $request->merge([
+            'email_baru' => mb_strtolower(trim((string) $request->input('email_baru'))),
+        ]);
+
+        $validated = $request->validateWithBag('emailUpdate', [
+            'email_baru' => [
+                'bail',
+                'required',
+                'string',
+                'email',
+                'max:255',
+                'regex:/^[a-zA-Z0-9._+-]+@gmail\.com$/',
+                'unique:users,email',
+            ],
+            'password_lama' => [
+                'required',
+                'string',
+            ],
+        ], [
+            'email_baru.required' => 'Email baru wajib diisi.',
+            'email_baru.email' => 'Format email tidak valid.',
+            'email_baru.max' => 'Email maksimal 255 karakter.',
+            'email_baru.regex' => 'Email harus menggunakan @gmail.com dan hanya boleh berisi huruf, angka, titik, garis bawah, tanda tambah, atau tanda hubung.',
+            'email_baru.unique' => 'Email tersebut sudah digunakan akun lain.',
+            'password_lama.required' => 'Password saat ini wajib diisi.',
+        ]);
+
+        // Pastikan email berbeda dari email sekarang.
+        if ($validated['email_baru'] === mb_strtolower($user->email)) {
+            return back()
+                ->withErrors([
+                    'email_baru' => 'Email baru harus berbeda dari email saat ini.',
+                ], 'emailUpdate')
+                ->withInput($request->only('email_baru'));
+        }
+
+        // Verifikasi password saat ini.
+        if (!Hash::check($validated['password_lama'], $user->password)) {
+            return back()
+                ->withErrors([
+                    'password_lama' => 'Password saat ini tidak sesuai.',
+                ], 'emailUpdate')
+                ->withInput($request->only('email_baru'));
+        }
+
+        // Simpan email baru.
+        $user->update([
+            'email' => $validated['email_baru'],
+        ]);
+
+        return back()->with('success_email', 'Email berhasil diperbarui!');
     }
 }

@@ -105,39 +105,56 @@ class UserController extends Controller
                 'bail',
                 'required',
                 'string',
-                'max:255',
+                'max:100',
                 'unique:users,name',
-                'regex:/^[\pL\pM0-9\s.\'-]+$/u',
+                'regex:/\A[\p{L}\p{M}\s.\'-]+\z/u',
             ],
+
             'no_telepon' => [
                 'bail',
                 'required',
                 'string',
                 'max:20',
-                'regex:/\A\+?[0-9]{8,19}\z/',
+                'regex:/\A[0-9]{8,20}\z/',
             ],
+
             'email' => [
                 'bail',
                 'required',
                 'string',
                 'email',
-                'max:255',
-                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
+                'max:254',
+                'regex:/\A[A-Za-z0-9._+-]+@gmail\.com\z/i',
                 'unique:users,email',
             ],
+
             'password' => [
+                'bail',
                 'required',
                 'string',
                 'min:8',
                 'max:50',
             ],
+
             'role' => [
                 'required',
                 'in:admin,petugas,nasabah',
             ],
-            ], [
-                'email.regex' => 'Email harus menggunakan domain @gmail.com.',
-            ]);
+        ], [
+            'name.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, apostrof, dan tanda hubung.',
+            'name.unique' => 'Nama pengguna sudah digunakan.',
+
+            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka dengan panjang 8 sampai 20 digit.',
+
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Email harus menggunakan alamat @gmail.com dengan karakter yang valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.max' => 'Password maksimal 50 karakter.',
+
+            'role.in' => 'Role pengguna tidak valid.',
+        ]);
 
         DB::transaction(function () use ($validated) {
             $user = User::create([
@@ -164,6 +181,7 @@ class UserController extends Controller
     /**
      * Memperbarui data pengguna.
      */
+    
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
@@ -179,6 +197,7 @@ class UserController extends Controller
             abort(403, 'Admin biasa tidak dapat mengedit akun Superadmin.');
         }
 
+        // Normalisasi input sebelum validasi.
         $request->merge([
             'name' => trim((string) $request->input('name')),
             'no_telepon' => trim((string) $request->input('no_telepon')),
@@ -189,16 +208,17 @@ class UserController extends Controller
                 'bail',
                 'required',
                 'string',
-                'max:255',
+                'max:100',
                 'unique:users,name,' . $user->id,
-                'regex:/^[\pL\pM0-9\s.\'-]+$/u',
+                'regex:/\A[\p{L}\p{M}\s.\'-]+\z/u',
             ],
+
             'no_telepon' => [
                 'bail',
                 'required',
                 'string',
                 'max:20',
-                'regex:/\A\+?[0-9]{8,19}\z/',
+                'regex:/\A[0-9]{8,20}\z/',
             ],
         ];
 
@@ -215,13 +235,19 @@ class UserController extends Controller
             ];
         }
 
-        $validated = $request->validate($rules);
+        $validated = $request->validate($rules, [
+            'name.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, apostrof, dan tanda hubung.',
+            'name.unique' => 'Nama pengguna sudah digunakan.',
+            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka dengan panjang 8 sampai 20 digit.',
+            'role.in' => 'Role pengguna tidak valid.',
+            'status.in' => 'Status pengguna tidak valid.',
+        ]);
 
         DB::transaction(function () use ($validated, $user) {
             $currentRole = $user->role;
 
             if ($user->isProtected()) {
-                // Super Admin hanya boleh mengubah nama dan nomor telepon.
+                // Super Admin hanya boleh mengubah nama.
                 $user->update([
                     'name' => $validated['name'],
                 ]);
@@ -254,6 +280,7 @@ class UserController extends Controller
             ->back()
             ->with('success', 'Data pengguna berhasil diperbarui!');
     }
+
 
     /**
      * Menghapus pengguna.

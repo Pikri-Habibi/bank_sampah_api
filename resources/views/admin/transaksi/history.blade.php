@@ -284,6 +284,7 @@
             color: #172b2b;
         }
 
+        /* Titik indikator jenis transaksi */
         .setoran-table .jenis-transaksi::before {
             content: "";
             display: inline-block;
@@ -291,6 +292,16 @@
             height: 7px;
             border-radius: 50%;
             background: #2c8069;
+        }
+
+        /* Setoran: titik hijau */
+        .setoran-table .jenis-transaksi.setoran::before {
+            background: #16a34a;
+        }
+
+        /* Penarikan: titik merah */
+        .setoran-table .jenis-transaksi.penarikan::before {
+            background: #ef4444;
         }
 
         .setoran-table .berat {
@@ -701,8 +712,12 @@
             color: #e2e8f0 !important;
         }
 
-        html.dark-mode .setoran-table .jenis-transaksi::before {
+        html.dark-mode .setoran-table .jenis-transaksi.setoran::before {
             background: #34d399 !important;
+        }
+
+        html.dark-mode .setoran-table .jenis-transaksi.penarikan::before {
+            background: #f87171 !important;
         }
 
         /* Detail jenis sampah */
@@ -796,6 +811,82 @@
         /* Jumlah transaksi */
         html.dark-mode .count-badge {
             color: #ffffff !important;
+        }
+
+        /* MODE GELAP */
+
+        html.dark-mode .modal-detail-content {
+            background: #132a25;
+        }
+
+        html.dark-mode .modal-detail-header {
+            border-bottom-color: #29443d;
+        }
+
+        html.dark-mode .modal-detail-header h2,
+        html.dark-mode .detail-item strong {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .modal-detail-header p,
+        html.dark-mode .detail-item label {
+            color: #a8bbb3;
+        }
+
+        html.dark-mode .modal-detail-close {
+            background: #29443d;
+            color: #e2e8f0;
+        }
+
+        html.dark-mode .detail-section h3 {
+            border-bottom-color: #29443d;
+            color: #6ee7b7;
+        }
+
+        html.dark-mode .detail-table th {
+            background: #1b352e;
+            color: #a9c9bd;
+        }
+
+        html.dark-mode .detail-table td {
+            color: #e2e8f0;
+            border-bottom-color: #29443d;
+        }
+
+        html.dark-mode .detail-total {
+            background: #1b352e;
+            color: #e2e8f0;
+        }
+
+        html.dark-mode .detail-total strong {
+            color: #6ee7b7;
+        }
+
+        html.dark-mode .modal-detail-footer {
+            border-top-color: #29443d;
+        }
+
+        @media (max-width: 600px) {
+            .modal-detail {
+                padding: 10px;
+            }
+
+            .modal-detail-content {
+                max-height: 90vh;
+            }
+
+            .modal-detail-header,
+            .modal-detail-body {
+                padding: 18px;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-table {
+                font-size: 11px;
+            }
         }
 
 
@@ -942,7 +1033,7 @@
                                         </td>
 
                                         <td>
-                                            <span class="jenis-transaksi">
+                                            <span class="jenis-transaksi {{ strtolower($transaction['jenis_transaksi']) }}">
                                                 {{ $transaction['jenis_transaksi'] }}
                                             </span>
                                         </td>
@@ -982,6 +1073,27 @@
                                             <span class="status status-{{ $statusClass }}">
                                                 {{ $transaction['status'] }}
                                             </span>
+                                        </td>
+                                        <td style="text-align: center;">
+                                            <button
+                                                type="button"
+                                                class="btn-detail-transaksi"
+                                                data-detail="{{ json_encode($transaction, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG) }}"
+                                                onclick="bukaDetailTransaksi(this)"
+                                                title="Lihat Detail Transaksi"
+                                                style="
+                                                    width: 34px;
+                                                    height: 34px;
+                                                    border: none;
+                                                    border-radius: 8px;
+                                                    background: #e6f4ef;
+                                                    color: #2c8069;
+                                                    cursor: pointer;
+                                                    font-size: 14px;
+                                                "
+                                            >
+                                                <i class="fa-solid fa-eye"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 @endforeach

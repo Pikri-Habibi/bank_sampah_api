@@ -877,6 +877,9 @@
                         type="text"
                         id="jenisSampah"
                         placeholder="Contoh: Botol Kaca"
+                        maxlength="50"
+                        onkeydown="blokirKarakterNama(event)"
+                        oninput="validasiNamaSampah(this)"
                     >
 
                 </div>
@@ -892,7 +895,7 @@
                         type="number"
                         id="harga"
                         placeholder="Contoh: 2000"
-                        min="1"
+                        min="0"
                         max="100000"
                         step="0.01"
                     >
@@ -1479,6 +1482,34 @@
 
         }
 
+        
+        /*==========================================
+        VALIDASI NAMA SAMPAH
+        ==========================================*/
+        
+
+        // Karakter yang diperbolehkan:
+        // Huruf, angka, spasi, titik, koma, garis miring,
+        // tanda kurung, dan tanda hubung.
+
+        function blokirKarakterNama(event) {
+            const karakterDiizinkan = /^[A-Za-z0-9 .,()/-]$/;
+
+            if (
+                event.key.length === 1 &&
+                !karakterDiizinkan.test(event.key)
+            ) {
+                event.preventDefault();
+            }
+        }
+
+        function validasiNamaSampah(input) {
+            input.value = input.value.replace(
+                /[^A-Za-z0-9 .,()/-]/g,
+                ''
+            );
+        }
+
 
         /*
         ==========================================
@@ -1500,11 +1531,24 @@
             const status =
                 document.getElementById('status').value;
 
-            if (!namaSampah || !harga) {
+            if (!namaSampah.trim() || harga === '') {
                 showPopup(
                     'warning',
                     'Data Belum Lengkap',
                     'Jenis sampah dan harga wajib diisi.'
+                );
+                return;
+            }
+
+            if (
+                !Number.isFinite(Number(harga)) ||
+                Number(harga) < 0 ||
+                Number(harga) > 100000
+            ) {
+                showPopup(
+                    'warning',
+                    'Harga Tidak Valid',
+                    'Harga harus berupa angka antara Rp0 sampai Rp100.000.'
                 );
                 return;
             }

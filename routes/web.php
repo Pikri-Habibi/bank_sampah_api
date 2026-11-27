@@ -237,6 +237,25 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:petugas')->group(function () {
 
         // --------------------------------------------------
+        // PROFIL DAN KEAMANAN AKUN PETUGAS
+        // --------------------------------------------------
+
+        Route::middleware('auth.session')->group(function () {
+
+            Route::get('/petugas/profil', [PetugasDashboardController::class, 'profil'])
+                ->name('petugas.profil');
+
+            Route::put('/petugas/profil/ganti-password', [PetugasDashboardController::class, 'gantiPassword'])
+                ->middleware('throttle:5,1')
+                ->name('petugas.profil.ganti-password');
+
+            Route::put('/petugas/profil/ganti-email', [PetugasDashboardController::class, 'gantiEmail'])
+                ->middleware('throttle:5,1')
+                ->name('petugas.profil.ganti-email');
+
+        });
+
+        // --------------------------------------------------
         // DASHBOARD PETUGAS
         // --------------------------------------------------
 
@@ -354,9 +373,20 @@ Route::middleware('auth')->group(function () {
         // PROFIL NASABAH
         // --------------------------------------------------
 
-        Route::get('/nasabah/profil', [NasabahDashboardController::class, 'profil'])
-            ->name('nasabah.profil');
+        Route::middleware('auth.session')->group(function () {
 
+            Route::get('/nasabah/profil', [NasabahDashboardController::class, 'profil'])
+                ->name('nasabah.profil');
+
+            Route::put('/nasabah/profil/ganti-password', [NasabahDashboardController::class, 'gantiPassword'])
+                ->middleware('throttle:5,1')
+                ->name('nasabah.profil.ganti-password');
+
+            Route::put('/nasabah/profil/ganti-email', [NasabahDashboardController::class, 'gantiEmail'])
+                ->middleware('throttle:5,1')
+                ->name('nasabah.profil.ganti-email');
+
+        });
 
         // --------------------------------------------------
         // NOTIFIKASI NASABAH

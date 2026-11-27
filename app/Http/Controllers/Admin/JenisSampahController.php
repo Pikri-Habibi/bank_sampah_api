@@ -70,7 +70,7 @@ class JenisSampahController extends Controller
         $request->validate(
             [
                 'nama_sampah' => 'required|string|max:255|regex:/^[A-Za-z0-9_() ]+$/',
-                'harga_per_gram' => 'required|numeric|min:1|max:100000',
+                'harga_per_gram' => 'required|numeric|min:0|max:100000',
                 'status' => 'required|boolean',
             ],
             [
@@ -78,7 +78,7 @@ class JenisSampahController extends Controller
                 'nama_sampah.regex' => 'Nama sampah hanya boleh berisi huruf, angka, spasi, underscore (_) dan tanda kurung ().',
                 'harga_per_gram.required' => 'Harga per gram wajib diisi.',
                 'harga_per_gram.numeric' => 'Harga per gram harus berupa angka.',
-                'harga_per_gram.min' => 'Harga per gram harus lebih dari Rp0.',
+                'harga_per_gram.min' => 'Harga per gram tidak boleh kurang dari Rp0.',
                 'harga_per_gram.max' => 'Harga per gram tidak boleh lebih dari Rp100.000.',
                 'status.required' => 'Status wajib dipilih.',
                 'status.boolean' => 'Status harus berupa Aktif atau Nonaktif.',
@@ -138,7 +138,7 @@ class JenisSampahController extends Controller
         $request->validate(
             [
                 'nama_sampah' => 'required|string|max:255|regex:/^[A-Za-z0-9_() ]+$/',
-                'harga_per_gram' => 'required|numeric|min:1|max:100000',
+                'harga_per_gram' => 'required|numeric|min:0|max:100000',
                 'status' => 'required|boolean',
             ],
             [
@@ -147,7 +147,7 @@ class JenisSampahController extends Controller
 
                 'harga_per_gram.required' => 'Harga per gram wajib diisi.',
                 'harga_per_gram.numeric' => 'Harga per gram harus berupa angka.',
-                'harga_per_gram.min' => 'Harga per gram harus lebih dari Rp0.',
+                'harga_per_gram.min' => 'Harga per gram tidak boleh kurang dari Rp0.',
                 'harga_per_gram.max' => 'Harga per gram tidak boleh lebih dari Rp100.000.',
 
                 'status.required' => 'Status wajib dipilih.',

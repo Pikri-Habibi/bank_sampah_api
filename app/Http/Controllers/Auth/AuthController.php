@@ -109,6 +109,9 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        // Reset tema menjadi terang hanya setelah login berhasil.
+        $request->session()->flash('reset_theme', true);
+
         return match (strtolower((string) $user->role)) {
             'admin', 'superadmin' => redirect()->route('dashboard.admin'),
             'petugas' => redirect()->route('petugas.dashboard'),
@@ -128,7 +131,11 @@ class AuthController extends Controller
      */
     public function redirectToGoogle()
     {
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')
+            ->with([
+                'prompt' => 'select_account',
+            ])
+            ->redirect();
     }
 
     /**

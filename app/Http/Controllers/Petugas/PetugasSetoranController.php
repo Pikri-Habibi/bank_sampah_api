@@ -136,6 +136,7 @@ class PetugasSetoranController extends Controller
                 $details = $item->detailSetoran ?? collect();
 
                 return [
+                    'id' => $item->id_setoran,
                     'jenis_transaksi' => 'Setoran',
                     'nasabah' => $item->nasabah?->nama_lengkap ?? $item->nasabah?->user?->name ?? '-',
                     'petugas' => $item->petugas?->nama_lengkap ?? $item->petugas?->user?->name ?? '-',
@@ -145,6 +146,10 @@ class PetugasSetoranController extends Controller
                         return [
                             'nama_sampah' => $detail->jenisSampah?->nama_sampah ?? '-',
                             'berat' => (float) $detail->total_berat * 1000,
+                            'harga_per_gram' => (float) $detail->harga_per_gram,
+                            'nominal' => (float) $detail->total_berat
+                                * 1000
+                                * (float) $detail->harga_per_gram,
                         ];
                     })->values(),
 
@@ -166,6 +171,7 @@ class PetugasSetoranController extends Controller
             ->get()
             ->map(function ($item) {
                 return [
+                    'id' => $item->id_penarikan,
                     'jenis_transaksi' => 'Penarikan',
                     'nasabah' => $item->nasabah?->nama_lengkap ?? $item->nasabah?->user?->name ?? '-',
                     'petugas' => $item->petugas?->name ?? '-',

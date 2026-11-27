@@ -1,8 +1,15 @@
 {{-- Anti-flash: terapkan class dark-mode sebelum halaman dirender --}}
 <script>
-    if (localStorage.getItem('griya_ayu_theme') === 'dark') {
-        document.documentElement.classList.add('dark-mode');
-    }
+    @if (session('reset_theme'))
+        // Login baru: mulai dengan mode terang.
+        localStorage.setItem('griya_ayu_theme', 'light');
+        document.documentElement.classList.remove('dark-mode');
+    @else
+        // Perpindahan halaman: pertahankan tema sebelumnya.
+        if (localStorage.getItem('griya_ayu_theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    @endif
 </script>
 
 <style>
@@ -215,67 +222,75 @@
     }
 
     /* =====================================================
-       ANIMASI TRANSISI MODE GELAP (HALUS TANPA CEKET)
+    ANIMASI TEMA - TRANSPARENT HORIZONTAL SWIPE
     ===================================================== */
-    body.theme-animating,
-    body.theme-animating .sidebar,
-    body.theme-animating .card,
-    body.theme-animating .panel,
-    body.theme-animating .table-card,
-    body.theme-animating .harga-panel,
-    body.theme-animating .summary-card,
-    body.theme-animating .stat-card,
-    body.theme-animating .secondary-stat,
-    body.theme-animating .chart-card,
-    body.theme-animating .transaction-card,
-    body.theme-animating .filter-area,
-    body.theme-animating .data-box,
-    body.theme-animating table,
-    body.theme-animating thead,
-    body.theme-animating th,
-    body.theme-animating td,
-    body.theme-animating input,
-    body.theme-animating select,
-    body.theme-animating textarea,
-    body.theme-animating .page-btn,
-    body.theme-animating h1,
-    body.theme-animating h2,
-    body.theme-animating h3,
-    body.theme-animating p,
-    body.theme-animating span,
-    body.theme-animating div {
-        transition:
-            background-color 0.95s ease-in-out,
-            color 0.95s ease-in-out,
-            border-color 0.95s ease-in-out,
-            box-shadow 0.95s ease-in-out !important;
-    }
 
     .theme-wave-overlay {
         position: fixed;
         inset: 0;
-        pointer-events: none;
         z-index: 9998;
+        pointer-events: none;
         opacity: 0;
-        will-change: clip-path, opacity;
+        transform: scaleX(0);
+        transform-origin: left center;
+
+        /* Overlay transparan, informasi tetap terlihat */
+        background: linear-gradient(
+            90deg,
+            var(--swipe-color, rgba(13, 23, 21, 0.12)) 0%,
+            var(--swipe-color, rgba(13, 23, 21, 0.12)) 65%,
+            transparent 100%
+        );
     }
 
     .theme-wave-overlay.active {
-        animation: themeRadialSweep 1.05s ease-out forwards;
+        animation: horizontalSwipe 0.75s
+            cubic-bezier(0.76, 0, 0.24, 1) forwards;
     }
 
-    @keyframes themeRadialSweep {
+    @keyframes horizontalSwipe {
         0% {
-            opacity: 0.4;
-            clip-path: circle(0% at var(--wave-x, 115px) var(--wave-y, 85%));
+            opacity: 0;
+            transform: translateX(-100%);
         }
-        60% {
-            opacity: 0.18;
-            clip-path: circle(145% at var(--wave-x, 115px) var(--wave-y, 85%));
+
+        8% {
+            opacity: 1;
         }
+
         100% {
             opacity: 0;
-            clip-path: circle(150% at var(--wave-x, 115px) var(--wave-y, 85%));
+            transform: translateX(100%);
+        }
+    }
+
+    /* Animasi ikon */
+    .theme-icon-wrap {
+        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .theme-toggle-btn.spinning .theme-icon-wrap {
+        transform: rotate(180deg);
+    }
+
+    /* Transisi warna tanpa menyembunyikan konten */
+    body.theme-animating,
+    body.theme-animating * {
+        transition:
+            background-color 0.45s ease,
+            color 0.45s ease,
+            border-color 0.45s ease,
+            box-shadow 0.45s ease !important;
+    }
+
+    /* Aksesibilitas */
+    @media (prefers-reduced-motion: reduce) {
+        .theme-wave-overlay,
+        .theme-icon-wrap,
+        body.theme-animating,
+        body.theme-animating * {
+            animation: none !important;
+            transition: none !important;
         }
     }
 
@@ -1065,6 +1080,7 @@ html:not(.dark-mode) .attention small {
 <div id="themeWaveOverlay" class="theme-wave-overlay"></div>
 
 <script>
+    
     let themeTimeout = null;
 
     function syncThemeButtonUI() {
@@ -1073,16 +1089,16 @@ html:not(.dark-mode) .attention small {
         const label = document.getElementById('themeLabel');
 
         if (icon && label) {
-            if (isDark) {
-                icon.className = 'fa-solid fa-sun';
-                label.textContent = 'Mode Terang';
-            } else {
-                icon.className = 'fa-solid fa-moon';
-                label.textContent = 'Mode Gelap';
-            }
+            icon.className = isDark
+                ? 'fa-solid fa-sun'
+                : 'fa-solid fa-moon';
+
+            label.textContent = isDark
+                ? 'Mode Terang'
+                : 'Mode Gelap';
         }
     }
-
+  
     function toggleDarkMode(event) {
         const html = document.documentElement;
         const body = document.body;
@@ -1095,49 +1111,68 @@ html:not(.dark-mode) .attention small {
             clearTimeout(themeTimeout);
         }
 
-        if (wave && event) {
-            const rect = btn.getBoundingClientRect();
-            const x = rect.left + rect.width / 2;
-            const y = rect.top + rect.height / 2;
+        // Tentukan warna swipe transparan
+        if (wave) {
+            wave.style.setProperty(
+                '--swipe-color',
+                willBeDark
+                    ? 'rgba(13, 23, 21, 0.10)'
+                    : 'rgba(255, 255, 255, 0.18)'
+            );
 
-            wave.style.setProperty('--wave-x', `${x}px`);
-            wave.style.setProperty('--wave-y', `${y}px`);
-            wave.style.background = willBeDark
-                ? 'rgba(13, 23, 21, 0.85)'
-                : 'rgba(244, 248, 247, 0.85)';
+            // Tentukan arah gerakan swipe
+            wave.style.animationDirection = willBeDark
+                ? 'normal'   // Kiri ke kanan
+                : 'reverse'; // Kanan ke kiri
+
+            // Gelap: swipe kiri ke kanan
+            // Terang: swipe kanan ke kiri
+            wave.style.transformOrigin = willBeDark
+                ? 'left center'
+                : 'right center';
 
             wave.classList.remove('active');
             void wave.offsetWidth;
             wave.classList.add('active');
         }
 
+        // Aktifkan transisi warna
         body.classList.add('theme-animating');
 
+        // Animasi ikon
         if (btn) {
             btn.classList.remove('spinning');
             void btn.offsetWidth;
             btn.classList.add('spinning');
         }
 
-        requestAnimationFrame(() => {
-            if (willBeDark) {
-                html.classList.add('dark-mode');
-                localStorage.setItem('griya_ayu_theme', 'dark');
-            } else {
-                html.classList.remove('dark-mode');
-                localStorage.setItem('griya_ayu_theme', 'light');
-            }
+        // Ganti tema tepat saat swipe mencapai layar penuh
+        setTimeout(() => {
+            html.classList.toggle('dark-mode', willBeDark);
+
+            localStorage.setItem(
+                'griya_ayu_theme',
+                willBeDark ? 'dark' : 'light'
+            );
 
             syncThemeButtonUI();
-        });
+        }, 337);
 
+        // Bersihkan animasi
         themeTimeout = setTimeout(() => {
             body.classList.remove('theme-animating');
-            if (wave) wave.classList.remove('active');
-        }, 1050);
+
+            if (wave) {
+                wave.classList.remove('active');
+            }
+
+            if (btn) {
+                btn.classList.remove('spinning');
+            }
+        }, 800);
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener('DOMContentLoaded', () => {
         syncThemeButtonUI();
 
         const targets = [
@@ -1166,7 +1201,9 @@ html:not(.dark-mode) .attention small {
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    el.style.transition = `opacity 0.4s ease-out ${delay}s, transform 0.4s ease-out ${delay}s`;
+                    el.style.transition =
+                        `opacity 0.4s ease-out ${delay}s, transform 0.4s ease-out ${delay}s`;
+
                     el.style.opacity = '1';
                     el.style.transform = 'translateY(0)';
 
@@ -1179,4 +1216,5 @@ html:not(.dark-mode) .attention small {
             });
         });
     });
+
 </script>
