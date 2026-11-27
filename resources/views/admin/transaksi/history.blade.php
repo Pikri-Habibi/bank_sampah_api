@@ -1074,27 +1074,6 @@
                                                 {{ $transaction['status'] }}
                                             </span>
                                         </td>
-                                        <td style="text-align: center;">
-                                            <button
-                                                type="button"
-                                                class="btn-detail-transaksi"
-                                                data-detail="{{ json_encode($transaction, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG) }}"
-                                                onclick="bukaDetailTransaksi(this)"
-                                                title="Lihat Detail Transaksi"
-                                                style="
-                                                    width: 34px;
-                                                    height: 34px;
-                                                    border: none;
-                                                    border-radius: 8px;
-                                                    background: #e6f4ef;
-                                                    color: #2c8069;
-                                                    cursor: pointer;
-                                                    font-size: 14px;
-                                                "
-                                            >
-                                                <i class="fa-solid fa-eye"></i>
-                                            </button>
-                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
