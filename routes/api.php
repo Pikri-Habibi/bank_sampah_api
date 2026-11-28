@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\SetoranApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Petugas\PetugasSetoranController;
+use App\Http\Controllers\Api\NasabahHargaSampahController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -441,6 +442,14 @@ Route::middleware('auth:sanctum')->group(function () {
         'tandaiDibaca'
     ]);
 
+    // --------------------------------------------------
+    // HARGA SAMPAH NASABAH
+    // --------------------------------------------------
+
+    Route::get(
+        '/nasabah/harga-sampah',
+        [NasabahHargaSampahController::class, 'index']
+    )->middleware('role:nasabah');
 });
 
 Route::middleware('auth:sanctum')->get('/cek-role-login', function (\Illuminate\Http\Request $request) {
