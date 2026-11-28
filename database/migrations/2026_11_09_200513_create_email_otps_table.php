@@ -18,7 +18,7 @@ return new class extends Migration
                 $table->string('otp');
                 $table->unsignedTinyInteger('attempts')->default(0);
                 $table->timestamp('expires_at')->index();
-                $table->timestamp('last_sent_at');
+                $table->timestamp('last_sent_at')->nullable();
                 $table->timestamps();
             });
         }

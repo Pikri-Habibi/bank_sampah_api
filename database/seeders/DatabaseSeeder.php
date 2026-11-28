@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
         // 4. Buat satu akun Admin Utama yang permanen
         $adminUser = User::create([
             'name' => 'Super Admin',
-            'email' => 'admin@banksampah.com', // Ganti email sesuai keinginan
+            'email' => 'superadmin@gmail.com', // Ganti email sesuai keinginan
             'password' => Hash::make('11111111'), // Ganti password sesuai keinginan
             'role' => 'admin',
             'status' => 'active',
