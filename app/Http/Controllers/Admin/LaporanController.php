@@ -73,36 +73,47 @@ class LaporanController extends Controller
             ],
         ]);
     }
-
-
     public function createApi()
     {
-        $jenisSampah = DB::table('jenis_sampah as js')
-            ->leftJoin('detail_setoran as ds', 'ds.id_jenis_sampah', '=', 'js.id_jenis_sampah')
-            ->leftJoin('setoran as s', function ($join) {
-                $join->on('s.id_setoran', '=', 'ds.id_setoran')
-                    ->where('s.status', 'approved');
-            })
-            ->where('js.status', 1)
-            ->groupBy('js.id_jenis_sampah', 'js.nama_sampah')
-            ->select(
-                'js.id_jenis_sampah',
-                'js.nama_sampah',
-                DB::raw('COALESCE(SUM(
-                    CASE
-                        WHEN s.id_setoran IS NOT NULL
-                        AND NOT EXISTS (
-                            SELECT 1
-                            FROM detail_setoran_laporan_induk AS alokasi
-                            WHERE alokasi.id_detail = ds.id_detail
-                        )
-                        THEN ds.total_berat
-                        ELSE 0
-                    END
-                ), 0) as berat_otomatis')
-            )
-            ->orderBy('js.nama_sampah')
-            ->get();
+        
+    // Ambil total berat setoran approved yang belum dialokasikan ke laporan BSI.
+    $beratBelumDialokasikan = DB::table('detail_setoran as ds')
+        ->join('setoran as s', function ($join) {
+            $join->on('s.id_setoran', '=', 'ds.id_setoran')
+                ->where('s.status', 'approved');
+        })
+        ->leftJoin(
+            'detail_setoran_laporan_induk as alokasi',
+            'alokasi.id_detail',
+            '=',
+            'ds.id_detail'
+        )
+        ->whereNull('alokasi.id_detail')
+        ->groupBy('ds.id_jenis_sampah')
+        ->select('ds.id_jenis_sampah')
+        ->selectRaw('SUM(ds.total_berat) as berat_otomatis');
+
+    // Gabungkan hasil perhitungan dengan seluruh jenis sampah aktif.
+    $jenisSampah = DB::table('jenis_sampah as js')
+        ->leftJoinSub(
+            $beratBelumDialokasikan,
+            'berat_setoran',
+            function ($join) {
+                $join->on(
+                    'berat_setoran.id_jenis_sampah',
+                    '=',
+                    'js.id_jenis_sampah'
+                );
+            }
+        )
+        ->where('js.status', 1)
+        ->select(
+            'js.id_jenis_sampah',
+            'js.nama_sampah',
+            DB::raw('COALESCE(berat_setoran.berat_otomatis, 0) as berat_otomatis')
+        )
+        ->orderBy('js.nama_sampah')
+        ->get();
 
         return response()->json([
             'success' => true,
@@ -476,33 +487,45 @@ class LaporanController extends Controller
 
     public function create()
     {
-        $jenisSampah = DB::table('jenis_sampah as js')
-            ->leftJoin('detail_setoran as ds', 'ds.id_jenis_sampah', '=', 'js.id_jenis_sampah')
-            ->leftJoin('setoran as s', function ($join) {
-                $join->on('s.id_setoran', '=', 'ds.id_setoran')
-                    ->where('s.status', 'approved');
-            })
-            ->where('js.status', 1)
-            ->groupBy('js.id_jenis_sampah', 'js.nama_sampah')
-            ->select(
-                'js.id_jenis_sampah',
-                'js.nama_sampah',
-                DB::raw('COALESCE(SUM(
-                    CASE
-                        WHEN s.id_setoran IS NOT NULL
-                        AND NOT EXISTS (
-                            SELECT 1
-                            FROM detail_setoran_laporan_induk AS alokasi
-                            WHERE alokasi.id_detail = ds.id_detail
-                        )
-                        THEN ds.total_berat
-                        ELSE 0
-                    END
-                ), 0) as berat_otomatis')
-            )
-            ->orderBy('js.nama_sampah')
-            ->get();
+    // Ambil total berat setoran approved yang belum dialokasikan ke laporan BSI.
+    $beratBelumDialokasikan = DB::table('detail_setoran as ds')
+        ->join('setoran as s', function ($join) {
+            $join->on('s.id_setoran', '=', 'ds.id_setoran')
+                ->where('s.status', 'approved');
+        })
+        ->leftJoin(
+            'detail_setoran_laporan_induk as alokasi',
+            'alokasi.id_detail',
+            '=',
+            'ds.id_detail'
+        )
+        ->whereNull('alokasi.id_detail')
+        ->groupBy('ds.id_jenis_sampah')
+        ->select('ds.id_jenis_sampah')
+        ->selectRaw('SUM(ds.total_berat) as berat_otomatis');
 
+    // Gabungkan hasil perhitungan dengan seluruh jenis sampah aktif.
+    $jenisSampah = DB::table('jenis_sampah as js')
+        ->leftJoinSub(
+            $beratBelumDialokasikan,
+            'berat_setoran',
+            function ($join) {
+                $join->on(
+                    'berat_setoran.id_jenis_sampah',
+                    '=',
+                    'js.id_jenis_sampah'
+                );
+            }
+        )
+        ->where('js.status', 1)
+        ->select(
+            'js.id_jenis_sampah',
+            'js.nama_sampah',
+            DB::raw('COALESCE(berat_setoran.berat_otomatis, 0) as berat_otomatis')
+        )
+        ->orderBy('js.nama_sampah')
+        ->get();    
+        
         return view('admin.laporan-create', compact('jenisSampah'));
     }
 
@@ -660,29 +683,41 @@ class LaporanController extends Controller
 
         $laporan->load('detailLaporan.jenisSampah');
 
-        $jenisSampah = DB::table('jenis_sampah as js')
-            ->leftJoin('detail_setoran as ds', 'ds.id_jenis_sampah', '=', 'js.id_jenis_sampah')
-            ->leftJoin('setoran as s', function ($join) {
+        // Ambil total berat setoran approved yang belum dialokasikan ke laporan BSI.
+        $beratBelumDialokasikan = DB::table('detail_setoran as ds')
+            ->join('setoran as s', function ($join) {
                 $join->on('s.id_setoran', '=', 'ds.id_setoran')
                     ->where('s.status', 'approved');
             })
+            ->leftJoin(
+                'detail_setoran_laporan_induk as alokasi',
+                'alokasi.id_detail',
+                '=',
+                'ds.id_detail'
+            )
+            ->whereNull('alokasi.id_detail')
+            ->groupBy('ds.id_jenis_sampah')
+            ->select('ds.id_jenis_sampah')
+            ->selectRaw('SUM(ds.total_berat) as berat_otomatis');
+
+        // Gabungkan hasil perhitungan dengan seluruh jenis sampah aktif.
+        $jenisSampah = DB::table('jenis_sampah as js')
+            ->leftJoinSub(
+                $beratBelumDialokasikan,
+                'berat_setoran',
+                function ($join) {
+                    $join->on(
+                        'berat_setoran.id_jenis_sampah',
+                        '=',
+                        'js.id_jenis_sampah'
+                    );
+                }
+            )
             ->where('js.status', 1)
-            ->groupBy('js.id_jenis_sampah', 'js.nama_sampah')
             ->select(
                 'js.id_jenis_sampah',
                 'js.nama_sampah',
-                DB::raw('COALESCE(SUM(
-                    CASE
-                        WHEN s.id_setoran IS NOT NULL
-                        AND NOT EXISTS (
-                            SELECT 1
-                            FROM detail_setoran_laporan_induk AS alokasi
-                            WHERE alokasi.id_detail = ds.id_detail
-                        )
-                        THEN ds.total_berat
-                        ELSE 0
-                    END
-                ), 0) as berat_otomatis')
+                DB::raw('COALESCE(berat_setoran.berat_otomatis, 0) as berat_otomatis')
             )
             ->orderBy('js.nama_sampah')
             ->get();

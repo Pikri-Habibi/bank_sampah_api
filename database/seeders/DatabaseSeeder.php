@@ -6,39 +6,47 @@ use App\Models\User;
 use App\Models\Admin;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Matikan pengecekan foreign key sementara agar tidak error saat tabel dikosongkan
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        // Ambil konfigurasi akun Super Admin dari .env
+        $email = env('SUPERADMIN_EMAIL', 'superadmin@gmail.com');
+        $password = env('SUPERADMIN_PASSWORD');
 
-        // 2. Kosongkan semua tabel utama (sesuaikan nama tabel jika berbeda)
-        \App\Models\Nasabah::truncate();
-        \App\Models\Petugas::truncate();
-        \App\Models\Admin::truncate();
-        User::truncate();
-        // Jika ada tabel jenis sampah / harga sampah, kosongkan juga di sini:
-        // DB::table('jenis_sampah')->truncate();
+        if (blank($password)) {
+            throw new RuntimeException(
+                'SUPERADMIN_PASSWORD belum diatur di file .env.'
+            );
+        }
 
-        // 3. Nyalakan kembali foreign key checks
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        // Buat akun Super Admin jika belum tersedia.
+        $adminUser = User::firstOrCreate(
+            ['email' => $email],
+            [
+                'name' => 'Super Admin',
+                'password' => Hash::make($password),
+                'role' => 'admin',
+                'status' => 'active',
+            ]
+        );
 
-        // 4. Buat satu akun Admin Utama yang permanen
-        $adminUser = User::create([
-            'name' => 'Super Admin',
-            'email' => 'superadmin@gmail.com', // Ganti email sesuai keinginan
-            'password' => Hash::make('11111111'), // Ganti password sesuai keinginan
-            'role' => 'admin',
-            'status' => 'active',
-        ]);
+        // Pastikan akun memiliki hak akses Super Admin.
+        $adminUser->name = 'Super Admin';
+        $adminUser->role = 'admin';
+        $adminUser->status = 'active';
+        $adminUser->is_superadmin = true;
+        $adminUser->save();
 
-        Admin::create([
-            'user_id' => $adminUser->id,
-            'nama_lengkap' => $adminUser->name,
-            'no_telepon' => '-',
-        ]);
+        // Pastikan profil Admin tersedia.
+        Admin::firstOrCreate(
+            ['user_id' => $adminUser->id],
+            [
+                'nama_lengkap' => 'Super Admin',
+                'no_telepon' => '-',
+            ]
+        );
     }
 }
