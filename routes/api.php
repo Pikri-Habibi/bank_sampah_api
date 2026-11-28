@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AdminDashboardApiController;
 use App\Http\Controllers\Api\AdminKeuanganApiController;
 use App\Http\Controllers\Api\NotifikasiAdminApiController;
 use App\Http\Controllers\Api\NotifikasiApiController;
+use App\Http\Controllers\Api\NotifikasiPetugasApiController;
 use App\Http\Controllers\Api\PenarikanApiController;
 use App\Http\Controllers\Api\PetugasApiController;
 use App\Http\Controllers\Api\SetoranApiController;
@@ -350,6 +351,25 @@ Route::middleware(['auth:sanctum', 'role:petugas'])->group(function () {
 
     Route::put('/petugas/email', [PetugasApiController::class, 'updateEmail']);
     Route::put('/petugas/password', [PetugasApiController::class, 'updatePassword']);
+
+    // ==================================================
+    // NOTIFIKASI PETUGAS
+    // ==================================================
+
+    Route::get('/petugas/notifikasi', [
+        NotifikasiPetugasApiController::class,
+        'index'
+    ]);
+
+    Route::put('/petugas/notifikasi/{idNotifikasi}/dibaca', [
+        NotifikasiPetugasApiController::class,
+        'tandaiDibaca'
+    ]);
+
+    Route::put('/petugas/notifikasi/dibaca-semua', [
+        NotifikasiPetugasApiController::class,
+        'tandaiSemuaDibaca'
+    ]);
 
 });
 
