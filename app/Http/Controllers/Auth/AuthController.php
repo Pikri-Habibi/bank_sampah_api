@@ -571,20 +571,44 @@ class AuthController extends Controller
         }
 
         // 6. Kirim OTP ke email pengguna.
-        Mail::to($user->email)->send(new PasswordResetOtp($code));
+        try {
+            Mail::to($user->email)->send(new PasswordResetOtp($code));
+        } catch (\Throwable $e) {
+            // Hapus OTP yang gagal dikirim.
+            DB::table('email_otps')
+                ->where('email', $email)
+                ->delete();
 
-        $message = 'Kode OTP berhasil dikirim. Silakan periksa email Anda.';
+            Log::error('Gagal mengirim email OTP reset password', [
+                'email' => $email,
+                'error' => $e->getMessage(),
+            ]);
 
+            $message = 'Gagal mengirim kode OTP. Silakan coba beberapa saat lagi.';
+
+            if ($this->isApiRequest($request)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 500);
+            }
+
+            return back()
+                ->withErrors(['email' => $message])
+                ->withInput();
+        }
+        // 7. Jika permintaan berasal dari Flutter, kirim respons JSON.
         if ($this->isApiRequest($request)) {
             return response()->json([
-                'message' => $message,
-            ]);
+                'success' => true,
+                'message' => 'Kode OTP berhasil dikirim ke email Anda.',
+            ], 200);
         }
 
-        // 7. Arahkan ke halaman verifikasi OTP.
+        // 8. Arahkan pengguna website ke halaman verifikasi OTP.
         return redirect()
             ->route('password.reset', ['email' => $validated['email']])
-            ->with('status', $message);
+            ->with('status', 'Kode OTP berhasil dikirim ke email Anda.');
     }
 
 
