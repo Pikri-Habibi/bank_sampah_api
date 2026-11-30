@@ -552,6 +552,25 @@
             background: #2d765d;
             color: white;
         }
+
+        /* =====================================================
+        DARK MODE - DASHBOARD NASABAH
+        ===================================================== */
+
+        html.dark-mode .action-card {
+            background: linear-gradient(135deg, #102c27, #1c5143);
+        }
+
+        html.dark-mode .action-button {
+            background: #263e38;
+            color: #d5eee5;
+            border: 1px solid #3b5d51;
+        }
+
+        html.dark-mode .action-button:hover {
+            background: #34564a;
+            color: #ffffff;
+        }
     </style>
 </head>
 

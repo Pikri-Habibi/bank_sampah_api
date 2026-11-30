@@ -1,4 +1,5 @@
 {{-- Anti-flash: terapkan class dark-mode sebelum halaman dirender --}}
+<head><link rel="icon" type="image/png" href="{{ asset('assets/images/logo-griya-ayu-sidebar.png') }}?v=2"></head>
 <script>
     @if (session('reset_theme'))
         // Login baru: mulai dengan mode terang.

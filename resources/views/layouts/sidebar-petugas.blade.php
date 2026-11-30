@@ -1,4 +1,4 @@
-
+<link rel="icon" type="image/png" href="{{ asset('assets/logo-griya-ayu-sidebar.png') }}">
 {{-- Anti-flash: terapkan class dark-mode sebelum halaman dirender --}}
 <script>
     @if (session('reset_theme'))

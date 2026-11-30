@@ -447,6 +447,42 @@
 
         }
 
+        /* =====================================================
+        DARK MODE - RIWAYAT PENARIKAN TERVERIFIKASI
+        ===================================================== */
+
+        html.dark-mode .history-card {
+            background: #192c27;
+            border-color: #30463e;
+        }
+
+        html.dark-mode .history-name {
+            color: #e1eee8;
+        }
+
+        html.dark-mode .history-item {
+            background: #223831;
+        }
+
+        html.dark-mode .history-label {
+            color: #a0b5ac;
+        }
+
+        html.dark-mode .history-value {
+            color: #e1eee8;
+        }
+
+        /* Panel riwayat */
+        html.dark-mode .panel {
+            background: #192c27;
+            color: #e1eee8;
+        }
+
+        /* Judul panel */
+        html.dark-mode .panel-title {
+            color: #e1eee8;
+        }
+
     </style>
 
 </head>
