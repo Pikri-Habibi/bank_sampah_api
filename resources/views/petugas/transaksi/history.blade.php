@@ -726,9 +726,12 @@
 
                 </form>
 
-                {{-- TOMBOL EXPORT LAPORAN SETORAN --}}
+                {{-- TOMBOL EXPORT LAPORAN --}}
                 <form action="{{ route('petugas.transaksi.history.export') }}" method="GET"
                     style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+
+                    <input type="hidden" name="nama_nasabah"
+                        value="{{ request('nama_nasabah') }}">
 
                     <input type="hidden" name="tanggal_mulai"
                         value="{{ request('tanggal_mulai') }}">
@@ -736,11 +739,15 @@
                     <input type="hidden" name="tanggal_akhir"
                         value="{{ request('tanggal_akhir') }}">
 
+                    <input type="hidden" name="jenis_transaksi"
+                        value="{{ request('jenis_transaksi') }}">
+
                     <button type="submit" class="btn-filter">
                         <i class="fa-solid fa-file-excel"></i>
-                        Export Laporan Setoran
+                        Export Laporan
                     </button>
                 </form>
+
 
                 @if($transactions->isEmpty())
                     <div class="empty-state">

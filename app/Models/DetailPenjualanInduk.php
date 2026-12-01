@@ -3,10 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class DetailPenjualanInduk extends Model
 {
+        use HasUlids;
+
     protected $table = 'detail_penjualan_induk';
+    public $incrementing = false;
+    protected $keyType = 'string';
     protected $primaryKey = 'id_detail_penjualan';
     protected $guarded = [];
 

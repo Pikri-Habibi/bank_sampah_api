@@ -1211,7 +1211,7 @@
 
                                 <button
                                     class="btn-action btn-edit"
-                                    onclick="editData(${item.id_harga})"
+                                    onclick="editData('${item.id_harga}')"
                                     title="Edit"
                                 >
                                     <i data-lucide="pencil"></i>
@@ -1219,7 +1219,7 @@
 
                                 <button
                                     class="btn-action btn-delete"
-                                    onclick="deleteData(${item.id_harga})"
+                                    onclick="deleteData('${item.id_harga}')"
                                     title="Hapus"
                                 >
                                     <i data-lucide="trash-2"></i>

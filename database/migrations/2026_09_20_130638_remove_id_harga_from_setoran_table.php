@@ -23,10 +23,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('setoran', function (Blueprint $table) {
-            $table->foreignId('id_harga')
-                ->nullable()
-                ->constrained('harga_sampah', 'id_harga')
-                ->onDelete('cascade');
+            $table->ulid('id_harga')->nullable();
+            $table->foreign('id_harga')->references('id_harga')->on('harga_sampah')->cascadeOnDelete();
         });
     }
 };

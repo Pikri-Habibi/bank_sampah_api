@@ -2,12 +2,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class Notifikasi extends Model
 {
-    protected $table = 'notifikasi_nasabah';
+        use HasUlids;
+
+protected $table = 'notifikasi_nasabah';
 
     protected $primaryKey = 'id_notifikasi';
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     protected $fillable = [
         'id_pengguna_nasabah',

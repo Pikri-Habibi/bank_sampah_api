@@ -153,10 +153,6 @@ class PenarikanController extends Controller
     {
         $nasabah = $this->getAuthenticatedNasabah();
 
-        if (! ctype_digit((string) $id)) {
-            abort(404);
-        }
-
         $penarikan = Penarikan::where('id_penarikan', $id)
             ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
             ->where('status', 'pending')
@@ -168,10 +164,6 @@ class PenarikanController extends Controller
     public function update(Request $request, $id)
     {
         $nasabah = $this->getAuthenticatedNasabah();
-
-        if (! ctype_digit((string) $id)) {
-            abort(404);
-        }
 
         // Sanitasi input nominal
         $nominal = $this->sanitizeNominal($request->input('nominal'));
@@ -210,10 +202,6 @@ class PenarikanController extends Controller
     public function destroy($id)
     {
         $nasabah = $this->getAuthenticatedNasabah();
-
-        if (! ctype_digit((string) $id)) {
-            abort(404);
-        }
 
         $penarikan = Penarikan::where('id_penarikan', $id)
             ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)

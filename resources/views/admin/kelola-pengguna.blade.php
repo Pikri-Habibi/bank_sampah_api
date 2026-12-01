@@ -710,7 +710,7 @@
                 <div class="stat-label">Superadmin</div>
 
                 <div class="stat-value">
-                    {{ $users->where('role', 'superadmin')->count() }}
+                    {{ $users->where('is_superadmin', true)->count() }}
                 </div>
 
                 <div class="stat-sub">
@@ -736,7 +736,12 @@
                 <div class="stat-label">Nasabah</div>
 
                 <div class="stat-value">
-                    {{ $users->where('role', 'nasabah')->count() }}
+                    {{
+                        $users->filter(fn($user) =>
+                            $user->role === 'nasabah'
+                            && ($user->status ?? 'active') === 'active'
+                        )->count()
+                    }}
                 </div>
 
                 <div class="stat-sub">
@@ -901,7 +906,7 @@
                                                 type="button"
                                                 class="btn-icon btn-edit"
                                                 onclick="openEditModal(
-                                                    {{ $u->id }},
+                                                    @js((string) $u->id),
                                                     @js($u->name),
                                                     @js($u->role),
                                                     @js($u->status ?? 'active'),
@@ -926,7 +931,7 @@
                                                 type="button"
                                                 class="btn-icon btn-delete"
                                                 onclick="openDeleteModal(
-                                                    {{ $u->id }},
+                                                    @js((string) $u->id),
                                                     @js($u->name)
                                                 )"
                                                 title="Hapus"
@@ -1387,7 +1392,7 @@
         // Huruf, spasi, titik, apostrof, dan tanda hubung.
 
         function blokirKarakterNama(event) {
-            const karakterDiizinkan = /^[A-Za-zÀ-ÿ\s.'-]$/;
+            const karakterDiizinkan = /^[A-Za-zÀ-ÿ0-9\s.'-]$/;
 
             if (
                 event.key.length === 1 &&
@@ -1399,7 +1404,7 @@
 
         function validasiNama(input) {
             input.value = input.value.replace(
-                /[^A-Za-zÀ-ÿ\s.'-]/g,
+                /[^A-Za-zÀ-ÿ0-9\s.'-]/g,
                 ''
             );
         }

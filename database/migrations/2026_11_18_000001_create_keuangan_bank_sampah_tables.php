@@ -24,7 +24,7 @@ return new class extends Migration
         ]);
 
         Schema::create('transaksi_keuangan', function (Blueprint $table) {
-            $table->id('id_transaksi_keuangan');
+            $table->ulid('id_transaksi_keuangan')->primary();
             $table->string('kode_transaksi')->unique();
             $table->enum('jenis_transaksi', ['pemasukan', 'pengeluaran']);
             $table->string('kategori', 50);
@@ -32,9 +32,10 @@ return new class extends Migration
             $table->date('tanggal_transaksi');
             $table->text('keterangan')->nullable();
             $table->string('bukti_transaksi')->nullable();
-            $table->foreignId('id_user')->constrained('users')->restrictOnDelete();
-            $table->foreignId('id_penarikan')->nullable()->unique()
-                ->constrained('penarikan', 'id_penarikan')->nullOnDelete();
+            $table->ulid('id_user');
+            $table->foreign('id_user')->references('id')->on('users')->restrictOnDelete();
+            $table->ulid('id_penarikan')->nullable()->unique();
+            $table->foreign('id_penarikan')->references('id_penarikan')->on('penarikan')->nullOnDelete();
             $table->timestamps();
 
             $table->index(['jenis_transaksi', 'tanggal_transaksi']);
@@ -42,13 +43,11 @@ return new class extends Migration
         });
 
         Schema::create('detail_penjualan_induk', function (Blueprint $table) {
-            $table->id('id_detail_penjualan');
-            $table->foreignId('id_transaksi_keuangan')
-                ->constrained('transaksi_keuangan', 'id_transaksi_keuangan')
-                ->cascadeOnDelete();
-            $table->foreignId('id_jenis_sampah')
-                ->constrained('jenis_sampah', 'id_jenis_sampah')
-                ->restrictOnDelete();
+            $table->ulid('id_detail_penjualan')->primary();
+            $table->ulid('id_transaksi_keuangan');
+            $table->foreign('id_transaksi_keuangan')->references('id_transaksi_keuangan')->on('transaksi_keuangan')->cascadeOnDelete();
+            $table->ulid('id_jenis_sampah');
+            $table->foreign('id_jenis_sampah')->references('id_jenis_sampah')->on('jenis_sampah')->restrictOnDelete();
             $table->decimal('berat_kg', 12, 3);
             $table->decimal('harga_per_kg', 15, 2);
             $table->decimal('subtotal', 15, 2);

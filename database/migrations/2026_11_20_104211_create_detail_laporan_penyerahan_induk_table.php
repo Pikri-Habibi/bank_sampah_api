@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('detail_laporan_penyerahan_induk', function (Blueprint $table) {
-            $table->id('id_detail_laporan');
+            $table->ulid('id_detail_laporan')->primary();
 
-            $table->unsignedBigInteger('id_laporan');
-            $table->unsignedBigInteger('id_jenis_sampah');
+            $table->ulid('id_laporan');
+            $table->ulid('id_jenis_sampah');
 
             // Berat otomatis dari detail setoran yang belum dialokasikan
             $table->decimal('berat_otomatis', 12, 3)->default(0);

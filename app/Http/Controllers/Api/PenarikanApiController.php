@@ -392,7 +392,7 @@ class PenarikanApiController extends Controller
 
         if (
             !$nasabah ||
-            (int) $nasabah->id_pengguna_nasabah !== (int) $id
+            (string) $nasabah->id_pengguna_nasabah !== (string) $id
         ) {
             return response()->json([
                 'message' => 'Anda tidak memiliki akses ke riwayat penarikan ini.',
@@ -437,7 +437,7 @@ class PenarikanApiController extends Controller
 
         if (
             !$nasabahLogin ||
-            (int) $nasabahLogin->id_pengguna_nasabah !== (int) $id
+            (string) $nasabahLogin->id_pengguna_nasabah !== (string) $id
         ) {
             return response()->json([
                 'message' => 'Anda tidak memiliki akses ke data ini.',
@@ -483,8 +483,8 @@ class PenarikanApiController extends Controller
                 }
 
                 if (
-                    (int) $penarikan->id_pengguna_nasabah !==
-                    (int) $nasabah->id_pengguna_nasabah
+                    (string) $penarikan->id_pengguna_nasabah !==
+                    (string) $nasabah->id_pengguna_nasabah
                 ) {
                     return [
                         'success' => false,
@@ -573,7 +573,7 @@ class PenarikanApiController extends Controller
 
         if (
             !$nasabahLogin ||
-            (int) $nasabahLogin->id_pengguna_nasabah !== (int) $id
+            (string) $nasabahLogin->id_pengguna_nasabah !== (string) $id
         ) {
             return response()->json([
                 'message' => 'Anda tidak memiliki akses ke data ini.',
@@ -601,8 +601,8 @@ class PenarikanApiController extends Controller
                 }
 
                 if (
-                    (int) $penarikan->id_pengguna_nasabah !==
-                    (int) $nasabahLogin->id_pengguna_nasabah
+                    (string) $penarikan->id_pengguna_nasabah !==
+                    (string) $nasabahLogin->id_pengguna_nasabah
                 ) {
                     return [
                         'success' => false,

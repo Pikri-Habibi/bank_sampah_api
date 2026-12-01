@@ -12,11 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('setoran', function (Blueprint $table) {
-            $table->id('id_setoran');
-            $table->foreignId('id_pengguna_nasabah')->constrained('nasabah', 'id_pengguna_nasabah')->onDelete('cascade');
-            $table->foreignId('id_pengguna_petugas')->constrained('petugas', 'id_pengguna_petugas')->onDelete('cascade');
-
-            $table->foreignId('id_harga')->nullable()->constrained('harga_sampah', 'id_harga')->onDelete('cascade');
+            $table->ulid('id_setoran')->primary();
+            $table->ulid('id_pengguna_nasabah');
+            $table->foreign('id_pengguna_nasabah')->references('id_pengguna_nasabah')->on('nasabah')->cascadeOnDelete();
+$table->ulid('id_pengguna_petugas');
+            $table->foreign('id_pengguna_petugas')->references('id_pengguna_petugas')->on('petugas')->cascadeOnDelete();
+$table->ulid('id_harga')->nullable();
+            $table->foreign('id_harga')->references('id_harga')->on('harga_sampah')->cascadeOnDelete();
 
             $table->date('tgl_setoran');
             $table->string('status');

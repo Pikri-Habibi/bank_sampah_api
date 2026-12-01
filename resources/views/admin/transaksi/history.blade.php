@@ -923,7 +923,7 @@
                             type="text"
                             id="nama_nasabah"
                             name="nama_nasabah"
-                            placeholder="Cari nama nasabah..."onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9_()]/g, ''); searchTable()"
+                            placeholder="Cari nama nasabah..."onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9 _()]/g, ''); searchTable()"
                             value="{{ request('nama_nasabah') }}"
                         >
                     </div>
@@ -934,7 +934,7 @@
                             type="text"
                             id="nama_petugas"
                             name="nama_petugas"
-                            placeholder="Cari nama petugas..."onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9_()]/g, ''); searchTable()"
+                            placeholder="Cari nama petugas..."onkeydown="blokirKarakterSearch(event)" oninput="this.value = this.value.replace(/[^A-Za-z0-9 _()]/g, ''); searchTable()"
                             value="{{ request('nama_petugas') }}"
                         >
                     </div>
@@ -983,9 +983,12 @@
                     </div>
                 </form>
 
-                {{-- TOMBOL EXPORT LAPORAN SETORAN --}}
+                {{-- TOMBOL EXPORT LAPORAN --}}
                 <form action="{{ route('admin.transaksi.history.export') }}" method="GET"
                     style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+
+                    <input type="hidden" name="nama_nasabah"
+                        value="{{ request('nama_nasabah') }}">
 
                     <input type="hidden" name="tanggal_mulai"
                         value="{{ request('tanggal_mulai') }}">
@@ -993,9 +996,15 @@
                     <input type="hidden" name="tanggal_akhir"
                         value="{{ request('tanggal_akhir') }}">
 
+                    <input type="hidden" name="nama_petugas"
+                        value="{{ request('nama_petugas') }}">
+
+                    <input type="hidden" name="jenis_transaksi"
+                        value="{{ request('jenis_transaksi') }}">
+
                     <button type="submit" class="btn-filter">
                         <i class="fa-solid fa-file-excel"></i>
-                        Export Laporan Setoran
+                        Export Laporan Transaksi
                     </button>
                 </form>
 

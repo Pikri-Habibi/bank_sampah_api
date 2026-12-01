@@ -15,20 +15,23 @@ class RekapSetoranNasabahExport implements FromCollection, WithEvents
 {
     protected $tanggalMulai;
     protected $tanggalAkhir;
+    protected $namaNasabah;
     protected $jenisSampah;
 
-    public function __construct($tanggalMulai = null, $tanggalAkhir = null)
-    {
+    public function __construct(
+        $tanggalMulai = null,
+        $tanggalAkhir = null,
+        $namaNasabah = null
+    ) {
         $this->tanggalMulai = $tanggalMulai;
         $this->tanggalAkhir = $tanggalAkhir;
+        $this->namaNasabah = $namaNasabah;
 
         $this->jenisSampah = JenisSampah::orderBy('nama_sampah')->get();
     }
 
     public function collection(): Collection
     {
-        $nasabah = Nasabah::with('user')->get();
-
         $query = Setoran::with([
             'nasabah.user',
             'detailSetoran.jenisSampah',
@@ -42,7 +45,35 @@ class RekapSetoranNasabahExport implements FromCollection, WithEvents
             $query->whereDate('tgl_setoran', '<=', $this->tanggalAkhir);
         }
 
+        // Filter nama nasabah
+        if ($this->namaNasabah) {
+            $nama = trim($this->namaNasabah);
+
+            $query->whereHas('nasabah', function ($q) use ($nama) {
+                $q->where('nama_lengkap', 'like', '%' . $nama . '%')
+                    ->orWhereHas('user', function ($userQuery) use ($nama) {
+                        $userQuery->where('name', 'like', '%' . $nama . '%');
+                    });
+            });
+        }
+
         $setoran = $query->get();
+
+        // Ambil nasabah yang memiliki setoran sesuai filter
+        $idNasabahTerpilih = $setoran
+            ->pluck('id_pengguna_nasabah')
+            ->unique();
+
+        $nasabahQuery = Nasabah::with('user');
+
+        if ($this->namaNasabah) {
+            $nasabahQuery->whereIn(
+                'id_pengguna_nasabah',
+                $idNasabahTerpilih
+            );
+        }
+
+        $nasabah = $nasabahQuery->get();
 
         $rekap = [];
 
@@ -50,7 +81,9 @@ class RekapSetoranNasabahExport implements FromCollection, WithEvents
             $idNasabah = $itemNasabah->id_pengguna_nasabah;
 
             $rekap[$idNasabah] = [
-                'nama' => $itemNasabah->user->name ?? '-',
+                'nama' => $itemNasabah->nama_lengkap
+                    ?? $itemNasabah->user?->name
+                    ?? '-',
                 'jenis' => [],
                 'total_gram' => 0,
                 'total_rupiah' => 0,

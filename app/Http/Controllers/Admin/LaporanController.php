@@ -128,11 +128,11 @@ class LaporanController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.id_jenis_sampah' => [
                 'required',
-                'integer',
+                'string',
                 'distinct',
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
-            'items.*.berat_kg' => ['required', 'numeric', 'min:0', 'max:50'],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0', 'max:500'],
             'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
 
@@ -166,12 +166,12 @@ class LaporanController extends Controller
 
         $idJenisAktif = $jenisSampahAktif
             ->pluck('id_jenis_sampah')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn ($id) => (string) $id)
             ->all();
 
         $idJenisInput = collect($validated['items'])
             ->pluck('id_jenis_sampah')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn ($id) => (string) $id)
             ->all();
 
         sort($idJenisAktif);
@@ -197,7 +197,7 @@ class LaporanController extends Controller
             ->pluck('total', 'id_jenis_sampah');
 
         $itemsInput = collect($validated['items'])
-            ->keyBy(fn ($item) => (int) $item['id_jenis_sampah']);
+            ->keyBy(fn ($item) => (string) $item['id_jenis_sampah']);
 
         $laporan = DB::transaction(function () use (
             $validated,
@@ -211,7 +211,7 @@ class LaporanController extends Controller
             ]);
 
             foreach ($jenisSampahAktif as $jenis) {
-                $idJenis = (int) $jenis->id_jenis_sampah;
+                $idJenis = (string) $jenis->id_jenis_sampah;
                 $item = $itemsInput->get($idJenis);
 
                 $beratAuto = (float) $beratOtomatis->get($idJenis, 0);
@@ -268,11 +268,11 @@ class LaporanController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.id_jenis_sampah' => [
                 'required',
-                'integer',
+                'string',
                 'distinct',
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
-            'items.*.berat_kg' => ['required', 'numeric', 'min:0', 'max:50'],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0', 'max:500'],
             'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
 
@@ -306,12 +306,12 @@ class LaporanController extends Controller
 
         $idJenisAktif = $jenisSampahAktif
             ->pluck('id_jenis_sampah')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn ($id) => (string) $id)
             ->all();
 
         $idJenisInput = collect($validated['items'])
             ->pluck('id_jenis_sampah')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn ($id) => (string) $id)
             ->all();
 
         sort($idJenisAktif);
@@ -337,7 +337,7 @@ class LaporanController extends Controller
             ->pluck('total', 'id_jenis_sampah');
 
         $itemsInput = collect($validated['items'])
-            ->keyBy(fn ($item) => (int) $item['id_jenis_sampah']);
+            ->keyBy(fn ($item) => (string) $item['id_jenis_sampah']);
 
         DB::transaction(function () use (
             $laporan,
@@ -362,7 +362,7 @@ class LaporanController extends Controller
             $laporan->detailLaporan()->delete();
 
             foreach ($jenisSampahAktif as $jenis) {
-                $idJenis = (int) $jenis->id_jenis_sampah;
+                $idJenis = (string) $jenis->id_jenis_sampah;
                 $item = $itemsInput->get($idJenis);
 
                 $beratAuto = (float) $beratOtomatis->get($idJenis, 0);
@@ -539,7 +539,7 @@ class LaporanController extends Controller
 
             'items.*.id_jenis_sampah' => [
                 'required',
-                'integer',
+                'string',
                 'distinct',
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
@@ -548,7 +548,7 @@ class LaporanController extends Controller
                 'required',
                 'numeric',
                 'min:0',
-                'max:50',
+                'max:500',
             ],
             'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
@@ -584,13 +584,13 @@ class LaporanController extends Controller
 
         $idJenisAktif = $jenisSampahAktif
             ->pluck('id_jenis_sampah')
-            ->map(fn($id) => (int) $id)
+            ->map(fn($id) => (string) $id)
             ->all();
 
         // Ambil ID jenis sampah yang dikirim dari formulir.
         $idJenisInput = collect($validated['items'])
             ->pluck('id_jenis_sampah')
-            ->map(fn($id) => (int) $id)
+            ->map(fn($id) => (string) $id)
             ->all();
 
         sort($idJenisAktif);
@@ -619,7 +619,7 @@ class LaporanController extends Controller
 
         // Cocokkan input admin berdasarkan ID jenis sampah.
         $itemsInput = collect($validated['items'])
-            ->keyBy(fn($item) => (int) $item['id_jenis_sampah']);
+            ->keyBy(fn($item) => (string) $item['id_jenis_sampah']);
 
         DB::transaction(function () use (
             $validated,
@@ -634,7 +634,7 @@ class LaporanController extends Controller
 
             foreach ($jenisSampahAktif as $jenis) {
 
-                $idJenis = (int) $jenis->id_jenis_sampah;
+                $idJenis = (string) $jenis->id_jenis_sampah;
                 $item = $itemsInput->get($idJenis);
 
                 $beratAuto = (float) ($beratOtomatis->get($idJenis, 0));
@@ -656,6 +656,17 @@ class LaporanController extends Controller
             ->with('success', 'Draft laporan berhasil disimpan.');
     }
 
+    private function getNomorLaporan(LaporanPenyerahanInduk $laporan)
+    {
+        return LaporanPenyerahanInduk::where(function ($query) use ($laporan) {
+            $query->where('tanggal_laporan', '>', $laporan->tanggal_laporan)
+                ->orWhere(function ($query) use ($laporan) {
+                    $query->whereDate('tanggal_laporan', $laporan->tanggal_laporan)
+                        ->where('id_laporan', '>=', $laporan->id_laporan);
+                });
+        })->count();
+    }
+
     public function show(LaporanPenyerahanInduk $laporan)
     {
         $laporan->load([
@@ -664,13 +675,14 @@ class LaporanController extends Controller
         ]);
 
         $totalBerat = $laporan->detailLaporan->sum('berat_kg');
-
+        $nomorLaporan = $this->getNomorLaporan($laporan);
         $totalNominal = $laporan->detailLaporan->sum('subtotal');
 
         return view('admin.laporan-detail', compact(
             'laporan',
             'totalBerat',
-            'totalNominal'
+            'totalNominal',
+            'nomorLaporan'
         ));
     }
 
@@ -763,12 +775,12 @@ class LaporanController extends Controller
 
             'items.*.id_jenis_sampah' => [
                 'required',
-                'integer',
+                'string',
                 'distinct',
                 'exists:jenis_sampah,id_jenis_sampah',
             ],
 
-            'items.*.berat_kg' => ['required', 'numeric', 'min:0', 'max:50'],
+            'items.*.berat_kg' => ['required', 'numeric', 'min:0', 'max:500'],
             'items.*.harga_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
 
@@ -802,12 +814,12 @@ class LaporanController extends Controller
 
         $idJenisAktif = $jenisSampahAktif
             ->pluck('id_jenis_sampah')
-            ->map(fn($id) => (int) $id)
+            ->map(fn($id) => (string) $id)
             ->all();
 
         $idJenisInput = collect($validated['items'])
             ->pluck('id_jenis_sampah')
-            ->map(fn($id) => (int) $id)
+            ->map(fn($id) => (string) $id)
             ->all();
 
         sort($idJenisAktif);
@@ -833,7 +845,7 @@ class LaporanController extends Controller
             ->pluck('total', 'id_jenis_sampah');
 
         $itemsInput = collect($validated['items'])
-            ->keyBy(fn($item) => (int) $item['id_jenis_sampah']);
+            ->keyBy(fn($item) => (string) $item['id_jenis_sampah']);
 
         DB::transaction(function () use (
             $validated,
@@ -859,7 +871,7 @@ class LaporanController extends Controller
 
             foreach ($jenisSampahAktif as $jenis) {
 
-                $idJenis = (int) $jenis->id_jenis_sampah;
+                $idJenis = (string) $jenis->id_jenis_sampah;
                 $item = $itemsInput->get($idJenis);
 
                 $beratAuto = (float) ($beratOtomatis->get($idJenis, 0));

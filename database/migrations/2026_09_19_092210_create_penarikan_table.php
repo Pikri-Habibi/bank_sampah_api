@@ -12,9 +12,10 @@ return new class extends Migration
     public function up(): void
 {
     Schema::create('penarikan', function (Blueprint $table) {
-        $table->id('id_penarikan');
-        $table->foreignId('id_pengguna_nasabah')->constrained('nasabah', 'id_pengguna_nasabah')->onDelete('cascade');
-        $table->decimal('nominal', 12, 2);
+        $table->ulid('id_penarikan')->primary();
+        $table->ulid('id_pengguna_nasabah');
+            $table->foreign('id_pengguna_nasabah')->references('id_pengguna_nasabah')->on('nasabah')->cascadeOnDelete();
+$table->decimal('nominal', 12, 2);
         $table->date('tgl_pengajuan');
         $table->timestamps();
     });

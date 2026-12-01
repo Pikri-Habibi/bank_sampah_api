@@ -3,10 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class LaporanPenyerahanInduk extends Model
 {
+        use HasUlids;
+
     protected $table = 'laporan_penyerahan_induk';
+
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     protected $primaryKey = 'id_laporan';
 

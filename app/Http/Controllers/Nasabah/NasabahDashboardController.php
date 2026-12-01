@@ -142,11 +142,6 @@ class NasabahDashboardController extends Controller
     {
         $nasabah = $this->getAuthenticatedNasabah();
 
-        // Pastikan $id hanya angka untuk mencegah input aneh di URL
-        if (!ctype_digit((string) $id)) {
-            abort(404);
-        }
-
         $transaksi = Setoran::with('detailSetoran.jenisSampah')
             ->where('id_setoran', $id)
             ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)

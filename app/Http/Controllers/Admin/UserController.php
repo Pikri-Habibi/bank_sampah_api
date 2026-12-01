@@ -107,7 +107,7 @@ class UserController extends Controller
                 'string',
                 'max:100',
                 'unique:users,name',
-                'regex:/\A[\p{L}\p{M}\s.\'-]+\z/u',
+                'regex:/\A[\p{L}\p{M}0-9\s.\'-]+\z/u',
             ],
 
             'no_telepon' => [
@@ -141,7 +141,7 @@ class UserController extends Controller
                 'in:admin,petugas,nasabah',
             ],
         ], [
-            'name.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, apostrof, dan tanda hubung.',
+            'name.regex' => 'Nama hanya boleh berisi huruf, angka, spasi, titik, apostrof, dan tanda hubung.',
             'name.unique' => 'Nama pengguna sudah digunakan.',
 
             'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka dengan panjang 8 sampai 20 digit.',
@@ -210,7 +210,7 @@ class UserController extends Controller
                 'string',
                 'max:100',
                 'unique:users,name,' . $user->id,
-                'regex:/\A[\p{L}\p{M}\s.\'-]+\z/u',
+                'regex:/\A[\p{L}\p{M}0-9\s.\'-]+\z/u',
             ],
 
             'no_telepon' => [
@@ -236,7 +236,7 @@ class UserController extends Controller
         }
 
         $validated = $request->validate($rules, [
-            'name.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, apostrof, dan tanda hubung.',
+            'name.regex' => 'Nama hanya boleh berisi huruf, angka, spasi, titik, apostrof, dan tanda hubung.',
             'name.unique' => 'Nama pengguna sudah digunakan.',
             'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka dengan panjang 8 sampai 20 digit.',
             'role.in' => 'Role pengguna tidak valid.',

@@ -148,7 +148,7 @@ class AdminKeuanganApiController extends Controller
             ],
             'detail_penjualan.*.id_jenis_sampah' => [
                 'required_with:detail_penjualan',
-                'integer',
+                'string',
                 Rule::exists('jenis_sampah', 'id_jenis_sampah')->where('status', true),
             ],
             'detail_penjualan.*.berat_kg' => [

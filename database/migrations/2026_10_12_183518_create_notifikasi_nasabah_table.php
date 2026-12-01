@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('notifikasi_nasabah', function (Blueprint $table) {
-            $table->id('id_notifikasi');
-            $table->unsignedBigInteger('id_pengguna_nasabah');
+            $table->ulid('id_notifikasi')->primary();
+            $table->ulid('id_pengguna_nasabah');
             $table->string('judul', 150);
             $table->text('pesan');
             $table->string('tipe', 30)->default('informasi');

@@ -3,11 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class Nasabah extends Model
 {
+    use HasUlids;
+
     protected $table = 'nasabah';
     protected $primaryKey = 'id_pengguna_nasabah';
+
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     protected $guarded = [];
 
@@ -20,7 +26,11 @@ class Nasabah extends Model
     // Relasi ke tabel Penarikan
     public function penarikan()
     {
-        return $this->hasMany(Penarikan::class, 'id_pengguna_nasabah', 'id_pengguna_nasabah');
+        return $this->hasMany(
+            Penarikan::class,
+            'id_pengguna_nasabah',
+            'id_pengguna_nasabah'
+        );
     }
 
     // Relasi ke tabel Setoran

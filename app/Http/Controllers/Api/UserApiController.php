@@ -63,7 +63,6 @@ class UserApiController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
             'role' => ['required', 'in:admin,petugas,nasabah'],
-            'status' => ['required', 'boolean'],
         ]);
 
         $user = DB::transaction(function () use ($validated) {
@@ -72,7 +71,7 @@ class UserApiController extends Controller
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'role' => $validated['role'],
-                'status' => $validated['status'] ? 'active' : 'inactive',
+                'status' => 'active',
             ]);
 
             $this->createRoleProfile(

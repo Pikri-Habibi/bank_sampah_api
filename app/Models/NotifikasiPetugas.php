@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class NotifikasiPetugas extends Model
 {
-    protected $table = 'notifikasis';
+        use HasUlids;
+
+protected $table = 'notifikasis';
 
     protected $primaryKey = 'id';
 

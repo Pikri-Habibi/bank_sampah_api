@@ -9,11 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('setoran', function (Blueprint $table) {
-            $table->foreignId('id_harga')
-                ->nullable()
-                ->after('id_pengguna_petugas')
-                ->constrained('harga_sampah', 'id_harga')
-                ->onDelete('cascade');
+            $table->ulid('id_harga')->nullable()->after('id_pengguna_petugas');
+            $table->foreign('id_harga')->references('id_harga')->on('harga_sampah')->cascadeOnDelete();
         });
     }
 

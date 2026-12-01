@@ -22,7 +22,7 @@ class NotifikasiApiController extends Controller
         $nasabah = $user->nasabah;
 
         return $nasabah &&
-            (int) $nasabah->id_pengguna_nasabah === (int) $id;
+            (string) $nasabah->id_pengguna_nasabah === (string) $id;
     }
 
     /**

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('penarikan', function (Blueprint $table) {
 
-            $table->unsignedBigInteger('id_petugas')
+            $table->ulid('id_petugas')
                 ->nullable()
                 ->after('status');
 

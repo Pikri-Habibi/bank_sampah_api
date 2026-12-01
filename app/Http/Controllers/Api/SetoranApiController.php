@@ -23,7 +23,7 @@ class SetoranApiController extends Controller
         $validated = $request->validate([
             'bulan' => ['nullable', 'integer', 'between:1,12'],
             'tahun' => ['nullable', 'integer', 'digits:4'],
-            'id_nasabah' => ['nullable', 'integer', 'exists:nasabah,id_pengguna_nasabah'],
+            'id_nasabah' => ['nullable', 'string', 'exists:nasabah,id_pengguna_nasabah'],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:20'],
         ]);
@@ -174,13 +174,13 @@ class SetoranApiController extends Controller
             $validated = $request->validate([
                 'id_pengguna_nasabah' => [
                     'required',
-                    'integer',
+                    'string',
                     'exists:nasabah,id_pengguna_nasabah',
                 ],
                 'items' => ['required', 'array', 'min:1'],
                 'items.*.id_jenis_sampah' => [
                     'required',
-                    'integer',
+                    'string',
                     'distinct',
                     'exists:jenis_sampah,id_jenis_sampah',
                 ],
@@ -367,7 +367,7 @@ class SetoranApiController extends Controller
         // Pastikan nasabah hanya dapat melihat riwayat miliknya sendiri.
         if (
             !$nasabah ||
-            (int) $nasabah->id_pengguna_nasabah !== (int) $id
+            (string) $nasabah->id_pengguna_nasabah !== (string) $id
         ) {
             return response()->json([
                 'message' => 'Anda tidak memiliki akses ke data ini.',

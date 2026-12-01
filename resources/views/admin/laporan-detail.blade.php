@@ -828,7 +828,7 @@
                     <div>
                         <div class="info-label">Nomor Laporan</div>
                         <div class="info-value">
-                            #{{ $laporan->id_laporan }}
+                            #{{ str_pad($nomorLaporan, 2, '0', STR_PAD_LEFT) }}
                         </div>
                     </div>
 
@@ -1088,7 +1088,7 @@
 
             <p class="delete-message">
                 Apakah Anda yakin ingin menghapus
-                <strong>Laporan #{{ $laporan->id_laporan }}</strong>?
+                <strong>Laporan #{{ str_pad($nomorLaporan, 2, '0', STR_PAD_LEFT) }}</strong>
                 Tindakan ini tidak dapat dibatalkan.
             </p>
 
@@ -1130,7 +1130,7 @@
 
             <p class="siap-message">
                 Apakah Anda yakin ingin mengubah
-                <strong>Laporan #{{ $laporan->id_laporan }}</strong>
+                <strong>Laporan #{{ str_pad($nomorLaporan, 2, '0', STR_PAD_LEFT) }}</strong>
                 menjadi siap diserahkan?
                 <br><br>
                 Laporan akan dikunci dan setoran yang memenuhi syarat akan dialokasikan.
@@ -1175,7 +1175,7 @@
 
             <p class="sudah-message">
                 Apakah Anda yakin bahwa
-                <strong>Laporan #{{ $laporan->id_laporan }}</strong>
+                <strong>Laporan #{{ str_pad($nomorLaporan, 2, '0', STR_PAD_LEFT) }}</strong>
                 benar-benar sudah diserahkan ke Bank Sampah Induk?
                 <br><br>
                 Setelah dikonfirmasi, status laporan akan berubah menjadi

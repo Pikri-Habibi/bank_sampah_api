@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Exports\RekapSetoranNasabahExport;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\RekapPenarikanExport;
+use App\Exports\RekapSemuaTransaksiExport;
 
 class PetugasSetoranController extends Controller
 {
@@ -351,14 +353,12 @@ class PetugasSetoranController extends Controller
             $nasabah->saldo = (float) ($nasabah->saldo ?? 0) + $totalSaldo;
             $nasabah->save();
 
-            DB::table('notifikasi_nasabah')-> insert([
+            Notifikasi::create([
                 'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                 'judul' => 'Setoran Berhasil',
-                'pesan' => 'Setoran sampah berhasil dicatat. Saldo bertambah sebesar Rp '.number_format($totalSaldo, 0, ',', '.'),
+                'pesan' => 'Setoran sampah berhasil dicatat. Saldo bertambah sebesar Rp ' . number_format($totalSaldo, 0, ',', '.'),
                 'tipe' => 'setoran',
                 'dibaca' => false,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
         });
 
@@ -377,28 +377,55 @@ class PetugasSetoranController extends Controller
     public function exportRekapSetoran(Request $request)
     {
         $user = Auth::user();
-
         $role = strtolower(trim((string) ($user?->role ?? '')));
 
         if (! in_array($role, ['admin', 'superadmin', 'petugas'], true)) {
             abort(403, 'Akses ditolak.');
         }
 
-        $request->validate([
+        $validated = $request->validate([
+            'nama_nasabah' => ['nullable', 'string', 'max:255'],
+            'nama_petugas' => ['nullable', 'string', 'max:255'],
             'tanggal_mulai' => ['nullable', 'date_format:Y-m-d'],
             'tanggal_akhir' => [
                 'nullable',
                 'date_format:Y-m-d',
                 'after_or_equal:tanggal_mulai',
             ],
+            'jenis_transaksi' => ['nullable', 'in:Setoran,Penarikan'],
         ]);
 
-        $tanggalMulai = $request->tanggal_mulai;
-        $tanggalAkhir = $request->tanggal_akhir;
+        $namaNasabah = $validated['nama_nasabah'] ?? null;
+        $namaPetugas = $validated['nama_petugas'] ?? null;
+        $tanggalMulai = $validated['tanggal_mulai'] ?? null;
+        $tanggalAkhir = $validated['tanggal_akhir'] ?? null;
+        $jenisTransaksi = $validated['jenis_transaksi'] ?? null;
 
+        // Export penarikan
+        if ($jenisTransaksi === 'Penarikan') {
+            return Excel::download(
+                new RekapPenarikanExport($namaNasabah, $tanggalMulai, $tanggalAkhir),
+                'Rekap_Penarikan_SIRAYA_' . now()->format('Ymd_His') . '.xlsx'
+            );
+        }
+
+        // Export setoran
+        if ($jenisTransaksi === 'Setoran') {
+            return Excel::download(
+                new RekapSetoranNasabahExport($tanggalMulai, $tanggalAkhir, $namaNasabah),
+                'Rekap_Setoran_SIRAYA_' . now()->format('Ymd_His') . '.xlsx'
+            );
+        }
+
+        // Export semua transaksi
         return Excel::download(
-            new RekapSetoranNasabahExport($tanggalMulai, $tanggalAkhir),
-            'Rekap_Setoran_SIRAYA_' . now()->format('Ymd_His') . '.xlsx'
+            new RekapSemuaTransaksiExport(
+                $namaNasabah,
+                $tanggalMulai,
+                $tanggalAkhir,
+                $namaPetugas
+            ),
+            'Rekap_Semua_Transaksi_SIRAYA_' . now()->format('Ymd_His') . '.xlsx'
         );
     }
 

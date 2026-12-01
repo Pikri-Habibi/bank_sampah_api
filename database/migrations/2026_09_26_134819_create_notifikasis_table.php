@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('notifikasis', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
 
-            $table->unsignedBigInteger('id_pengguna_nasabah');
+            $table->ulid('id_pengguna_nasabah');
 
             $table->string('judul');
 

@@ -3,11 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class TransaksiKeuangan extends Model
 {
+        use HasUlids;
+
     protected $table = 'transaksi_keuangan';
     protected $primaryKey = 'id_transaksi_keuangan';
+
+    public $incrementing = false;
+    protected $keyType = 'string';
     protected $guarded = [];
 
     protected $casts = [

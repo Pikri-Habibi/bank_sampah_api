@@ -9,11 +9,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('detail_setoran_laporan_induk', function (Blueprint $table) {
-            $table->id('id_detail_alokasi');
+            $table->ulid('id_detail_alokasi')->primary();
 
-            $table->unsignedBigInteger('id_laporan');
-            $table->unsignedBigInteger('id_detail_laporan');
-            $table->unsignedBigInteger('id_detail');
+            $table->ulid('id_laporan');
+            $table->ulid('id_detail_laporan');
+            $table->ulid('id_detail');
 
             $table->timestamps();
 

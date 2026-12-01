@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('laporan_penyerahan_induk', function (Blueprint $table) {
-            $table->id('id_laporan');
+            $table->ulid('id_laporan')->primary();
 
             $table->date('tanggal_laporan');
 

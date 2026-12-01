@@ -3,17 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class JenisSampah extends Model
 {
-    protected $table = 'jenis_sampah';
+    use HasUlids;
 
+    protected $table = 'jenis_sampah';
     protected $primaryKey = 'id_jenis_sampah';
+
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     protected $fillable = [
         'nama_sampah',
         'status',
     ];
+
+    public function uniqueIds(): array
+    {
+        return ['id_jenis_sampah'];
+    }
 
     public function harga()
     {
@@ -23,5 +33,4 @@ class JenisSampah extends Model
             'id_jenis_sampah'
         );
     }
-    
 }

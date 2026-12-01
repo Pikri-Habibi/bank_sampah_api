@@ -13,7 +13,7 @@ return new class extends Migration
     {
         if (! Schema::hasTable('email_otps')) {
             Schema::create('email_otps', function (Blueprint $table) {
-                $table->id();
+                $table->ulid('id')->primary();
                 $table->string('email')->unique();
                 $table->string('otp');
                 $table->unsignedTinyInteger('attempts')->default(0);
