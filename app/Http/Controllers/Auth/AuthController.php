@@ -101,6 +101,7 @@ class AuthController extends Controller
                     'id_nasabah' => $user->nasabah?->id_pengguna_nasabah,
                     'id_petugas' => $user->petugas?->id_pengguna_petugas,
                     'role' => $user->role,
+                    'is_superadmin' => (bool) $user->is_superadmin,
                 ],
             ], 200);
         }
@@ -318,6 +319,7 @@ class AuthController extends Controller
                 'nama_lengkap' => $profile?->nama_lengkap ?? $user->name,
                 'role' => $user->role,
                 'status' => $user->status,
+                'is_superadmin' => (bool) $user->is_superadmin,
             ],
         ]);
     }
@@ -436,6 +438,7 @@ class AuthController extends Controller
                 'nama_lengkap' => $user->nasabah?->nama_lengkap ?? $user->name,
                 'role' => $user->role,
                 'status' => $user->status,
+                'is_superadmin' => (bool) $user->is_superadmin,
             ],
         ], 200);
     }
