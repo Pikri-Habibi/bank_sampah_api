@@ -18,16 +18,20 @@ use Illuminate\Validation\Rule;
 
 class UserApiController extends Controller
 {
+
     /**
-     * Menampilkan semua pengguna.
+     * Menampilkan pengguna yang aktif saja.
      */
+
     public function index()
     {
         $users = User::with([
             'admin',
             'petugas',
             'nasabah',
-        ])->get();
+        ])
+            ->where('is_deleted', false)
+            ->get();
 
         $data = $users->map(function ($user) {
             $profile = match ($user->role) {
@@ -43,7 +47,7 @@ class UserApiController extends Controller
                 'email' => $user->email,
                 'telepon' => $profile?->no_telepon ?? '-',
                 'role' => $user->role,
-                'status' => strtolower($user->status) === 'active',
+                'status' => $user->status === 'active',
                 'protected' => method_exists($user, 'isProtected')
                     ? $user->isProtected()
                     : false,
@@ -72,6 +76,7 @@ class UserApiController extends Controller
                 'password' => Hash::make($validated['password']),
                 'role' => $validated['role'],
                 'status' => 'active',
+                'is_deleted' => false,
             ]);
 
             $this->createRoleProfile(
@@ -99,6 +104,7 @@ class UserApiController extends Controller
     /**
      * Update pengguna.
      */
+
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
@@ -126,6 +132,9 @@ class UserApiController extends Controller
             default => '-',
         };
 
+        $sebelumnyaAktif = strtolower($user->status) === 'active';
+        $akanDinonaktifkan = !$validated['status'];
+
         DB::transaction(function () use ($validated, $user, $oldPhone) {
             $currentRole = $user->role;
 
@@ -147,36 +156,55 @@ class UserApiController extends Controller
             );
         });
 
+        // Cabut seluruh token jika akun berubah dari aktif menjadi nonaktif.
+        if ($sebelumnyaAktif && $akanDinonaktifkan) {
+            $user->tokens()->delete();
+        }
+
         return response()->json([
             'message' => 'Data pengguna berhasil diperbarui.',
         ]);
     }
 
     /**
-     * Hapus pengguna.
+     * Menonaktifkan pengguna (hapus sementara).
      */
+
     public function destroy($id)
     {
         $user = User::findOrFail($id);
 
-        if (
-            method_exists($user, 'isProtected') &&
-            $user->isProtected()
-        ) {
+        // Lindungi akun superadmin
+        if ($user->isProtected()) {
             return response()->json([
-                'message' => 'Admin utama tidak dapat dihapus.',
+                'message' => 'Akun superadmin tidak dapat dihapus.',
+            ], 422);
+        }
+
+        // Cegah penghapusan berulang
+        if ($user->is_deleted) {
+            return response()->json([
+                'message' => 'Pengguna sudah dihapus.',
             ], 422);
         }
 
         DB::transaction(function () use ($user) {
-            $this->removeRoleProfiles($user);
-            $user->delete();
+            $user->update([
+                'status' => 'inactive',
+                'is_deleted' => true,
+            ]);
+
+            // Cabut token API agar akun tidak bisa menggunakan token lama
+            $user->tokens()->delete();
         });
 
         return response()->json([
             'message' => 'Pengguna berhasil dihapus.',
         ]);
     }
+
+
+
 
     /**
      * Membuat profile sesuai role.
@@ -299,7 +327,7 @@ class UserApiController extends Controller
     /**
      * Menampilkan detail nasabah beserta riwayat transaksinya untuk petugas.
      */
-    public function detailNasabah(Request $request, int $id)
+    public function detailNasabah(Request $request, string $id)
     {
         $validated = $request->validate([
             'page' => ['nullable', 'integer', 'min:1'],

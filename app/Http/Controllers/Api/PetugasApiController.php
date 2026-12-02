@@ -180,7 +180,10 @@ class PetugasApiController extends Controller
                 SUM(ds.total_berat) as total_berat
             ")
             ->whereRaw(
-                "DATE_FORMAT(s.tgl_setoran, '%Y-%m') = ?",
+                (DB::getDriverName() === 'sqlite'
+                    ? "strftime('%Y-%m', s.tgl_setoran)"
+                    : "DATE_FORMAT(s.tgl_setoran, '%Y-%m')"
+                ) . ' = ?',
                 [$bulanKomposisi]
             )
             ->groupBy(

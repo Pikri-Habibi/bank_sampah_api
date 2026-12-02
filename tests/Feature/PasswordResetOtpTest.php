@@ -47,8 +47,9 @@ class PasswordResetOtpTest extends TestCase
         $this->postJson('/api/forgot-password', ['email' => $user->email])
             ->assertOk();
         $this->travel(59)->seconds();
+
         $this->postJson('/api/forgot-password', ['email' => $user->email])
-            ->assertOk();
+            ->assertStatus(429);
         $this->travel(1)->seconds();
         $this->postJson('/api/forgot-password', ['email' => $user->email])
             ->assertOk();

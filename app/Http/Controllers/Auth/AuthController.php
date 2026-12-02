@@ -142,6 +142,7 @@ class AuthController extends Controller
     /**
      * Menangani callback setelah autentikasi Google.
      */
+
     public function handleGoogleCallback(Request $request)
     {
         try {
@@ -159,7 +160,6 @@ class AuthController extends Controller
         $email = strtolower(trim((string) $googleUser->getEmail()));
         $nama = trim((string) $googleUser->getName());
 
-        // Pastikan email Google sudah terverifikasi.
         $emailVerified = (bool) (
             $googleUser->user['verified_email'] ?? false
         );
@@ -180,35 +180,59 @@ class AuthController extends Controller
             $nama = explode('@', $email)[0];
         }
 
-        // 1. Cari akun berdasarkan Google ID.
-        $user = User::where('google_id', $googleId)->first();
+        $hasil = DB::transaction(function () use ($googleId, $email, $nama) {
+            $user = User::where('google_id', $googleId)
+                ->lockForUpdate()
+                ->first();
 
-        // 2. Jika belum ditemukan, cari berdasarkan email.
-        if (!$user) {
-            $user = User::where('email', $email)->first();
-
-            // Tolak apabila Google ID berbeda dengan yang sudah terhubung.
-            if (
-                $user &&
-                $user->google_id &&
-                $user->google_id !== $googleId
-            ) {
-                return redirect()->route('login')
-                    ->withErrors([
-                        'email' => 'Akun Google tidak cocok dengan akun yang terdaftar.',
-                    ]);
+            if (!$user) {
+                $user = User::whereRaw('LOWER(email) = ?', [$email])
+                    ->lockForUpdate()
+                    ->first();
             }
 
-            // Hubungkan akun lama dengan Google.
-            if ($user && !$user->google_id) {
-                $user->google_id = $googleId;
+            if ($user) {
+                if ($user->google_id && $user->google_id !== $googleId) {
+                    return ['status' => 'google_tidak_cocok'];
+                }
+
+                // Akun yang dihapus hanya boleh dipulihkan jika nasabah.
+                if ($user->is_deleted) {
+                    if (strtolower($user->role) !== 'nasabah') {
+                        return ['status' => 'akun_dihapus'];
+                    }
+
+                    $user->is_deleted = false;
+                    $user->status = 'active';
+                } elseif (strtolower($user->status) !== 'active') {
+                    return ['status' => 'akun_nonaktif'];
+                }
+
+                if (!$user->google_id) {
+                    $user->google_id = $googleId;
+                }
+
                 $user->email_verified_at = $user->email_verified_at ?? now();
                 $user->save();
-            }
-        }
 
-        // 3. Buat akun nasabah baru apabila belum terdaftar.
-        if (!$user) {
+                // Pastikan profil lama tetap digunakan.
+                if (strtolower($user->role) === 'nasabah') {
+                    if (!$user->nasabah()->exists()) {
+                        $user->nasabah()->create([
+                            'nama_lengkap' => $user->name,
+                            'no_telepon' => null,
+                            'saldo' => 0,
+                        ]);
+                    }
+                }
+
+                return [
+                    'status' => 'berhasil',
+                    'user' => $user,
+                ];
+            }
+
+            // Buat akun baru.
             $user = User::create([
                 'name' => $nama,
                 'email' => $email,
@@ -217,6 +241,7 @@ class AuthController extends Controller
                 'email_verified_at' => now(),
                 'role' => 'nasabah',
                 'status' => 'active',
+                'is_deleted' => false,
             ]);
 
             $user->nasabah()->create([
@@ -224,17 +249,26 @@ class AuthController extends Controller
                 'no_telepon' => null,
                 'saldo' => 0,
             ]);
-        }
 
-        // 4. Pastikan akun aktif.
-        if (strtolower((string) $user->status) !== 'active') {
+            return [
+                'status' => 'berhasil',
+                'user' => $user,
+            ];
+        });
+
+        if ($hasil['status'] !== 'berhasil') {
+            $pesan = match ($hasil['status']) {
+                'google_tidak_cocok' => 'Akun Google tidak cocok dengan akun yang terdaftar.',
+                'akun_dihapus' => 'Akun ini tidak dapat dipulihkan melalui registrasi Google.',
+                default => 'Akun tidak aktif.',
+            };
+
             return redirect()->route('login')
-                ->withErrors([
-                    'email' => 'Akun tidak aktif.',
-                ]);
+                ->withErrors(['email' => $pesan]);
         }
 
-        // 5. Pastikan role dikenal oleh sistem.
+        $user = $hasil['user'];
+
         $role = strtolower((string) $user->role);
 
         $dashboard = match ($role) {
@@ -251,14 +285,12 @@ class AuthController extends Controller
                 ]);
         }
 
-        // 6. Login menggunakan session Laravel.
         Auth::login($user);
-
         $request->session()->regenerate();
 
-        // 7. Arahkan pengguna berdasarkan role.
         return redirect()->route($dashboard);
     }
+
 
     public function apiLogin(Request $request)
     {
@@ -328,14 +360,13 @@ class AuthController extends Controller
     /**
      * Login API Flutter menggunakan akun Google.
      */
+
     public function googleLogin(Request $request)
     {
-        // 1. Validasi ID Token dari Flutter.
         $validated = $request->validate([
             'id_token' => ['required', 'string'],
         ]);
 
-        // 2. Verifikasi ID Token ke Google.
         try {
             $client = new \Google\Client([
                 'client_id' => config('services.google.client_id'),
@@ -349,7 +380,6 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // 3. Pastikan token valid dan email sudah terverifikasi.
         if (
             !$payload ||
             empty($payload['sub']) ||
@@ -364,36 +394,65 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $googleId = $payload['sub'];
-        $email = $payload['email'];
+        $googleId = (string) $payload['sub'];
+        $email = strtolower(trim($payload['email']));
+        $nama = trim((string) ($payload['name'] ?? ''));
 
-        // 4. Cari akun berdasarkan Google ID terlebih dahulu.
-        $user = User::where('google_id', $googleId)->first();
-
-        // 5. Jika belum ditemukan, cari berdasarkan email.
-        if (!$user) {
-            $user = User::where('email', $email)->first();
-
-            // Jika email sudah digunakan akun lain dengan Google ID berbeda.
-            if ($user && $user->google_id && $user->google_id !== $googleId) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Akun Google tidak cocok dengan akun yang terdaftar.',
-                ], 409);
-            }
-
-            // Hubungkan akun lama dengan Google.
-            if ($user && !$user->google_id) {
-                $user->google_id = $googleId;
-                $user->email_verified_at = now();
-                $user->save();
-            }
+        if ($nama === '') {
+            $nama = explode('@', $email)[0];
         }
 
-        // 6. Jika akun belum ada, buat akun nasabah baru.
-        if (!$user) {
-            $nama = $payload['name'] ?? explode('@', $email)[0];
+        $hasil = DB::transaction(function () use ($googleId, $email, $nama) {
+            $user = User::where('google_id', $googleId)
+                ->lockForUpdate()
+                ->first();
 
+            if (!$user) {
+                $user = User::whereRaw('LOWER(email) = ?', [$email])
+                    ->lockForUpdate()
+                    ->first();
+            }
+
+            if ($user) {
+                if ($user->google_id && $user->google_id !== $googleId) {
+                    return ['status' => 'google_tidak_cocok'];
+                }
+
+                if ($user->is_deleted) {
+                    if (strtolower($user->role) !== 'nasabah') {
+                        return ['status' => 'akun_dihapus'];
+                    }
+
+                    $user->is_deleted = false;
+                    $user->status = 'active';
+                } elseif (strtolower($user->status) !== 'active') {
+                    return ['status' => 'akun_nonaktif'];
+                }
+
+                if (!$user->google_id) {
+                    $user->google_id = $googleId;
+                }
+
+                $user->email_verified_at = $user->email_verified_at ?? now();
+                $user->save();
+
+                if (strtolower($user->role) === 'nasabah') {
+                    if (!$user->nasabah()->exists()) {
+                        $user->nasabah()->create([
+                            'nama_lengkap' => $user->name,
+                            'no_telepon' => null,
+                            'saldo' => 0,
+                        ]);
+                    }
+                }
+
+                return [
+                    'status' => 'berhasil',
+                    'user' => $user,
+                ];
+            }
+
+            // Buat akun nasabah baru.
             $user = User::create([
                 'name' => $nama,
                 'email' => $email,
@@ -402,30 +461,40 @@ class AuthController extends Controller
                 'email_verified_at' => now(),
                 'role' => 'nasabah',
                 'status' => 'active',
+                'is_deleted' => false,
             ]);
 
-            // Buat profil nasabah secara otomatis.
             $user->nasabah()->create([
                 'nama_lengkap' => $nama,
                 'no_telepon' => null,
                 'saldo' => 0,
             ]);
-        }
 
-        // 7. Pastikan akun masih aktif.
-        if (strtolower($user->status) !== 'active') {
+            return [
+                'status' => 'berhasil',
+                'user' => $user,
+            ];
+        });
+
+        if ($hasil['status'] !== 'berhasil') {
+            $pesan = match ($hasil['status']) {
+                'google_tidak_cocok' => 'Akun Google tidak cocok dengan akun yang terdaftar.',
+                'akun_dihapus' => 'Akun ini tidak dapat dipulihkan melalui registrasi Google.',
+                default => 'Akun tidak aktif.',
+            };
+
             return response()->json([
                 'success' => false,
-                'message' => 'Akun tidak aktif.',
+                'message' => $pesan,
             ], 403);
         }
 
-        // 8. Buat token autentikasi Sanctum.
+        $user = $hasil['user'];
+
         $token = $user->createToken('flutter-app')->plainTextToken;
 
         $user->load('nasabah');
 
-        // 9. Kirim respons ke Flutter.
         return response()->json([
             'success' => true,
             'message' => 'Login Google berhasil.',
@@ -443,10 +512,11 @@ class AuthController extends Controller
         ], 200);
     }
 
-
     /**
      * Proses register nasabah melalui website.
      */
+
+
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -457,36 +527,92 @@ class AuthController extends Controller
                 'email',
                 'max:255',
                 'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
-                'unique:users,email',
             ],
             'password' => 'required|string|min:8|confirmed',
         ], [
             'email.regex' => 'Email harus menggunakan domain @gmail.com.',
         ]);
 
-        // Buat user.
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => 'nasabah',
-            'status' => 'active',
-        ]);
+        $email = strtolower(trim($validated['email']));
 
-        // Buat profil nasabah.
-        if (method_exists($user, 'nasabah')) {
+        $hasil = DB::transaction(function () use ($validated, $email) {
+            $user = User::whereRaw('LOWER(email) = ?', [$email])
+                ->lockForUpdate()
+                ->first();
+
+            // Email sudah dimiliki akun yang belum dihapus.
+            if ($user && !$user->is_deleted) {
+                return 'email_digunakan';
+            }
+
+            // Pulihkan akun lama yang sudah dihapus.
+            if ($user && $user->is_deleted) {
+                // Registrasi publik hanya boleh memulihkan akun nasabah.
+                if (strtolower($user->role) !== 'nasabah') {
+                    return 'email_digunakan';
+                }
+
+                $user->name = $validated['name'];
+                $user->password = Hash::make($validated['password']);
+                $user->status = 'active';
+                $user->is_deleted = false;
+                $user->save();
+
+                // Perbarui profil lama tanpa mengubah saldo.
+                $profil = $user->nasabah()->first();
+
+                if ($profil) {
+                    $profil->update([
+                        'nama_lengkap' => $validated['name'],
+                        'no_telepon' => $validated['no_telepon'],
+                    ]);
+                } else {
+                    $user->nasabah()->create([
+                        'nama_lengkap' => $validated['name'],
+                        'no_telepon' => $validated['no_telepon'],
+                        'saldo' => 0,
+                    ]);
+                }
+
+                return 'dipulihkan';
+            }
+
+            // Buat akun baru jika email belum pernah digunakan.
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $email,
+                'password' => Hash::make($validated['password']),
+                'role' => 'nasabah',
+                'status' => 'active',
+                'is_deleted' => false,
+            ]);
+
             $user->nasabah()->create([
                 'nama_lengkap' => $validated['name'],
                 'no_telepon' => $validated['no_telepon'],
                 'saldo' => 0,
             ]);
+
+            return 'baru';
+        });
+
+        if ($hasil === 'email_digunakan') {
+            return back()
+                ->withErrors([
+                    'email' => 'Email sudah terdaftar. Silakan gunakan email lain.',
+                ])
+                ->withInput($request->only('name', 'no_telepon', 'email'));
         }
+
+        $pesan = match ($hasil) {
+            'dipulihkan' => 'Akun lama berhasil dipulihkan. Silakan login.',
+            default => 'Registrasi berhasil. Silakan login.',
+        };
 
         return redirect()
             ->route('login')
-            ->with('success', 'Registrasi berhasil. Silakan login.');
+            ->with('success', $pesan);
     }
-
 
     public function requestOtp(Request $request): JsonResponse|RedirectResponse
     {
@@ -524,36 +650,47 @@ class AuthController extends Controller
 
         // 4. Simpan OTP ke database.
         $sent = DB::transaction(function () use ($email, $code, $now): bool {
-            $otp = DB::table('email_otps')
+            $existingOtp = DB::table('email_otps')
                 ->where('email', $email)
                 ->lockForUpdate()
                 ->first();
 
-            // Cek batas waktu pengiriman ulang OTP.
+            $resendSeconds = (int) config(
+                'auth.password_otp.resend_seconds',
+                60
+            );
+
+            // Cek cooldown pengiriman ulang.
             if (
-                $otp
-                && Carbon::parse($otp->last_sent_at)
-                    ->gt(now()->subSeconds(
-                        (int) config('auth.password_otp.resend_seconds', 60)
-                    ))
+                $existingOtp &&
+                $existingOtp->last_sent_at &&
+                Carbon::parse($existingOtp->last_sent_at)
+                    ->addSeconds($resendSeconds)
+                    ->gt($now)
             ) {
                 return false;
             }
 
-            DB::table('email_otps')->updateOrInsert(
-                ['email' => $email],
-                [
-                    'otp' => Hash::make($code),
-                    'attempts' => 0,
-                    'expires_at' => $now->copy()
-                        ->addMinutes(
-                            (int) config('auth.password_otp.expire_minutes', 10)
-                        ),
-                    'last_sent_at' => $now,
-                    'updated_at' => $now,
-                    'created_at' => $otp?->created_at ?? $now,
-                ]
-            );
+            $otpData = [
+                'otp' => Hash::make($code),
+                'attempts' => 0,
+                'expires_at' => $now->copy()->addMinutes(10),
+                'last_sent_at' => $now,
+                'updated_at' => $now,
+            ];
+
+            if ($existingOtp) {
+                DB::table('email_otps')
+                    ->where('email', $email)
+                    ->update($otpData);
+            } else {
+                DB::table('email_otps')->insert([
+                    'id' => (string) \Illuminate\Support\Str::ulid(),
+                    'email' => $email,
+                    ...$otpData,
+                    'created_at' => $now,
+                ]);
+            }
 
             return true;
         });

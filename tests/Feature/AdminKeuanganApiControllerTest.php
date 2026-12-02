@@ -128,7 +128,7 @@ class AdminKeuanganApiControllerTest extends TestCase
                     [
                         'id_jenis_sampah' => $jenisSampah->id_jenis_sampah,
                         'berat_kg' => 2,
-                        'harga_per_kg' => 1.5,
+                        'harga_per_kg' => 1500,
                     ],
                 ],
             ]);

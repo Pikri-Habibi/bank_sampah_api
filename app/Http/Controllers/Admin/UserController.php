@@ -83,7 +83,9 @@ class UserController extends Controller
             'admin',
             'petugas',
             'nasabah',
-        ])->get();
+        ])
+            ->where('is_deleted', false)
+            ->get();
 
         return view('admin.kelola-pengguna', compact('users'));
     }
@@ -163,6 +165,7 @@ class UserController extends Controller
                 'password' => Hash::make($validated['password']),
                 'role' => $validated['role'],
                 'status' => 'active',
+                'is_deleted' => false,
             ]);
 
             $this->createRoleProfile(
@@ -181,7 +184,7 @@ class UserController extends Controller
     /**
      * Memperbarui data pengguna.
      */
-    
+
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
@@ -243,6 +246,11 @@ class UserController extends Controller
             'status.in' => 'Status pengguna tidak valid.',
         ]);
 
+        $akanDinonaktifkan =
+            !$user->isProtected() &&
+            strtolower((string) $user->status) === 'active' &&
+            $validated['status'] === 'inactive';
+
         DB::transaction(function () use ($validated, $user) {
             $currentRole = $user->role;
 
@@ -276,20 +284,24 @@ class UserController extends Controller
             );
         });
 
+        // Cabut seluruh token Sanctum jika akun dinonaktifkan.
+        if ($akanDinonaktifkan) {
+            $user->tokens()->delete();
+        }
+
         return redirect()
             ->back()
             ->with('success', 'Data pengguna berhasil diperbarui!');
     }
 
-
     /**
-     * Menghapus pengguna.
+     * Menyembunyikan pengguna dari daftar tanpa menghapus data database.
      */
     public function destroy($id)
     {
         $user = User::findOrFail($id);
 
-        // Perlindungan tetap dilakukan di backend.
+        // Lindungi akun Super Admin.
         if ($user->isProtected()) {
             return redirect()
                 ->back()
@@ -298,13 +310,27 @@ class UserController extends Controller
                 ]);
         }
 
+        // Cegah penghapusan berulang.
+        if ($user->is_deleted) {
+            return redirect()
+                ->back()
+                ->withErrors([
+                    'email' => 'Pengguna sudah dihapus.',
+                ]);
+        }
+
         DB::transaction(function () use ($user) {
-            $this->removeRoleProfiles($user);
-            $user->delete();
+            $user->update([
+                'is_deleted' => true,
+                'status' => 'inactive',
+            ]);
+
+            // Cabut token Sanctum.
+            $user->tokens()->delete();
         });
 
         return redirect()
             ->back()
-            ->with('success', 'Pengguna berhasil dihapus!');
+            ->with('success', 'Pengguna berhasil dihapus dari daftar!');
     }
 }

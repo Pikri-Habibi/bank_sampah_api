@@ -15,6 +15,8 @@ class ApiAuthenticationTest extends TestCase
     public function test_petugas_api_login_returns_a_sanctum_token(): void
     {
         $user = User::factory()->create([
+            'name' => 'Petugas Test',
+            'email' => 'petugas.test@gmail.com',
             'password' => Hash::make('password'),
             'role' => 'petugas',
             'status' => 'active',
@@ -34,7 +36,7 @@ class ApiAuthenticationTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertJsonPath('message', 'Login berhasil')
+            ->assertJsonPath('message', 'Login berhasil.')
             ->assertJsonPath('user.id', $user->id)
             ->assertJsonPath('user.role', 'petugas')
             ->assertJsonStructure(['token', 'user' => ['id', 'role']]);

@@ -99,7 +99,7 @@ Route::middleware('guest')->group(function () {
 // Middleware: auth
 // ======================================================
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
 
     // --------------------------------------------------
     // LOGOUT

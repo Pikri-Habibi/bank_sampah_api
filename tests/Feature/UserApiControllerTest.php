@@ -28,7 +28,7 @@ class UserApiControllerTest extends TestCase
             'saldo' => 0,
         ]);
 
-        $response = $this->post(
+        $response = $this->actingAs($user, 'sanctum')->post(
             "/api/nasabah/{$nasabah->id_pengguna_nasabah}/foto-profil",
             ['foto_profil' => UploadedFile::fake()->image('profil.jpg')]
         );
@@ -59,7 +59,7 @@ class UserApiControllerTest extends TestCase
             'saldo' => 0,
         ]);
 
-        $response = $this->post(
+        $response = $this->actingAs($user, 'sanctum')->post(
             "/api/nasabah/{$nasabah->id_pengguna_nasabah}/foto-profil",
             ['foto_profil' => UploadedFile::fake()->create('dokumen.txt', 1, 'text/plain')]
         );
@@ -71,7 +71,13 @@ class UserApiControllerTest extends TestCase
 
     public function test_profile_photo_upload_returns_not_found_for_unknown_nasabah(): void
     {
-        $response = $this->post('/api/nasabah/999/foto-profil');
+        $user = User::factory()->create([
+            'role' => 'nasabah',
+            'status' => 'active',
+        ]);
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->post('/api/nasabah/999/foto-profil');
 
         $response->assertNotFound();
     }

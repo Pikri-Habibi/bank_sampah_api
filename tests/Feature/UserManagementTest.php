@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
+use Illuminate\Support\Facades\DB;
 
 class UserManagementTest extends TestCase
 {
@@ -32,18 +33,18 @@ class UserManagementTest extends TestCase
         $response = $this->post(route('admin.users.store'), [
             'name' => 'Petugas Baru',
             'no_telepon' => '081234567801',
-            'email' => 'petugasbaru@example.com',
+            'email' => 'petugasbaru@gmail.com',
             'password' => 'password123',
             'role' => 'petugas',
         ]);
 
         $response->assertRedirect();
 
-        $user = User::where('email', 'petugasbaru@example.com')->first();
+        $user = User::where('email', 'petugasbaru@gmail.com')->first();
 
         $this->assertNotNull($user);
         $this->assertDatabaseHas('users', [
-            'email' => 'petugasbaru@example.com',
+            'email' => 'petugasbaru@gmail.com',
             'role' => 'petugas',
             'status' => 'active',
         ]);
@@ -54,7 +55,7 @@ class UserManagementTest extends TestCase
         ]);
         $this->assertTrue(Hash::check('password123', $user->password));
         $this->assertTrue(Auth::attempt([
-            'email' => 'petugasbaru@example.com',
+            'email' => 'petugasbaru@gmail.com',
             'password' => 'password123',
         ]));
     }
@@ -134,9 +135,10 @@ class UserManagementTest extends TestCase
     {
         $admin = User::factory()->create([
             'name' => 'Super Admin',
-            'email' => 'admin@banksampah.com',
+            'email' => 'superadmin@gmail.com',
             'role' => 'admin',
             'status' => 'active',
+            'is_superadmin' => true,
         ]);
 
         $this->actingAs($admin);
@@ -146,7 +148,7 @@ class UserManagementTest extends TestCase
         $response->assertRedirect();
         $this->assertDatabaseHas('users', [
             'id' => $admin->id,
-            'email' => 'admin@banksampah.com',
+            'email' => 'superadmin@gmail.com',
         ]);
     }
 
@@ -154,7 +156,7 @@ class UserManagementTest extends TestCase
     {
         $petugas = User::factory()->create([
             'name' => 'Petugas A',
-            'email' => 'petugas.a@example.com',
+            'email' => 'petugas.a@gmail.com',
             'password' => Hash::make('password123'),
             'role' => 'petugas',
             'status' => 'active',
@@ -163,7 +165,7 @@ class UserManagementTest extends TestCase
         session(['url.intended' => route('dashboard.admin')]);
 
         $response = $this->from('/login')->post(route('login.process'), [
-            'email' => 'petugas.a@example.com',
+            'email' => 'petugas.a@gmail.com',
             'password' => 'password123',
         ]);
 
@@ -210,7 +212,7 @@ class UserManagementTest extends TestCase
         $response = $this->post(route('register.store'), [
             'name' => 'Nasabah Baru',
             'no_telepon' => '081234567890',
-            'email' => 'nasabah.baru@example.com',
+            'email' => 'nasabah.baru@gmail.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'admin',
@@ -220,12 +222,12 @@ class UserManagementTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('users', [
             'name' => 'Nasabah Baru',
-            'email' => 'nasabah.baru@example.com',
+            'email' => 'nasabah.baru@gmail.com',
             'role' => 'nasabah',
             'status' => 'active',
         ]);
 
-        $user = User::where('email', 'nasabah.baru@example.com')->firstOrFail();
+        $user = User::where('email', 'nasabah.baru@gmail.com')->firstOrFail();
 
         $this->assertDatabaseHas('nasabah', [
             'user_id' => $user->id,
@@ -321,7 +323,7 @@ class UserManagementTest extends TestCase
         HargaSampah::create([
             'id_jenis_sampah' => $jenis->id_jenis_sampah,
             'id_pengguna_admin' => 1,
-            'harga_per_kg' => 5000,
+            'harga_per_gram' => 5,
             'tanggal_berlaku' => now()->toDateString(),
             'status' => 'aktif',
         ]);
@@ -330,9 +332,12 @@ class UserManagementTest extends TestCase
 
         $response = $this->post(route('petugas.setoran.store'), [
             'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
-            'id_pengguna_petugas' => $petugas->id_pengguna_petugas,
-            'id_jenis_sampah' => $jenis->id_jenis_sampah,
-            'berat_kg' => 2.5,
+            'items' => [
+                [
+                    'id_jenis_sampah' => $jenis->id_jenis_sampah,
+                    'berat_gram' => 2500,
+                ],
+            ],
         ]);
 
         $response->assertRedirect(route('petugas.dashboard'));
@@ -343,7 +348,7 @@ class UserManagementTest extends TestCase
             'id_setoran' => $setoran->id_setoran,
             'id_jenis_sampah' => $jenis->id_jenis_sampah,
             'total_berat' => '2.50',
-            'harga_per_kg' => '5000.00',
+            'harga_per_gram' => '5.00',
         ]);
 
         $nasabah->refresh();
@@ -388,6 +393,10 @@ class UserManagementTest extends TestCase
             'kode_verifikasi' => '123456',
             'tgl_pengajuan' => now()->toDateString(),
             'status' => 'pending',
+        ]);
+
+        DB::table('saldo_kas')->where('id', 1)->update([
+            'saldo_terkini' => 200000,
         ]);
 
         $this->actingAs($petugasUser);
@@ -457,7 +466,7 @@ class UserManagementTest extends TestCase
         HargaSampah::create([
             'id_jenis_sampah' => $jenis->id_jenis_sampah,
             'id_pengguna_admin' => 1,
-            'harga_per_kg' => 6000,
+            'harga_per_gram' => 6,
             'tanggal_berlaku' => now()->toDateString(),
             'status' => 'aktif',
         ]);
@@ -472,7 +481,7 @@ class UserManagementTest extends TestCase
         $setoran->detailSetoran()->create([
             'id_jenis_sampah' => $jenis->id_jenis_sampah,
             'total_berat' => 2,
-            'harga_per_kg' => 6000,
+            'harga_per_gram' => 6,
         ]);
 
         Penarikan::create([
@@ -553,7 +562,7 @@ class UserManagementTest extends TestCase
             ]);
 
         $response->assertRedirectBackWithErrors([
-            'nominal' => 'Saldo Anda tidak mencukupi untuk melakukan penarikan.',
+            'nominal' => 'Saldo tersedia tidak mencukupi (periksa pengajuan penarikan yang masih pending).',
         ]);
         $this->assertDatabaseMissing('penarikan', [
             'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
@@ -610,5 +619,128 @@ class UserManagementTest extends TestCase
             'id_penarikan' => $penarikan->id_penarikan,
             'status' => 'pending',
         ]);
+    }
+
+
+    public function test_admin_can_hide_user_without_deleting_database_records(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Admin Pengujian',
+            'email' => 'admin.pengujian@gmail.com',
+            'role' => 'admin',
+            'status' => 'active',
+            'is_superadmin' => true,
+            'is_deleted' => false,
+        ]);
+
+        $user = User::factory()->create([
+            'name' => 'Pengguna Uji Hapus',
+            'email' => 'uji.hapus@gmail.com',
+            'role' => 'nasabah',
+            'status' => 'active',
+            'is_deleted' => false,
+        ]);
+
+        $nasabah = Nasabah::create([
+            'user_id' => $user->id,
+            'nama_lengkap' => $user->name,
+            'no_telepon' => '081234567891',
+            'saldo' => 50000,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $user->id))
+            ->assertRedirect();
+
+        // Akun tetap tersimpan di database.
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'is_deleted' => true,
+            'status' => 'inactive',
+        ]);
+
+        // Profil nasabah juga tetap tersimpan.
+        $this->assertDatabaseHas('nasabah', [
+            'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
+            'user_id' => $user->id,
+        ]);
+
+        // Akun yang sudah dihapus tidak muncul di halaman daftar.
+        $this->actingAs($admin)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertDontSee('Pengguna Uji Hapus');
+
+        // Akun yang sudah dihapus tidak muncul di API.
+        $this->withToken($admin->createToken('test')->plainTextToken)
+            ->getJson('/api/pengguna')
+            ->assertOk()
+            ->assertJsonMissing([
+                'email' => 'uji.hapus@gmail.com',
+            ]);
+    }
+
+    public function test_admin_can_deactivate_user_and_keep_it_visible(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Admin Pengujian',
+            'email' => 'admin.pengujian@gmail.com',
+            'role' => 'admin',
+            'status' => 'active',
+            'is_superadmin' => true,
+            'is_deleted' => false,
+        ]);
+
+        $user = User::factory()->create([
+            'name' => 'Pengguna Uji Nonaktif',
+            'email' => 'uji.nonaktif@gmail.com',
+            'role' => 'nasabah',
+            'status' => 'active',
+            'is_deleted' => false,
+        ]);
+
+        $nasabah = Nasabah::create([
+            'user_id' => $user->id,
+            'nama_lengkap' => $user->name,
+            'no_telepon' => '081234567890',
+            'saldo' => 50000,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.users.update', $user->id), [
+                'name' => 'Pengguna Uji Nonaktif',
+                'no_telepon' => '081234567890',
+                'role' => 'nasabah',
+                'status' => 'inactive',
+            ])
+            ->assertRedirect();
+
+        // Akun tetap ada dan hanya statusnya yang berubah.
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'status' => 'inactive',
+            'is_deleted' => false,
+        ]);
+
+        // Profil nasabah tetap ada.
+        $this->assertDatabaseHas('nasabah', [
+            'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
+            'user_id' => $user->id,
+        ]);
+
+        // Akun tetap terlihat di halaman daftar.
+        $this->actingAs($admin)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('Pengguna Uji Nonaktif');
+
+        // API tetap mengirim akun tersebut dengan status false.
+        $this->withToken($admin->createToken('test')->plainTextToken)
+            ->getJson('/api/pengguna')
+            ->assertOk()
+            ->assertJsonFragment([
+                'email' => 'uji.nonaktif@gmail.com',
+                'status' => false,
+            ]);
     }
 }

@@ -12,7 +12,9 @@ class JenisSampahController extends Controller
 {
     public function index()
     {
-        $data = JenisSampah::with('harga')->get();
+        $data = JenisSampah::whereHas('harga')
+            ->with('harga')
+            ->get();
 
         return response()->json($data);
     }

@@ -9,7 +9,9 @@ class NotifikasiPetugas extends Model
 {
         use HasUlids;
 
-protected $table = 'notifikasis';
+    protected $table = 'notifikasis';
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     protected $primaryKey = 'id';
 
