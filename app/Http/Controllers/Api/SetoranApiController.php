@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DetailSetoran;
 use App\Models\HargaSampah;
 use App\Models\Nasabah;
+use App\Models\Notifikasi;
 use App\Models\Setoran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -273,30 +274,29 @@ class SetoranApiController extends Controller
                 $nominalFormat = number_format($totalNilai, 0, ',', '.');
 
                 // Dua notifikasi untuk satu transaksi.
-                DB::table('notifikasi_nasabah')->insert([
-                    [
-                        'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
-                        'judul' => 'Setoran Berhasil',
-                        'pesan' => 'Setoran sampah berhasil dicatat sebanyak '
-                            .count($detailData)
-                            .' jenis dengan total nilai Rp'
-                            .$nominalFormat
-                            .'. Saldo Anda telah bertambah',
-                        'tipe' => 'setoran',
-                        'dibaca' => false,
-                        'created_at' => $waktuSekarang,
-                        'updated_at' => $waktuSekarang,
-                    ],
-                    [
-                        'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
-                        'judul' => 'Saldo Bertambah',
-                        'pesan' => 'Saldo Anda bertambah sebesar Rp'
-                            .$nominalFormat.'.',
-                        'tipe' => 'saldo',
-                        'dibaca' => false,
-                        'created_at' => $waktuSekarang,
-                        'updated_at' => $waktuSekarang,
-                    ],
+                Notifikasi::create([
+                    'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
+                    'judul' => 'Setoran Berhasil',
+                    'pesan' => 'Setoran sampah berhasil dicatat sebanyak '
+                        .count($detailData)
+                        .' jenis dengan total nilai Rp'
+                        .$nominalFormat
+                        .'. Saldo Anda telah bertambah',
+                    'tipe' => 'setoran',
+                    'dibaca' => false,
+                    'created_at' => $waktuSekarang,
+                    'updated_at' => $waktuSekarang,
+                ]);
+
+                Notifikasi::create([
+                    'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
+                    'judul' => 'Saldo Bertambah',
+                    'pesan' => 'Saldo Anda bertambah sebesar Rp'
+                        .$nominalFormat.'.',
+                    'tipe' => 'saldo',
+                    'dibaca' => false,
+                    'created_at' => $waktuSekarang,
+                    'updated_at' => $waktuSekarang,
                 ]);
 
                 return [
@@ -313,17 +313,17 @@ class SetoranApiController extends Controller
                 'message' => 'Setoran berhasil disimpan.',
                 'data' => [
 
-                'id_setoran' => $hasil['setoran']->id_setoran,
-                'id_pengguna_nasabah' => $hasil['setoran']->id_pengguna_nasabah,
-                'id_pengguna_petugas' => $hasil['setoran']->id_pengguna_petugas,
-                'items' => array_map(function ($item) {
-                    return [
-                        'id_jenis_sampah' => $item['id_jenis_sampah'],
-                        'total_berat' => (float) $item['total_berat'] * 1000,
-                        'harga_per_gram' => (float) $item['harga_per_gram'],
-                        'total_nilai' => (float) $item['subtotal'],
-                    ];
-                }, $hasil['items']),
+                    'id_setoran' => $hasil['setoran']->id_setoran,
+                    'id_pengguna_nasabah' => $hasil['setoran']->id_pengguna_nasabah,
+                    'id_pengguna_petugas' => $hasil['setoran']->id_pengguna_petugas,
+                    'items' => array_map(function ($item) {
+                        return [
+                            'id_jenis_sampah' => $item['id_jenis_sampah'],
+                            'total_berat' => (float) $item['total_berat'] * 1000,
+                            'harga_per_gram' => (float) $item['harga_per_gram'],
+                            'total_nilai' => (float) $item['subtotal'],
+                        ];
+                    }, $hasil['items']),
 
                     'jumlah_jenis_sampah' => count($hasil['items']),
                     'total_berat' => $hasil['total_berat'] * 1000,
@@ -366,7 +366,7 @@ class SetoranApiController extends Controller
 
         // Pastikan nasabah hanya dapat melihat riwayat miliknya sendiri.
         if (
-            !$nasabah ||
+            ! $nasabah ||
             (string) $nasabah->id_pengguna_nasabah !== (string) $id
         ) {
             return response()->json([

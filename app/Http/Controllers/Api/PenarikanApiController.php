@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Nasabah;
+use App\Models\Notifikasi;
 use App\Models\Penarikan;
 use App\Services\KeuanganService;
 use Illuminate\Http\Request;
@@ -209,7 +210,7 @@ class PenarikanApiController extends Controller
                 $penarikan->tanggal_verifikasi = now();
                 $penarikan->save();
 
-                DB::table('notifikasi_nasabah')->insert([
+                Notifikasi::create([
                     'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                     'judul' => $disetujui ? 'Penarikan Berhasil' : 'Penarikan Ditolak',
                     'pesan' => $disetujui
@@ -217,19 +218,15 @@ class PenarikanApiController extends Controller
                         : 'Pengajuan penarikan sebesar Rp' . number_format($nominal, 0, ',', '.') . ' ditolak oleh petugas.',
                     'tipe' => 'penarikan',
                     'dibaca' => false,
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
 
                 if ($disetujui) {
-                    DB::table('notifikasi_nasabah')->insert([
+                    Notifikasi::create([
                         'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                         'judul' => 'Saldo Berkurang',
                         'pesan' => 'Saldo Anda telah berkurang sebesar Rp' . number_format($nominal, 0, ',', '.') . ' karena penarikan berhasil dibayarkan.',
                         'tipe' => 'saldo',
                         'dibaca' => false,
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                 }
 
@@ -336,7 +333,7 @@ class PenarikanApiController extends Controller
                 'status' => 'pending',
             ]);
 
-            DB::table('notifikasi_nasabah')->insert([
+            Notifikasi::create([
                 'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                 'judul' => 'Pengajuan Penarikan Berhasil',
                 'pesan' => 'Pengajuan penarikan sebesar Rp'
@@ -344,8 +341,6 @@ class PenarikanApiController extends Controller
                     . ' berhasil dibuat dan sedang menunggu verifikasi petugas.',
                 'tipe' => 'penarikan',
                 'dibaca' => false,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
 
             return [
@@ -633,7 +628,7 @@ class PenarikanApiController extends Controller
                         . ' berhasil dibuat dan sedang menunggu verifikasi petugas.')
                     ->delete();
 
-                DB::table('notifikasi_nasabah')->insert([
+                Notifikasi::create([
                     'id_pengguna_nasabah' => $nasabahLogin->id_pengguna_nasabah,
                     'judul' => 'Penarikan Dibatalkan',
                     'pesan' => 'Pengajuan penarikan sebesar Rp'
@@ -641,8 +636,6 @@ class PenarikanApiController extends Controller
                         . ' berhasil dibatalkan.',
                     'tipe' => 'penarikan',
                     'dibaca' => false,
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
 
                 return [
