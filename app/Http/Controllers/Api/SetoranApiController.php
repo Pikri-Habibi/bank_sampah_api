@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\DetailSetoran;
 use App\Models\HargaSampah;
 use App\Models\Nasabah;
-use App\Models\Notifikasi;
 use App\Models\Setoran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -212,7 +211,7 @@ class SetoranApiController extends Controller
 
                     if (! $hargaSampah) {
                         throw new \Exception(
-                            'Harga sampah untuk jenis ID'
+                            'Harga sampah untuk jenis ID '
                             .$item['id_jenis_sampah']
                             .' belum tersedia.'
                         );
@@ -274,29 +273,32 @@ class SetoranApiController extends Controller
                 $nominalFormat = number_format($totalNilai, 0, ',', '.');
 
                 // Dua notifikasi untuk satu transaksi.
-                Notifikasi::create([
-                    'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
-                    'judul' => 'Setoran Berhasil',
-                    'pesan' => 'Setoran sampah berhasil dicatat sebanyak '
-                        .count($detailData)
-                        .' jenis dengan total nilai Rp'
-                        .$nominalFormat
-                        .'. Saldo Anda telah bertambah',
-                    'tipe' => 'setoran',
-                    'dibaca' => false,
-                    'created_at' => $waktuSekarang,
-                    'updated_at' => $waktuSekarang,
-                ]);
-
-                Notifikasi::create([
-                    'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
-                    'judul' => 'Saldo Bertambah',
-                    'pesan' => 'Saldo Anda bertambah sebesar Rp'
-                        .$nominalFormat.'.',
-                    'tipe' => 'saldo',
-                    'dibaca' => false,
-                    'created_at' => $waktuSekarang,
-                    'updated_at' => $waktuSekarang,
+                DB::table('notifikasi_nasabah')->insert([
+                    [
+                        'id_notifikasi' => (string) \Illuminate\Support\Str::ulid(),
+                        'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
+                        'judul' => 'Setoran Berhasil',
+                        'pesan' => 'Setoran sampah berhasil dicatat sebanyak '
+                            .count($detailData)
+                            .' jenis dengan total nilai Rp'
+                            .$nominalFormat
+                            .'. Saldo Anda telah bertambah',
+                        'tipe' => 'setoran',
+                        'dibaca' => false,
+                        'created_at' => $waktuSekarang,
+                        'updated_at' => $waktuSekarang,
+                    ],
+                    [
+                        'id_notifikasi' => (string) \Illuminate\Support\Str::ulid(),
+                        'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
+                        'judul' => 'Saldo Bertambah',
+                        'pesan' => 'Saldo Anda bertambah sebesar Rp'
+                            .$nominalFormat.'.',
+                        'tipe' => 'saldo',
+                        'dibaca' => false,
+                        'created_at' => $waktuSekarang,
+                        'updated_at' => $waktuSekarang,
+                    ],
                 ]);
 
                 return [
