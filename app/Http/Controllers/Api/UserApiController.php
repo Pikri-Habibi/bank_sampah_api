@@ -468,6 +468,11 @@ class UserApiController extends Controller
             ], 404);
         }
 
+        $namaLengkap = $request->input('nama_lengkap');
+        $request->merge([
+            'nama_lengkap' => is_string($namaLengkap) ? trim($namaLengkap) : $namaLengkap,
+        ]);
+
         $validated = $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
             'email' => [
@@ -480,17 +485,49 @@ class UserApiController extends Controller
             'no_telepon' => ['required', 'string', 'max:20'],
         ]);
 
-        DB::transaction(function () use ($nasabah, $validated) {
-            $nasabah->update([
+        $updated = DB::transaction(function () use ($nasabah, $validated): bool {
+            $user = User::query()
+                ->lockForUpdate()
+                ->findOrFail($nasabah->user_id);
+            $lockedNasabah = $user->nasabah()
+                ->lockForUpdate()
+                ->firstOrFail();
+            $nameChanged = $validated['nama_lengkap'] !== $lockedNasabah->nama_lengkap;
+
+            if ($nameChanged && ! $user->canChangeName()) {
+                return false;
+            }
+
+            $lockedNasabah->update([
                 'nama_lengkap' => $validated['nama_lengkap'],
                 'no_telepon' => $validated['no_telepon'],
             ]);
 
-            $nasabah->user->update([
-                'name' => $validated['nama_lengkap'],
-                'email' => $validated['email'],
-            ]);
+            $user->name = $validated['nama_lengkap'];
+            $user->email = $validated['email'];
+
+            if ($nameChanged) {
+                $user->name_changed_at = now();
+            }
+
+            $user->save();
+
+            return true;
         });
+
+        if (! $updated) {
+            $cooldownMessage = 'Nama hanya dapat diubah kembali setelah jeda '
+                .User::NAME_CHANGE_COOLDOWN_DAYS.' hari.';
+
+            return response()->json([
+                'message' => $cooldownMessage,
+                'errors' => [
+                    'nama_lengkap' => [
+                        $cooldownMessage,
+                    ],
+                ],
+            ], 422);
+        }
 
         return response()->json([
             'message' => 'Profil berhasil diperbarui.',

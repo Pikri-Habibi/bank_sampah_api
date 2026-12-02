@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Setoran;
 use App\Models\Penarikan;
 use App\Models\Notifikasi;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class NasabahDashboardController extends Controller
 {
@@ -153,7 +155,11 @@ class NasabahDashboardController extends Controller
     public function profil()
     {
         $nasabah = $this->getAuthenticatedNasabah();
-        $hasPassword = auth()->user()->password !== null;
+        $user = Auth::user();
+        $hasPassword = $user->password !== null;
+        $canChangeName = $user->canChangeName();
+        $nameChangeAvailableAt = $user->nameChangeAvailableAt();
+        $nameChangeCooldownDays = User::NAME_CHANGE_COOLDOWN_DAYS;
 
         $setoran = Setoran::with('detailSetoran')
             ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
@@ -178,8 +184,80 @@ class NasabahDashboardController extends Controller
             'totalSetoran',
             'totalBerat',
             'totalPendapatan',
-            'hasPassword'
+            'hasPassword',
+            'canChangeName',
+            'nameChangeAvailableAt',
+            'nameChangeCooldownDays'
         ));
+    }
+
+    public function gantiNama(Request $request)
+    {
+        $this->getAuthenticatedNasabah();
+        $user = Auth::user();
+
+        $namaLengkap = $request->input('nama_lengkap');
+        $request->merge([
+            'nama_lengkap' => is_string($namaLengkap) ? trim($namaLengkap) : $namaLengkap,
+        ]);
+
+        $validated = $request->validateWithBag('nameUpdate', [
+            'nama_lengkap' => [
+                'bail',
+                'required',
+                'string',
+                'max:255',
+            ],
+        ], [
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'nama_lengkap.max' => 'Nama lengkap maksimal 255 karakter.',
+        ]);
+
+        $result = DB::transaction(function () use ($user, $validated): string {
+            $lockedUser = User::query()
+                ->lockForUpdate()
+                ->findOrFail($user->getKey());
+
+            if (! $lockedUser->canChangeName()) {
+                return 'cooldown';
+            }
+
+            $lockedNasabah = $lockedUser->nasabah()
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($validated['nama_lengkap'] === $lockedNasabah->nama_lengkap) {
+                return 'unchanged';
+            }
+
+            $lockedUser->name = $validated['nama_lengkap'];
+            $lockedUser->name_changed_at = now();
+            $lockedUser->save();
+
+            $lockedNasabah->nama_lengkap = $validated['nama_lengkap'];
+            $lockedNasabah->save();
+
+            return 'updated';
+        });
+
+        if ($result === 'cooldown') {
+            return back()
+                ->withErrors([
+                    'nama_lengkap' => 'Nama hanya dapat diubah kembali setelah jeda '
+                        .User::NAME_CHANGE_COOLDOWN_DAYS.' hari.',
+                ], 'nameUpdate')
+                ->withInput();
+        }
+
+        if ($result === 'unchanged') {
+            return back()
+                ->withErrors([
+                    'nama_lengkap' => 'Nama baru harus berbeda dari nama saat ini.',
+                ], 'nameUpdate')
+                ->withInput();
+        }
+
+        return back()->with('success_name', 'Nama berhasil diperbarui.');
     }
 
     public function gantiPassword(Request $request)

@@ -366,6 +366,73 @@
 
             </div>
 
+            {{-- UBAH NAMA --}}
+            <div class="security-card">
+
+                <div class="security-header">
+                    <div class="security-icon">
+                        <i class="fa-solid fa-user-pen"></i>
+                    </div>
+
+                    <div>
+                        <h2 class="security-title">Ubah Nama Lengkap</h2>
+                        <p class="security-description">
+                            Nama hanya dapat diubah kembali setelah jeda {{ $nameChangeCooldownDays }} hari.
+                        </p>
+                    </div>
+                </div>
+
+                @if ($errors->getBag('nameUpdate')->any())
+                    <div class="password-message error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        {{ $errors->getBag('nameUpdate')->first() }}
+                    </div>
+                @endif
+
+                @if (session('success_name'))
+                    <div class="password-message success">
+                        <i class="fa-solid fa-circle-check"></i>
+                        {{ session('success_name') }}
+                    </div>
+                @endif
+
+                @if ($canChangeName)
+                    <form
+                        action="{{ route('nasabah.profil.ganti-nama') }}"
+                        method="POST"
+                        class="password-form"
+                    >
+                        @csrf
+                        @method('PUT')
+
+                        <div class="password-field">
+                            <label for="nama_lengkap">Nama Lengkap</label>
+
+                            <input
+                                type="text"
+                                id="nama_lengkap"
+                                name="nama_lengkap"
+                                class="password-input"
+                                value="{{ old('nama_lengkap', $nasabah->nama_lengkap) }}"
+                                maxlength="255"
+                                autocomplete="name"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="password-submit">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Simpan Nama
+                        </button>
+                    </form>
+                @else
+                    <p class="security-description">
+                        Anda dapat mengubah nama kembali pada
+                        {{ $nameChangeAvailableAt->format('d/m/Y H:i') }}.
+                    </p>
+                @endif
+            </div>
+
             {{-- STATISTIK --}}
             <div class="stats-grid">
                 <div class="stat-card">
