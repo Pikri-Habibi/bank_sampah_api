@@ -502,6 +502,9 @@
             <a href="{{ route('password.request') }}" class="forgot-link">
                 Lupa password?
             </a>
+            <a href="{{ route('register') }}" class="register-link">
+                Belum memiliki akun? <strong>Daftar</strong>
+            </a>
 
             <div class="form-footer">
 
