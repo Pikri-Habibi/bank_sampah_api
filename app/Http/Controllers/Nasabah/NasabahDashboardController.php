@@ -153,6 +153,7 @@ class NasabahDashboardController extends Controller
     public function profil()
     {
         $nasabah = $this->getAuthenticatedNasabah();
+        $hasPassword = auth()->user()->password !== null;
 
         $setoran = Setoran::with('detailSetoran')
             ->where('id_pengguna_nasabah', $nasabah->id_pengguna_nasabah)
@@ -172,13 +173,52 @@ class NasabahDashboardController extends Controller
             });
         });
 
-        return view('nasabah.profil', compact('nasabah', 'totalSetoran', 'totalBerat', 'totalPendapatan'));
+        return view('nasabah.profil', compact(
+            'nasabah',
+            'totalSetoran',
+            'totalBerat',
+            'totalPendapatan',
+            'hasPassword'
+        ));
     }
 
     public function gantiPassword(Request $request)
     {
         $nasabah = $this->getAuthenticatedNasabah();
         $user = auth()->user();
+
+        if ($user->password === null) {
+            abort_unless(
+                $user->google_id && $user->email_verified_at,
+                403,
+                'Akun ini harus memiliki email terverifikasi untuk membuat password.'
+            );
+
+            $validated = $request->validate([
+                'password_baru' => [
+                    'bail',
+                    'required',
+                    'string',
+                    'min:8',
+                    'max:50',
+                    'confirmed',
+                ],
+            ], [
+                'password_baru.required' => 'Password baru wajib diisi.',
+                'password_baru.min' => 'Password baru minimal 8 karakter.',
+                'password_baru.max' => 'Password baru maksimal 50 karakter.',
+                'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            ]);
+
+            $user->update([
+                'password' => Hash::make($validated['password_baru']),
+            ]);
+
+            return back()->with(
+                'success',
+                'Password berhasil dibuat. Sekarang Anda juga bisa login menggunakan email dan password.'
+            );
+        }
 
         $validated = $request->validate([
             'password_lama' => [
@@ -230,7 +270,6 @@ class NasabahDashboardController extends Controller
 
         return back()->with('success', 'Password berhasil diperbarui!');
     }
-
 
     public function gantiEmail(Request $request)
     {

@@ -499,9 +499,15 @@
                     </div>
 
                     <div>
-                        <h2 class="security-title">Keamanan Akun</h2>
+                        <h2 class="security-title">
+                            {{ $hasPassword ? 'Keamanan Akun' : 'Buat Password' }}
+                        </h2>
                         <p class="security-description">
-                            Perbarui password untuk menjaga keamanan akun Anda.
+                            @if ($hasPassword)
+                                Perbarui password untuk menjaga keamanan akun Anda.
+                            @else
+                                Buat password untuk keamanan akun Anda. Setelah dibuat, Anda dapat login menggunakan Google atau email dan password.
+                            @endif
                         </p>
                     </div>
                 </div>
@@ -528,34 +534,38 @@
                     @csrf
                     @method('PUT')
 
-                    <div class="password-field">
-                        <label for="password_lama">Password Saat Ini</label>
+                    @if ($hasPassword)
+                        <div class="password-field">
+                            <label for="password_lama">Password Saat Ini</label>
 
-                        <div class="password-input-wrapper">
-                            <input
-                                type="password"
-                                id="password_lama"
-                                name="password_lama"
-                                class="password-input"
-                                placeholder="Masukkan password saat ini"
-                                maxlength="50"
-                                autocomplete="current-password"
-                                required
-                            >
+                            <div class="password-input-wrapper">
+                                <input
+                                    type="password"
+                                    id="password_lama"
+                                    name="password_lama"
+                                    class="password-input"
+                                    placeholder="Masukkan password saat ini"
+                                    maxlength="50"
+                                    autocomplete="current-password"
+                                    required
+                                >
 
-                            <button
-                                type="button"
-                                class="toggle-password"
-                                onclick="togglePassword('password_lama', this)"
-                                aria-label="Tampilkan password"
-                            >
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
+                                <button
+                                    type="button"
+                                    class="toggle-password"
+                                    onclick="togglePassword('password_lama', this)"
+                                    aria-label="Tampilkan password"
+                                >
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
                         </div>
-                    </div>
+                    @endif
 
                     <div class="password-field">
-                        <label for="password_baru">Password Baru</label>
+                        <label for="password_baru">
+                            {{ $hasPassword ? 'Password Baru' : 'Password' }}
+                        </label>
 
                         <div class="password-input-wrapper">
                             <input
@@ -611,8 +621,8 @@
                     </div>
 
                     <button type="submit" class="password-submit">
-                        <i class="fa-solid fa-lock"></i>
-                        Simpan Password
+                        <i class="fa-solid {{ $hasPassword ? 'fa-lock' : 'fa-shield-halved' }}"></i>
+                        {{ $hasPassword ? 'Simpan Password' : 'Buat Password' }}
                     </button>
 
                 </form>
