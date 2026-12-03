@@ -33,9 +33,9 @@ class SetoranApiController extends Controller
             'petugas',
             'detailSetoran.jenisSampah',
         ])
-            ->when($validated['bulan'] ?? null, fn($query, $bulan) => $query->whereMonth('tgl_setoran', $bulan))
-            ->when($validated['tahun'] ?? null, fn($query, $tahun) => $query->whereYear('tgl_setoran', $tahun))
-            ->when($validated['id_nasabah'] ?? null, fn($query, $idNasabah) => $query->where('id_pengguna_nasabah', $idNasabah))
+            ->when($validated['bulan'] ?? null, fn ($query, $bulan) => $query->whereMonth('tgl_setoran', $bulan))
+            ->when($validated['tahun'] ?? null, fn ($query, $tahun) => $query->whereYear('tgl_setoran', $tahun))
+            ->when($validated['id_nasabah'] ?? null, fn ($query, $idNasabah) => $query->where('id_pengguna_nasabah', $idNasabah))
             ->orderByDesc('tgl_setoran')
             ->orderByDesc('id_setoran');
 
@@ -50,17 +50,17 @@ class SetoranApiController extends Controller
             $detail = $item->detailSetoran;
 
             $totalBerat = $detail->sum(
-                fn($d) => (float) $d->total_berat
+                fn ($d) => (float) $d->total_berat
             );
 
             $totalNilai = $detail->sum(
-                fn($d) => (float) $d->total_berat
+                fn ($d) => (float) $d->total_berat
                     * 1000
                     * (float) $d->harga_per_gram
             );
 
             $jenisSampah = $detail
-                ->map(fn($d) => $d->jenisSampah?->nama_sampah)
+                ->map(fn ($d) => $d->jenisSampah?->nama_sampah)
                 ->filter()
                 ->unique()
                 ->values();
@@ -73,7 +73,7 @@ class SetoranApiController extends Controller
                 'nama_petugas' => $item->petugas?->nama_lengkap ?? '-',
                 'nama_sampah' => $jenisSampah->implode(', '),
 
-                'jenis_sampah' => $detail->map(fn($d) => [
+                'jenis_sampah' => $detail->map(fn ($d) => [
                     'id_jenis_sampah' => $d->id_jenis_sampah,
                     'nama_sampah' => $d->jenisSampah?->nama_sampah ?? '-',
                     'total_berat' => (float) $d->total_berat * 1000,
@@ -211,9 +211,9 @@ class SetoranApiController extends Controller
 
                     if (! $hargaSampah) {
                         throw new \Exception(
-                            'Harga sampah untuk jenis ID'
-                                . $item['id_jenis_sampah']
-                                . ' belum tersedia.'
+                            'Harga sampah untuk jenis ID '
+                            .$item['id_jenis_sampah']
+                            .' belum tersedia.'
                         );
                     }
 
@@ -273,17 +273,16 @@ class SetoranApiController extends Controller
                 $nominalFormat = number_format($totalNilai, 0, ',', '.');
 
                 // Dua notifikasi untuk satu transaksi.
-                // Dua notifikasi untuk satu transaksi.
                 DB::table('notifikasi_nasabah')->insert([
                     [
                         'id_notifikasi' => (string) \Illuminate\Support\Str::ulid(),
                         'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                         'judul' => 'Setoran Berhasil',
                         'pesan' => 'Setoran sampah berhasil dicatat sebanyak '
-                            . count($detailData)
-                            . ' jenis dengan total nilai Rp'
-                            . $nominalFormat
-                            . '. Saldo Anda telah bertambah',
+                            .count($detailData)
+                            .' jenis dengan total nilai Rp'
+                            .$nominalFormat
+                            .'. Saldo Anda telah bertambah',
                         'tipe' => 'setoran',
                         'dibaca' => false,
                         'created_at' => $waktuSekarang,
@@ -294,13 +293,14 @@ class SetoranApiController extends Controller
                         'id_pengguna_nasabah' => $nasabah->id_pengguna_nasabah,
                         'judul' => 'Saldo Bertambah',
                         'pesan' => 'Saldo Anda bertambah sebesar Rp'
-                            . $nominalFormat . '.',
+                            .$nominalFormat.'.',
                         'tipe' => 'saldo',
                         'dibaca' => false,
                         'created_at' => $waktuSekarang,
                         'updated_at' => $waktuSekarang,
                     ],
                 ]);
+
                 return [
                     'setoran' => $setoran,
                     'items' => $detailData,
@@ -368,7 +368,7 @@ class SetoranApiController extends Controller
 
         // Pastikan nasabah hanya dapat melihat riwayat miliknya sendiri.
         if (
-            !$nasabah ||
+            ! $nasabah ||
             (string) $nasabah->id_pengguna_nasabah !== (string) $id
         ) {
             return response()->json([
@@ -409,17 +409,17 @@ class SetoranApiController extends Controller
 
             // Berat database dalam kilogram.
             $totalBerat = $detail->sum(
-                fn($d) => (float) $d->total_berat
+                fn ($d) => (float) $d->total_berat
             );
 
             $totalNilai = $detail->sum(
-                fn($d) => (float) $d->total_berat
+                fn ($d) => (float) $d->total_berat
                     * 1000
                     * (float) $d->harga_per_gram
             );
 
             $jenisSampah = $detail
-                ->map(fn($d) => $d->jenisSampah?->nama_sampah)
+                ->map(fn ($d) => $d->jenisSampah?->nama_sampah)
                 ->filter()
                 ->unique()
                 ->values();
@@ -432,7 +432,7 @@ class SetoranApiController extends Controller
                 'nama_petugas' => $item->petugas?->nama_lengkap ?? '-',
                 'nama_sampah' => $jenisSampah->implode(', '),
 
-                'jenis_sampah' => $detail->map(fn($d) => [
+                'jenis_sampah' => $detail->map(fn ($d) => [
                     'id_jenis_sampah' => $d->id_jenis_sampah,
                     'nama_sampah' => $d->jenisSampah?->nama_sampah ?? '-',
                     'total_berat' => (float) $d->total_berat * 1000,

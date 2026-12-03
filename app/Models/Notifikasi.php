@@ -1,17 +1,20 @@
 <?php
+
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Model;
 
 class Notifikasi extends Model
 {
-        use HasUlids;
+    use HasUlids;
 
-protected $table = 'notifikasi_nasabah';
+    protected $table = 'notifikasi_nasabah';
 
     protected $primaryKey = 'id_notifikasi';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -21,6 +24,16 @@ protected $table = 'notifikasi_nasabah';
         'tipe',
         'dibaca',
     ];
+
+    /**
+     * Get the columns that should receive a ULID when the model is created.
+     *
+     * @return array<int, string>
+     */
+    public function uniqueIds(): array
+    {
+        return ['id_notifikasi'];
+    }
 
     public function nasabah()
     {
