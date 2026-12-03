@@ -157,8 +157,8 @@ class PenarikanApiController extends Controller
         }
 
         $validated = $request->validate([
-            'status' => ['required', 'in:Disetujui,Ditolak'],
-            'kode_verifikasi' => ['required_if:status,Disetujui', 'nullable', 'digits:6'],
+            'status' => ['required', 'in:approved,rejected'],
+            'kode_verifikasi' => ['required_if:status,approved', 'nullable', 'digits:6'],
         ]);
 
         try {
@@ -179,7 +179,7 @@ class PenarikanApiController extends Controller
                     return ['success' => false, 'status_code' => 404, 'message' => 'Data nasabah tidak ditemukan.'];
                 }
 
-                $disetujui = $validated['status'] === 'Disetujui';
+                $disetujui = $validated['status'] === 'approved';
                 $nominal = (float) $penarikan->nominal;
 
                 if ($disetujui) {
@@ -244,7 +244,7 @@ class PenarikanApiController extends Controller
             }
 
             return response()->json([
-                'message' => $hasil['status'] === 'Disetujui'
+                'message' => $hasil['status'] === 'approved'
                     ? 'Penarikan berhasil diverifikasi dan dicatat sebagai pengeluaran kas.'
                     : 'Pengajuan penarikan berhasil ditolak.',
                 'data' => [
