@@ -61,7 +61,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: linear-gradient(135deg, #153b38 0%, #154e50 100%);
+            background: linear-gradient(135deg, #0f463d 0%, #155047 100%);
             color: #fff;
             padding: 9px 16px;
             border-radius: 999px;
@@ -578,7 +578,7 @@
         }
 
         .btn-filter {
-            background: #2d765d;
+            background: #145d51;
             color: white;
         }
 

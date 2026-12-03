@@ -12,7 +12,7 @@ class SuperAdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = env('SIRAYA_SUPERADMIN_EMAIL', 'superadmin@gmail.com');
+        $email = env('SIRAYA_SUPERADMIN_EMAIL', 'banksampahgriyaayu@gmail.com');
         $password = env('SIRAYA_SUPERADMIN_PASSWORD');
 
         if (! $password) {

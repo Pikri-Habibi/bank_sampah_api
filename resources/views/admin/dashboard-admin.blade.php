@@ -50,7 +50,7 @@
         /* PERLU PERHATIAN */
 
         .attention {
-            border: 1px solid #f2a61a;
+            border: 1px solid #1af2ae;
             background: #473615;
             border-radius: 10px;
             padding: 14px 17px;
@@ -613,7 +613,8 @@
                 <div class="stat-title">Kas Bank Sampah</div>
 
                 <div class="stat-value">
-                    Rp {{ number_format($saldoKas, 0, ',', '.') }}
+                    Rp <span class="count-up"
+                        data-count="{{ $saldoKas }}">0</span>
                 </div>
 
                 <div class="stat-description">uang tunai tersedia</div>
@@ -629,7 +630,7 @@
                 <div class="stat-title">Total Saldo Nasabah</div>
 
                 <div class="stat-value">
-                    Rp {{ number_format($totalSaldoNasabah, 0, ',', '.') }}
+                    Rp <span class="count-up" data-count="{{ $totalSaldoNasabah }}">0</span>
                 </div>
 
                 <div class="stat-description">hak saldo seluruh nasabah</div>
@@ -645,7 +646,7 @@
                 <div class="stat-title">Sampah Terkumpul</div>
 
                 <div class="stat-value">
-                    {{ number_format($totalBeratSampah, 0, ',', '.') }} gram
+                    <span class="count-up" data-count="{{ $totalBeratSampah }}">0</span> gram
                 </div>
 
                 <div class="stat-description">total berat seluruh setoran</div>
@@ -661,7 +662,7 @@
                 <div class="stat-title">Total Nilai Setoran</div>
 
                 <div class="stat-value">
-                    Rp {{ number_format($totalPendapatan, 0, ',', '.') }}
+                    Rp <span class="count-up" data-count="{{ $totalPendapatan }}">0</span>
                 </div>
 
                 <div class="stat-description">total nilai transaksi</div>
@@ -950,6 +951,41 @@
         </div>
 
     </main>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const counters = document.querySelectorAll('.count-up');
+        const duration = 1800;
 
+        counters.forEach(counter => {
+            const target = Number(counter.dataset.count);
+
+            if (!Number.isFinite(target)) return;
+
+            const startTime = performance.now();
+
+            function animate(currentTime) {
+                const progress = Math.min(
+                    (currentTime - startTime) / duration,
+                    1
+                );
+
+                // Efek perlambatan menjelang angka akhir
+                const easeOut = 1 - Math.pow(1 - progress, 4);
+
+                const currentValue = Math.floor(target * easeOut);
+
+                counter.textContent = currentValue.toLocaleString('id-ID');
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    counter.textContent = target.toLocaleString('id-ID');
+                }
+            }
+
+            requestAnimationFrame(animate);
+        });
+    });
+    </script>
 </body>
 </html>

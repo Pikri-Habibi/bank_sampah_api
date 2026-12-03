@@ -284,13 +284,24 @@
             color: #172b2b;
         }
 
+        /* Bentuk dasar titik transaksi */
         .setoran-table .jenis-transaksi::before {
             content: "";
             display: inline-block;
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
+            width: 5px;
+            height: 5px;
+            border-radius: 70%;
+            flex-shrink: 0;
+        }
+
+        /* Titik hijau untuk transaksi setoran */
+        .setoran-table .jenis-transaksi.setoran::before {
             background: #2c8069;
+        }
+
+        /* Titik merah untuk transaksi penarikan */
+        .setoran-table .jenis-transaksi.penarikan::before {
+            background: #ef4444;
         }
 
         .setoran-table .berat {
@@ -776,7 +787,11 @@
                                     @php($statusClass = strtolower(str_replace(' ', '-', $transaction['status'])))
                                     <tr>
                                         <td class="waktu">{{ $transaction['waktu']->format('d/m/Y H:i') }}</td>
-                                        <td><span class="jenis-transaksi">{{ $transaction['jenis_transaksi'] }}</span></td>
+                                        <td>
+                                            <span class="jenis-transaksi {{ strtolower($transaction['jenis_transaksi']) }}">
+                                                {{ $transaction['jenis_transaksi'] }}
+                                            </span>
+                                        </td>
                                         <td>{{ $transaction['nasabah'] }}</td>
                                         <td>
                                             @if($transaction['jenis_transaksi'] === 'Setoran' && count($transaction['detail_sampah']) > 0)

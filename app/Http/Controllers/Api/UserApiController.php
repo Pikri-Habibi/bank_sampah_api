@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class UserApiController extends Controller
 {
@@ -57,31 +58,147 @@ class UserApiController extends Controller
         return response()->json($data);
     }
 
-    // Tambah pengguna//
-
+    /**
+     * Menyimpan pengguna baru atau mengaktifkan kembali akun nonaktif.
+     */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'no_telepon' => ['required', 'string', 'max:20'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
-            'role' => ['required', 'in:admin,petugas,nasabah'],
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+            'no_telepon' => trim((string) $request->input('no_telepon')),
         ]);
 
-        $user = DB::transaction(function () use ($validated) {
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-                'role' => $validated['role'],
-                'status' => 'active',
-                'is_deleted' => false,
-            ]);
+        // Cari akun lama berdasarkan email.
+        $existingUser = User::where('email', $request->email)->first();
+
+        $canReactivate = $existingUser && (
+            (bool) $existingUser->is_deleted ||
+            strtolower((string) $existingUser->status) === 'inactive'
+        );
+
+        $uniqueName = Rule::unique('users', 'name');
+        $uniqueEmail = Rule::unique('users', 'email');
+
+        if ($canReactivate) {
+            $uniqueName->ignore(
+                $existingUser->getKey(),
+                $existingUser->getKeyName()
+            );
+
+            $uniqueEmail->ignore(
+                $existingUser->getKey(),
+                $existingUser->getKeyName()
+            );
+        }
+
+        $validated = $request->validate([
+            'name' => [
+                'bail',
+                'required',
+                'string',
+                'max:100',
+                $uniqueName,
+                'regex:/\A[\p{L}\p{M}0-9\s.\'-]+\z/u',
+            ],
+            'no_telepon' => [
+                'bail',
+                'required',
+                'string',
+                'max:20',
+                'regex:/\A[0-9]{8,20}\z/',
+            ],
+            'email' => [
+                'bail',
+                'required',
+                'string',
+                'email',
+                'max:254',
+                'regex:/\A[A-Za-z0-9._+-]+@gmail\.com\z/i',
+                $uniqueEmail,
+            ],
+            'password' => [
+                'bail',
+                'required',
+                'string',
+                'min:8',
+                'max:50',
+            ],
+            'role' => [
+                'required',
+                'in:admin,petugas,nasabah',
+            ],
+        ], [
+            'name.regex' => 'Nama hanya boleh berisi huruf, angka, spasi, titik, apostrof, dan tanda hubung.',
+            'name.unique' => 'Nama pengguna sudah digunakan.',
+            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka dengan panjang 8 sampai 20 digit.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Email harus menggunakan alamat @gmail.com dengan karakter yang valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.max' => 'Password maksimal 50 karakter.',
+            'role.in' => 'Role pengguna tidak valid.',
+        ]);
+
+        // Role akun lama tidak boleh berubah ketika reaktivasi.
+        if (
+            $canReactivate &&
+            strtolower((string) $existingUser->role) !==
+            strtolower((string) $validated['role'])
+        ) {
+            return response()->json([
+                'message' => 'Email ini sudah memiliki akun dengan role sebelumnya. Pilih role yang sama untuk mengaktifkan kembali akun.',
+            ], 422);
+        }
+
+        $user = DB::transaction(function () use (
+            $validated,
+            $canReactivate,
+            $existingUser
+        ) {
+            if ($canReactivate) {
+                $user = User::whereKey($existingUser->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if (
+                    !(bool) $user->is_deleted &&
+                    strtolower((string) $user->status) !== 'inactive'
+                ) {
+                    throw ValidationException::withMessages([
+                        'email' => 'Email sudah terdaftar pada akun aktif.',
+                    ]);
+                }
+
+                if (
+                    strtolower((string) $user->role) !==
+                    strtolower((string) $validated['role'])
+                ) {
+                    throw ValidationException::withMessages([
+                        'role' => 'Role akun tidak sesuai dengan role sebelumnya.',
+                    ]);
+                }
+
+                $user->update([
+                    'name' => $validated['name'],
+                    'password' => Hash::make($validated['password']),
+                    'status' => 'active',
+                    'is_deleted' => false,
+                ]);
+            } else {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                    'role' => $validated['role'],
+                    'status' => 'active',
+                    'is_deleted' => false,
+                ]);
+            }
 
             $this->createRoleProfile(
                 $user,
-                $validated['role'],
+                $user->role,
                 $validated['name'],
                 $validated['no_telepon']
             );
@@ -90,15 +207,17 @@ class UserApiController extends Controller
         });
 
         return response()->json([
-            'message' => 'Pengguna berhasil ditambahkan.',
+            'message' => $canReactivate
+                ? 'Akun pengguna berhasil diaktifkan kembali!'
+                : 'Pengguna berhasil ditambahkan!',
             'data' => [
                 'id' => $user->id,
                 'nama' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
-                'status' => true,
+                'status' => $user->status === 'active',
             ],
-        ], 201);
+        ], $canReactivate ? 200 : 201);
     }
 
     /**
@@ -203,11 +322,8 @@ class UserApiController extends Controller
         ]);
     }
 
-
-
-
     /**
-     * Membuat profile sesuai role.
+     * Membuat atau memperbarui profil sesuai role.
      */
     private function createRoleProfile(
         User $user,
@@ -240,16 +356,22 @@ class UserApiController extends Controller
         }
 
         if ($role === 'nasabah') {
-            Nasabah::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'nama_lengkap' => $name,
-                    'no_telepon' => $phone,
-                    'saldo' => 0,
-                ]
-            );
+            $nasabah = Nasabah::firstOrNew([
+                'user_id' => $user->id,
+            ]);
+
+            $nasabah->nama_lengkap = $name;
+            $nasabah->no_telepon = $phone;
+
+            // Saldo hanya diinisialisasi untuk profil yang benar-benar baru.
+            if (!$nasabah->exists) {
+                $nasabah->saldo = 0;
+            }
+
+            $nasabah->save();
         }
     }
+
 
     /**
      * Hapus profile role lama.
@@ -437,6 +559,7 @@ class UserApiController extends Controller
                 'id_user' => $nasabah->user_id,
                 'nama_lengkap' => $nasabah->nama_lengkap,
                 'email' => $nasabah->user?->email ?? '-',
+                'has_password' => !empty($nasabah->user?->password),
                 'no_telepon' => $nasabah->no_telepon ?? '-',
                 'saldo' => (float) $nasabah->saldo,
                 'status' => $nasabah->user?->status ?? 'active',
@@ -572,42 +695,69 @@ class UserApiController extends Controller
     // ============================================================
     // UBAH PASSWORD NASABAH
     // ============================================================
+
     public function ubahPasswordNasabah(Request $request, $id)
     {
         $nasabah = Nasabah::with('user')
             ->where('id_pengguna_nasabah', $id)
             ->first();
 
-        if (! $nasabah || ! $nasabah->user) {
+        if (!$nasabah || !$nasabah->user) {
             return response()->json([
                 'message' => 'Data nasabah tidak ditemukan.',
             ], 404);
         }
 
+        $user = $nasabah->user;
+
+        // Periksa apakah akun sudah memiliki password.
+        $sudahPunyaPassword = !empty($user->password);
+
+        // Validasi password baru.
         $validated = $request->validate([
-            'password_lama' => ['required', 'string'],
-            'password_baru' => ['required', 'string', 'min:8'],
+            'password_lama' => [
+                $sudahPunyaPassword ? 'required' : 'nullable',
+                'string',
+            ],
+            'password_baru' => [
+                'required',
+                'string',
+                'min:8',
+                'max:50',
+            ],
             'konfirmasi_password' => [
                 'required',
                 'same:password_baru',
             ],
+        ], [
+            'password_lama.required' => 'Password lama wajib diisi.',
+            'password_baru.required' => 'Password baru wajib diisi.',
+            'password_baru.min' => 'Password minimal 8 karakter.',
+            'password_baru.max' => 'Password maksimal 50 karakter.',
+            'konfirmasi_password.same' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        if (! Hash::check(
-            $validated['password_lama'],
-            $nasabah->user->password
-        )) {
-            return response()->json([
-                'message' => 'Password lama tidak sesuai.',
-            ], 422);
+        // Jika sudah punya password, verifikasi password lama.
+        if ($sudahPunyaPassword) {
+            if (!Hash::check(
+                $validated['password_lama'],
+                $user->password
+            )) {
+                return response()->json([
+                    'message' => 'Password lama tidak sesuai.',
+                ], 422);
+            }
         }
 
-        $nasabah->user->update([
+        // Simpan password baru.
+        $user->update([
             'password' => Hash::make($validated['password_baru']),
         ]);
 
         return response()->json([
-            'message' => 'Password berhasil diubah.',
+            'message' => $sudahPunyaPassword
+                ? 'Password berhasil diubah.'
+                : 'Password berhasil dibuat.',
         ]);
     }
 
@@ -658,6 +808,130 @@ class UserApiController extends Controller
     /**
      * @return array<string, int|bool>
      */
+
+    // ============================================================
+    // UPDATE EMAIL SUPER ADMIN
+    // ============================================================
+
+    public function updateSuperadminEmail(Request $request)
+    {
+        $user = $request->user();
+
+        // Pastikan akun yang sedang login adalah Super Admin.
+        if (!$user || !$user->isProtected()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses hanya diperbolehkan untuk Super Admin.',
+            ], 403);
+        }
+
+        // Normalisasi email.
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+        ]);
+
+        $validated = $request->validate([
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:254',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'current_password' => [
+                'required',
+                'string',
+            ],
+        ], [
+            'email.required' => 'Email baru wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.max' => 'Email maksimal 254 karakter.',
+            'email.unique' => 'Email sudah digunakan akun lain.',
+            'current_password.required' => 'Password saat ini wajib diisi.',
+        ]);
+
+        // Verifikasi password saat ini.
+        if (!Hash::check($validated['current_password'], $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Password saat ini tidak sesuai.',
+            ], 422);
+        }
+
+        // Simpan email baru.
+        $user->email = $validated['email'];
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email Super Admin berhasil diperbarui.',
+            'user' => [
+                'id' => $user->id,
+                'email' => $user->email,
+            ],
+        ]);
+    }
+
+    // ============================================================
+    // UPDATE PASSWORD SUPER ADMIN
+    // ============================================================
+
+    public function updateSuperadminPassword(Request $request)
+    {
+        $user = $request->user();
+
+        // Pastikan akun yang login adalah Super Admin.
+        if (!$user || !$user->isProtected()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses hanya diperbolehkan untuk Super Admin.',
+            ], 403);
+        }
+
+        // Validasi input.
+        $validated = $request->validate([
+            'current_password' => [
+                'required',
+                'string',
+            ],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
+        ], [
+            'current_password.required' => 'Password saat ini wajib diisi.',
+            'password.required' => 'Password baru wajib diisi.',
+            'password.min' => 'Password baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        // Verifikasi password saat ini.
+        if (!Hash::check($validated['current_password'], $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Password saat ini tidak sesuai.',
+            ], 422);
+        }
+
+        // Pastikan password baru berbeda dari password lama.
+        if (Hash::check($validated['password'], $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Password baru harus berbeda dari password saat ini.',
+            ], 422);
+        }
+
+        // Simpan password baru.
+        $user->password = Hash::make($validated['password']);
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password Super Admin berhasil diperbarui.',
+        ]);
+    }
     private function paginationMeta(LengthAwarePaginator $paginator): array
     {
         return [

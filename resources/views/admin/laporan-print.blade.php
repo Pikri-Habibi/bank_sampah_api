@@ -84,10 +84,21 @@
         }
 
         .signature {
-            display: flex;
-            justify-content: space-between;
+            width: 100%;
             margin-top: 65px;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .signature td {
+            width: 50%;
             text-align: center;
+            vertical-align: top;
+            padding: 0;
+        }
+
+        .signature .space {
+            height: 65px;
         }
 
         .signature div {
@@ -141,7 +152,7 @@
 
     <div class="info">
         <strong>Nomor Laporan:</strong>
-        #{{ $laporan->id_laporan }}
+        {{ $laporan->nomor_laporan }}
         <br>
 
         <strong>Tanggal Pendataan:</strong>
@@ -213,19 +224,21 @@
         </tr>
     </table>
 
-    <div class="signature">
-        <div>
-            <strong>TTD PENERIMA (MITRA BSI)</strong>
-            <div class="space"></div>
-            (................................)
-        </div>
+    <table class="signature">
+        <tr>
+            <td>
+                <strong>TTD PENERIMA (MITRA BSI)</strong>
+                <div class="space"></div>
+                (................................)
+            </td>
 
-        <div>
-            <strong>TTD KETUA</strong>
-            <div class="space"></div>
-            (................................)
-        </div>
-    </div>
+            <td>
+                <strong>TTD KETUA</strong>
+                <div class="space"></div>
+                (................................)
+            </td>
+        </tr>
+    </table>
 
 </div>
 

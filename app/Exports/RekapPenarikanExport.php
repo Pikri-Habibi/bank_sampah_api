@@ -21,15 +21,18 @@ class RekapPenarikanExport implements
     protected ?string $namaNasabah;
     protected ?string $tanggalMulai;
     protected ?string $tanggalAkhir;
+    protected ?string $namaPetugas;
 
     public function __construct(
         ?string $namaNasabah = null,
         ?string $tanggalMulai = null,
-        ?string $tanggalAkhir = null
+        ?string $tanggalAkhir = null,
+        ?string $namaPetugas = null
     ) {
         $this->namaNasabah = $namaNasabah;
         $this->tanggalMulai = $tanggalMulai;
         $this->tanggalAkhir = $tanggalAkhir;
+        $this->namaPetugas = $namaPetugas;
     }
 
     public function collection(): Collection
@@ -42,19 +45,43 @@ class RekapPenarikanExport implements
             $nama = mb_strtolower(trim($this->namaNasabah));
 
             $query->whereHas('nasabah', function ($q) use ($nama) {
+                $q->where(function ($subQuery) use ($nama) {
+                    $subQuery->whereRaw(
+                        'LOWER(nama_lengkap) LIKE ?',
+                        ['%' . $nama . '%']
+                    )->orWhereHas('user', function ($userQuery) use ($nama) {
+                        $userQuery->whereRaw(
+                            'LOWER(name) LIKE ?',
+                            ['%' . $nama . '%']
+                        );
+                    });
+                });
+            });
+        }
+
+        if ($this->namaPetugas) {
+            $nama = mb_strtolower(trim($this->namaPetugas));
+
+            $query->whereHas('petugas', function ($q) use ($nama) {
                 $q->whereRaw(
-                    'LOWER(nama_lengkap) LIKE ?',
+                    'LOWER(name) LIKE ?',
                     ['%' . $nama . '%']
                 );
             });
         }
 
         if ($this->tanggalMulai) {
-            $query->whereDate('created_at', '>=', $this->tanggalMulai);
+            $query->whereRaw(
+                'COALESCE(penarikan.created_at, penarikan.tgl_pengajuan) >= ?',
+                [$this->tanggalMulai . ' 00:00:00']
+            );
         }
 
         if ($this->tanggalAkhir) {
-            $query->whereDate('created_at', '<=', $this->tanggalAkhir);
+            $query->whereRaw(
+                'COALESCE(penarikan.created_at, penarikan.tgl_pengajuan) <= ?',
+                [$this->tanggalAkhir . ' 23:59:59']
+            );
         }
 
         return $query->get()->map(function ($penarikan, $index) {
@@ -196,7 +223,7 @@ class RekapPenarikanExport implements
                     ],
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
-                        'startColor' => ['rgb' => '164E41'],
+                        'startColor' => ['rgb' => '145C48'],
                     ],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -243,7 +270,7 @@ class RekapPenarikanExport implements
                     ],
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
-                        'startColor' => ['rgb' => '28745F'],
+                        'startColor' => ['rgb' => '145C48'],
                     ],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -334,7 +361,7 @@ class RekapPenarikanExport implements
                         ],
                         'fill' => [
                             'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['rgb' => '164E41'],
+                            'startColor' => ['rgb' => '145C48'],
                         ],
                         'alignment' => [
                             'vertical' => Alignment::VERTICAL_CENTER,

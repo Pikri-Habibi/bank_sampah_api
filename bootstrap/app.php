@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'nasabah.password' => \App\Http\Middleware\EnsureNasabahHasPassword::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

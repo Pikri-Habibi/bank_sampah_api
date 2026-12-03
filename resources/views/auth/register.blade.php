@@ -394,6 +394,12 @@
                 <div class="form-group">
                     <label for="name">Nama lengkap</label>
                     <input id="name" name="name" type="text" value="{{ old('name') }}" placeholder="Masukkan nama lengkap" autocomplete="name" required autofocus>
+
+                    @error('name')
+                        <small style="color: #c53030; display: block; margin-top: 6px;">
+                            {{ $message }}
+                        </small>
+                    @enderror
                 </div>
 
                 <div class="form-group">
@@ -404,6 +410,12 @@
                 <div class="form-group">
                     <label for="email">Email</label>
                     <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Masukkan email" autocomplete="email" required>
+
+                    @error('email')
+                        <small style="color: #c53030; display: block; margin-top: 6px;">
+                            {{ $message }}
+                        </small>
+                    @enderror
                 </div>
 
                 <div class="form-group">

@@ -317,7 +317,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Middleware: role:nasabah
     // ==================================================
 
-    Route::middleware('role:nasabah')->group(function () {
+    Route::middleware(['role:nasabah', 'nasabah.password'])->group(function () {
 
         // --------------------------------------------------
         // DASHBOARD NASABAH

@@ -243,17 +243,57 @@
             font-size: 12px;
         }
 
-        .pagination-wrapper {
-            margin-top: 20px;
-        }
+        /* =========================
+        PAGINATION - SAMA DENGAN KELOLA SAMPAH
+        ========================= */
 
-        .pagination-wrapper nav {
+        .table-footer {
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            gap: 12px;
         }
 
-        .pagination-wrapper svg {
-            width: 18px;
+        .table-info {
+            color: #7b8783;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .page-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #dfe6e3;
+            background: white;
+            color: #172b27;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .page-btn.active {
+            background: #2d765d;
+            color: white;
+            border-color: #2d765d;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-btn:not(:disabled):hover {
+            border-color: #2d765d;
+            color: #2d765d;
         }
 
         @media (max-width: 1000px) {
@@ -567,6 +607,7 @@
                             <thead>
                                 <tr>
                                     <th>No.</th>
+                                    <th>Nomor Laporan</th>
                                     <th>Tanggal Pendataan</th>
                                     <th>Jumlah Jenis Sampah</th>
                                     <th>Status</th>
@@ -582,6 +623,10 @@
 
                                         <td>
                                             {{ $laporan->firstItem() + $loop->index }}
+                                        </td>
+
+                                        <td>
+                                            <strong>{{ $item->nomor_laporan }}</strong>
                                         </td>
 
                                         <td>
@@ -636,8 +681,53 @@
 
                     </div>
 
-                    <div class="pagination-wrapper">
-                        {{ $laporan->links() }}
+                    <div class="table-footer">
+                        <div class="table-info">
+                            Menampilkan
+                            {{ $laporan->firstItem() ?? 0 }}
+                            -
+                            {{ $laporan->lastItem() ?? 0 }}
+                            dari
+                            {{ $laporan->total() }}
+                            data
+                        </div>
+
+                        <div class="pagination">
+                            @if ($laporan->lastPage() > 1)
+
+                                <a
+                                    href="{{ $laporan->previousPageUrl() ?? '#' }}"
+                                    class="page-btn"
+                                    style="{{ $laporan->onFirstPage() ? 'pointer-events:none;' : '' }}"
+                                >‹</a>
+
+                                @php
+                                    $halamanAwal = max(1, $laporan->currentPage() - 2);
+                                    $halamanAkhir = min(
+                                        $laporan->lastPage(),
+                                        $halamanAwal + 4
+                                    );
+
+                                    $halamanAwal = max(1, $halamanAkhir - 4);
+                                @endphp
+
+                                @for ($halaman = $halamanAwal; $halaman <= $halamanAkhir; $halaman++)
+                                    <a
+                                        href="{{ $laporan->url($halaman) }}"
+                                        class="page-btn {{ $halaman === $laporan->currentPage() ? 'active' : '' }}"
+                                    >
+                                        {{ $halaman }}
+                                    </a>
+                                @endfor
+
+                                <a
+                                    href="{{ $laporan->nextPageUrl() ?? '#' }}"
+                                    class="page-btn"
+                                    style="{{ !$laporan->hasMorePages() ? 'pointer-events:none;' : '' }}"
+                                >›</a>
+
+                            @endif
+                        </div>
                     </div>
 
                 @endif

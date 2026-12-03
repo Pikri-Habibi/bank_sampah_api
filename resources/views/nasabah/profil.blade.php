@@ -287,6 +287,30 @@
             color: #c0392b;
         }
 
+        .password-required-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            border: 1px solid #f2caca;
+            border-radius: 9px;
+            background: #fff0f0;
+            color: #b42318;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .password-required-alert i {
+            margin-top: 2px;
+            font-size: 17px;
+        }
+
+        .password-required-alert strong {
+            display: block;
+            margin-bottom: 3px;
+        }
+
         @media (max-width: 800px) {
             .password-submit {
                 width: 100%;
@@ -366,6 +390,30 @@
 
             </div>
 
+            {{-- STATISTIK --}}
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Setoran</div>
+                    <div class="stat-value">{{ $totalSetoran }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Total Berat Sampah</div>
+                    <div class="stat-value">
+                        {{ number_format((float) $totalBerat, 0, ',', '.') }} gram
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Total Pendapatan</div>
+                    <div class="stat-value">
+                        Rp {{ number_format((float) $totalPendapatan, 0, ',', '.') }}
+                    </div>
+                </div>
+            </div>
+
+            @if ($hasPassword)
+
             {{-- UBAH NAMA --}}
             <div class="security-card">
 
@@ -431,28 +479,6 @@
                         {{ $nameChangeAvailableAt->format('d/m/Y H:i') }}.
                     </p>
                 @endif
-            </div>
-
-            {{-- STATISTIK --}}
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-label">Total Setoran</div>
-                    <div class="stat-value">{{ $totalSetoran }}</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Total Berat Sampah</div>
-                    <div class="stat-value">
-                        {{ number_format((float) $totalBerat, 0, ',', '.') }} gram
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Total Pendapatan</div>
-                    <div class="stat-value">
-                        Rp {{ number_format((float) $totalPendapatan, 0, ',', '.') }}
-                    </div>
-                </div>
             </div>
 
             {{-- UBAH EMAIL --}}
@@ -557,6 +583,8 @@
                 </form>
             </div>
 
+            @endif
+
             {{-- KEAMANAN AKUN --}}
             <div class="security-card">
 
@@ -578,6 +606,18 @@
                         </p>
                     </div>
                 </div>
+
+                @if (session('info'))
+                    <div class="password-required-alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+
+                        <div>
+                            <strong>Password belum dibuat!</strong>
+                            {{ session('info') }}
+                            Silakan buat password terlebih dahulu untuk mengakses menu lainnya.
+                        </div>
+                    </div>
+                @endif
 
                 @if (session('success'))
                     <div class="password-message success">

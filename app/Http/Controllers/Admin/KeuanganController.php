@@ -137,8 +137,27 @@ class KeuanganController extends Controller
             'keterangan' => ['nullable', 'string', 'max:2000'],
             'nominal' => ['nullable', 'numeric', 'gt:0'],
             'bukti_transaksi' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
-            'detail_penjualan' => ['required_if:kategori,penjualan_induk', 'array', 'min:1'],
-            'detail_penjualan.*.id_jenis_sampah' => ['required_with:detail_penjualan', 'exists:jenis_sampah,id_jenis_sampah'],
+            'detail_penjualan' => [
+                'required_if:kategori,penjualan_induk',
+                'array',
+                'min:1',
+                function ($attribute, $value, $fail) {
+                    if (!is_array($value)) {
+                        return;
+                    }
+
+                    $idJenisSampah = array_column($value, 'id_jenis_sampah');
+
+                    if (count($idJenisSampah) !== count(array_unique($idJenisSampah))) {
+                        $fail('Jenis sampah yang sama tidak boleh dipilih lebih dari satu kali.');
+                    }
+                },
+            ],
+
+            'detail_penjualan.*.id_jenis_sampah' => [
+                'required_with:detail_penjualan',
+                'exists:jenis_sampah,id_jenis_sampah',
+            ],
             'detail_penjualan.*.berat_kg' => ['required_with:detail_penjualan', 'numeric', 'gt:0'],
             'detail_penjualan.*.harga_per_kg' => ['required_with:detail_penjualan', 'numeric', 'gt:0'],
         ], [

@@ -16,16 +16,19 @@ class RekapSetoranNasabahExport implements FromCollection, WithEvents
     protected $tanggalMulai;
     protected $tanggalAkhir;
     protected $namaNasabah;
+    protected $namaPetugas;
     protected $jenisSampah;
 
     public function __construct(
         $tanggalMulai = null,
         $tanggalAkhir = null,
-        $namaNasabah = null
+        $namaNasabah = null,
+        $namaPetugas = null
     ) {
         $this->tanggalMulai = $tanggalMulai;
         $this->tanggalAkhir = $tanggalAkhir;
         $this->namaNasabah = $namaNasabah;
+        $this->namaPetugas = $namaPetugas;
 
         $this->jenisSampah = JenisSampah::orderBy('nama_sampah')->get();
     }
@@ -38,11 +41,17 @@ class RekapSetoranNasabahExport implements FromCollection, WithEvents
         ]);
 
         if ($this->tanggalMulai) {
-            $query->whereDate('tgl_setoran', '>=', $this->tanggalMulai);
+            $query->whereRaw(
+                'COALESCE(setoran.created_at, setoran.tgl_setoran) >= ?',
+                [$this->tanggalMulai . ' 00:00:00']
+            );
         }
 
         if ($this->tanggalAkhir) {
-            $query->whereDate('tgl_setoran', '<=', $this->tanggalAkhir);
+            $query->whereRaw(
+                'COALESCE(setoran.created_at, setoran.tgl_setoran) <= ?',
+                [$this->tanggalAkhir . ' 23:59:59']
+            );
         }
 
         // Filter nama nasabah
@@ -57,6 +66,15 @@ class RekapSetoranNasabahExport implements FromCollection, WithEvents
             });
         }
 
+        // Filter nama petugas
+        if ($this->namaPetugas) {
+            $nama = trim($this->namaPetugas);
+
+            $query->whereHas('petugas.user', function ($q) use ($nama) {
+                $q->where('name', 'like', '%' . $nama . '%');
+            });
+        }
+
         $setoran = $query->get();
 
         // Ambil nasabah yang memiliki setoran sesuai filter
@@ -66,12 +84,10 @@ class RekapSetoranNasabahExport implements FromCollection, WithEvents
 
         $nasabahQuery = Nasabah::with('user');
 
-        if ($this->namaNasabah) {
-            $nasabahQuery->whereIn(
-                'id_pengguna_nasabah',
-                $idNasabahTerpilih
-            );
-        }
+        $nasabahQuery->whereIn(
+            'id_pengguna_nasabah',
+            $idNasabahTerpilih
+        );
 
         $nasabah = $nasabahQuery->get();
 
@@ -286,7 +302,7 @@ class RekapSetoranNasabahExport implements FromCollection, WithEvents
                     'fill' => [
                         'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
                         'startColor' => [
-                            'rgb' => 'DCEFE8',
+                            'rgb' => 'E6F4EF',
                         ],
                     ],
                     'borders' => [
@@ -336,7 +352,7 @@ class RekapSetoranNasabahExport implements FromCollection, WithEvents
                         'fill' => [
                             'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
                             'startColor' => [
-                                'rgb' => 'DCEFE8',
+                                'rgb' => 'E6F4EF',
                             ],
                         ],
                         'borders' => [

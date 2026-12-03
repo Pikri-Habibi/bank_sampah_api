@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'apiLogin']);
 Route::post('/login/google', [AuthController::class, 'googleLogin']);
+Route::post('/register', [AuthController::class, 'apiRegister']);
 
 // LUPA PASSWORD - OTP
 Route::post('/forgot-password', [AuthController::class, 'requestOtp']);
@@ -483,5 +484,23 @@ Route::middleware('auth:sanctum')->get('/cek-role-login', function (\Illuminate\
         'email' => $request->user()->email,
         'role' => $request->user()->role,
         'is_superadmin' => $request->user()->is_superadmin,
+    ]);
+});
+
+// ======================================================
+// PENGATURAN AKUN SUPER ADMIN
+// ======================================================
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::put('/superadmin/account/email', [
+        UserApiController::class,
+        'updateSuperadminEmail'
+    ]);
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::put('/superadmin/account/password', [
+        UserApiController::class,
+        'updateSuperadminPassword'
     ]);
 });

@@ -10,6 +10,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -91,16 +93,36 @@ class UserController extends Controller
     }
 
     /**
-     * Menyimpan pengguna baru.
+     * Menyimpan pengguna baru atau mengaktifkan kembali akun nonaktif.
      */
     public function store(Request $request)
     {
-        // Normalisasi input sebelum validasi.
+        // Normalisasi input.
         $request->merge([
             'name' => trim((string) $request->input('name')),
             'email' => mb_strtolower(trim((string) $request->input('email'))),
             'no_telepon' => trim((string) $request->input('no_telepon')),
         ]);
+
+        // Cari akun lama berdasarkan email.
+        $existingUser = User::where('email', $request->email)->first();
+
+        // Akun dapat diaktifkan kembali jika sudah disembunyikan
+        // atau statusnya inactive.
+        $canReactivate = $existingUser && (
+            (bool) $existingUser->is_deleted ||
+            strtolower((string) $existingUser->status) === 'inactive'
+        );
+
+        // Validasi nama dan email.
+        $uniqueName = Rule::unique('users', 'name');
+        $uniqueEmail = Rule::unique('users', 'email');
+
+        // Abaikan akun lama saat memeriksa keunikan.
+        if ($canReactivate) {
+            $uniqueName->ignore($existingUser->id);
+            $uniqueEmail->ignore($existingUser->id);
+        }
 
         $validated = $request->validate([
             'name' => [
@@ -108,7 +130,7 @@ class UserController extends Controller
                 'required',
                 'string',
                 'max:100',
-                'unique:users,name',
+                $uniqueName,
                 'regex:/\A[\p{L}\p{M}0-9\s.\'-]+\z/u',
             ],
 
@@ -127,7 +149,7 @@ class UserController extends Controller
                 'email',
                 'max:254',
                 'regex:/\A[A-Za-z0-9._+-]+@gmail\.com\z/i',
-                'unique:users,email',
+                $uniqueEmail,
             ],
 
             'password' => [
@@ -145,32 +167,68 @@ class UserController extends Controller
         ], [
             'name.regex' => 'Nama hanya boleh berisi huruf, angka, spasi, titik, apostrof, dan tanda hubung.',
             'name.unique' => 'Nama pengguna sudah digunakan.',
-
             'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka dengan panjang 8 sampai 20 digit.',
-
             'email.email' => 'Format email tidak valid.',
             'email.regex' => 'Email harus menggunakan alamat @gmail.com dengan karakter yang valid.',
             'email.unique' => 'Email sudah terdaftar.',
-
             'password.min' => 'Password minimal 8 karakter.',
             'password.max' => 'Password maksimal 50 karakter.',
-
             'role.in' => 'Role pengguna tidak valid.',
         ]);
 
-        DB::transaction(function () use ($validated) {
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-                'role' => $validated['role'],
-                'status' => 'active',
-                'is_deleted' => false,
+        // Pastikan role akun lama tidak berubah.
+        if (
+            $canReactivate &&
+            strtolower((string) $existingUser->role) !==
+            strtolower((string) $validated['role'])
+        ) {
+            throw ValidationException::withMessages([
+                'role' => 'Email ini sudah memiliki akun dengan role sebelumnya. Pilih role yang sama untuk mengaktifkan kembali akun.',
             ]);
+        }
 
+        DB::transaction(function () use ($validated, $canReactivate, $existingUser) {
+
+            if ($canReactivate) {
+                // Ambil dan kunci akun lama.
+                $user = User::whereKey($existingUser->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                // Pastikan akun masih nonaktif.
+                if (
+                    !(bool) $user->is_deleted &&
+                    strtolower((string) $user->status) !== 'inactive'
+                ) {
+                    throw ValidationException::withMessages([
+                        'email' => 'Email sudah terdaftar pada akun aktif.',
+                    ]);
+                }
+
+                // Aktifkan kembali akun lama.
+                $user->update([
+                    'name' => $validated['name'],
+                    'password' => Hash::make($validated['password']),
+                    'status' => 'active',
+                    'is_deleted' => false,
+                ]);
+
+            } else {
+                // Buat akun baru jika email belum pernah digunakan.
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                    'role' => $validated['role'],
+                    'status' => 'active',
+                    'is_deleted' => false,
+                ]);
+            }
+
+            // Perbarui profil tanpa menghapus saldo lama.
             $this->createRoleProfile(
                 $user,
-                $validated['role'],
+                $user->role,
                 $validated['name'],
                 $validated['no_telepon']
             );
@@ -178,8 +236,14 @@ class UserController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Pengguna berhasil ditambahkan!');
+            ->with(
+                'success',
+                $canReactivate
+                    ? 'Akun pengguna berhasil diaktifkan kembali!'
+                    : 'Pengguna berhasil ditambahkan!'
+            );
     }
+
 
     /**
      * Memperbarui data pengguna.

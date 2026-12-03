@@ -13,7 +13,11 @@ class JenisSampahController extends Controller
     public function index()
     {
         $data = JenisSampah::whereHas('harga')
-            ->with('harga')
+            ->with([
+                'harga' => function ($query) {
+                    $query->latest('id_harga')->limit(1);
+                }
+            ])
             ->get();
 
         return response()->json($data);

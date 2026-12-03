@@ -404,7 +404,12 @@ class PetugasSetoranController extends Controller
         // Export penarikan
         if ($jenisTransaksi === 'Penarikan') {
             return Excel::download(
-                new RekapPenarikanExport($namaNasabah, $tanggalMulai, $tanggalAkhir),
+                new RekapPenarikanExport(
+                    $namaNasabah,
+                    $tanggalMulai,
+                    $tanggalAkhir,
+                    $namaPetugas
+                ),
                 'Rekap_Penarikan_SIRAYA_' . now()->format('Ymd_His') . '.xlsx'
             );
         }
@@ -412,7 +417,12 @@ class PetugasSetoranController extends Controller
         // Export setoran
         if ($jenisTransaksi === 'Setoran') {
             return Excel::download(
-                new RekapSetoranNasabahExport($tanggalMulai, $tanggalAkhir, $namaNasabah),
+                new RekapSetoranNasabahExport(
+                    $tanggalMulai,
+                    $tanggalAkhir,
+                    $namaNasabah,
+                    $namaPetugas
+                ),
                 'Rekap_Setoran_SIRAYA_' . now()->format('Ymd_His') . '.xlsx'
             );
         }

@@ -56,7 +56,9 @@ class RekapSemuaTransaksiExport implements FromCollection, WithHeadings, WithEve
                     ?? $item->nasabah?->user?->name
                     ?? '-',
 
-                'petugas' => $item->petugas?->user?->name ?? '-',
+                'petugas' => $item->petugas?->nama_lengkap
+                    ?? $item->petugas?->user?->name
+                    ?? '-',
 
                 'sampah' => $detail
                     ->pluck('jenisSampah.nama_sampah')
@@ -157,12 +159,20 @@ class RekapSemuaTransaksiExport implements FromCollection, WithHeadings, WithEve
         // Filter nama petugas
         if ($petugas !== '') {
             if ($jenis === 'setoran') {
-                // Setoran -> Petugas -> User
-                $query->whereHas('petugas.user', function ($q) use ($petugas) {
-                    $q->where('name', 'like', '%' . $petugas . '%');
+                $query->whereHas('petugas', function ($q) use ($petugas) {
+                    $q->where(function ($subQuery) use ($petugas) {
+                        $subQuery
+                            ->where('nama_lengkap', 'like', '%' . $petugas . '%')
+                            ->orWhereHas('user', function ($userQuery) use ($petugas) {
+                                $userQuery->where(
+                                    'name',
+                                    'like',
+                                    '%' . $petugas . '%'
+                                );
+                            });
+                    });
                 });
             } else {
-                // Penarikan -> User
                 $query->whereHas('petugas', function ($q) use ($petugas) {
                     $q->where('name', 'like', '%' . $petugas . '%');
                 });
@@ -266,7 +276,7 @@ class RekapSemuaTransaksiExport implements FromCollection, WithHeadings, WithEve
                     ],
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
-                        'startColor' => ['rgb' => '14532D'],
+                        'startColor' => ['rgb' => '145C48'],
                     ],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -296,7 +306,7 @@ class RekapSemuaTransaksiExport implements FromCollection, WithHeadings, WithEve
                     ],
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
-                        'startColor' => ['rgb' => '166534'],
+                        'startColor' => ['rgb' => '145C48'],
                     ],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -375,7 +385,7 @@ class RekapSemuaTransaksiExport implements FromCollection, WithHeadings, WithEve
                             ],
                             'fill' => [
                                 'fillType' => Fill::FILL_SOLID,
-                                'startColor' => ['rgb' => '14532D'],
+                                'startColor' => ['rgb' => '145C48'],
                             ],
                             'borders' => [
                                 'allBorders' => [

@@ -656,17 +656,6 @@ class LaporanController extends Controller
             ->with('success', 'Draft laporan berhasil disimpan.');
     }
 
-    private function getNomorLaporan(LaporanPenyerahanInduk $laporan)
-    {
-        return LaporanPenyerahanInduk::where(function ($query) use ($laporan) {
-            $query->where('tanggal_laporan', '>', $laporan->tanggal_laporan)
-                ->orWhere(function ($query) use ($laporan) {
-                    $query->whereDate('tanggal_laporan', $laporan->tanggal_laporan)
-                        ->where('id_laporan', '>=', $laporan->id_laporan);
-                });
-        })->count();
-    }
-
     public function show(LaporanPenyerahanInduk $laporan)
     {
         $laporan->load([
@@ -675,8 +664,9 @@ class LaporanController extends Controller
         ]);
 
         $totalBerat = $laporan->detailLaporan->sum('berat_kg');
-        $nomorLaporan = $this->getNomorLaporan($laporan);
         $totalNominal = $laporan->detailLaporan->sum('subtotal');
+
+        $nomorLaporan = $laporan->nomor_laporan;
 
         return view('admin.laporan-detail', compact(
             'laporan',
@@ -685,7 +675,6 @@ class LaporanController extends Controller
             'nomorLaporan'
         ));
     }
-
 
     public function edit(LaporanPenyerahanInduk $laporan)
     {

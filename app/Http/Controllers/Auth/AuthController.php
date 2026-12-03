@@ -214,6 +214,12 @@ class AuthController extends Controller
 
                 $user->email_verified_at = $user->email_verified_at ?? now();
                 $user->save();
+                Log::info('Status verifikasi email Google Website', [
+                    'user_id' => $user->id,
+                    'email' => $user->email,
+                    'google_id' => $user->google_id,
+                    'email_verified_at' => $user->email_verified_at,
+                ]);
 
                 // Pastikan profil lama tetap digunakan.
                 if (strtolower($user->role) === 'nasabah') {
@@ -356,6 +362,130 @@ class AuthController extends Controller
         ]);
     }
 
+    public function apiRegister(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'no_telepon' => ['required', 'string', 'max:20'],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
+            ],
+            'password' => ['required', 'string', 'min:8'],
+            'password_confirmation' => ['required', 'same:password'],
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $nama = trim($validated['name']);
+
+        $hasil = DB::transaction(function () use ($validated, $email, $nama) {
+
+            $user = User::whereRaw('LOWER(email) = ?', [$email])
+                ->lockForUpdate()
+                ->first();
+
+            // Email sudah digunakan akun aktif.
+            if ($user && !$user->is_deleted) {
+                return 'email_digunakan';
+            }
+
+            // Akun yang dihapus hanya boleh dipulihkan jika nasabah.
+            if ($user && strtolower($user->role) !== 'nasabah') {
+                return 'email_digunakan';
+            }
+
+            // Periksa apakah nama lengkap sudah digunakan.
+            $cekNama = DB::table('nasabah')
+                ->whereRaw('LOWER(TRIM(nama_lengkap)) = ?', [
+                    mb_strtolower($nama, 'UTF-8')
+                ]);
+
+            // Kecualikan profil lama milik akun yang sedang dipulihkan.
+            if ($user && $user->is_deleted) {
+                $idProfilLama = $user->nasabah()
+                    ->value('id_pengguna_nasabah');
+
+                if ($idProfilLama) {
+                    $cekNama->where(
+                        'id_pengguna_nasabah',
+                        '!=',
+                        $idProfilLama
+                    );
+                }
+            }
+
+            if ($cekNama->exists()) {
+                return 'nama_digunakan';
+            }
+
+            // Pulihkan akun lama.
+            if ($user) {
+                $user->name = $nama;
+                $user->password = Hash::make($validated['password']);
+                $user->status = 'active';
+                $user->is_deleted = false;
+                $user->save();
+
+                $profil = $user->nasabah()->first();
+
+                if ($profil) {
+                    $profil->update([
+                        'nama_lengkap' => $nama,
+                        'no_telepon' => $validated['no_telepon'],
+                    ]);
+                } else {
+                    $user->nasabah()->create([
+                        'nama_lengkap' => $nama,
+                        'no_telepon' => $validated['no_telepon'],
+                        'saldo' => 0,
+                    ]);
+                }
+
+                return 'dipulihkan';
+            }
+
+            // Buat akun nasabah baru.
+            $user = User::create([
+                'name' => $nama,
+                'email' => $email,
+                'password' => Hash::make($validated['password']),
+                'role' => 'nasabah',
+                'status' => 'active',
+                'is_deleted' => false,
+            ]);
+
+            $user->nasabah()->create([
+                'nama_lengkap' => $nama,
+                'no_telepon' => $validated['no_telepon'],
+                'saldo' => 0,
+            ]);
+
+            return 'baru';
+        });
+
+        if ($hasil === 'email_digunakan') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Email sudah terdaftar.',
+            ], 409);
+        }
+
+        if ($hasil === 'nama_digunakan') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Nama lengkap sudah digunakan nasabah lain.',
+            ], 409);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $hasil === 'dipulihkan'
+                ? 'Akun lama berhasil dipulihkan. Silakan login.'
+                : 'Registrasi berhasil. Silakan login.',
+        ], 201);
+    }
 
     /**
      * Login API Flutter menggunakan akun Google.
@@ -435,6 +565,12 @@ class AuthController extends Controller
 
                 $user->email_verified_at = $user->email_verified_at ?? now();
                 $user->save();
+
+                Log::info('Status verifikasi email setelah Google Login', [
+                    'user_id' => $user->id,
+                    'google_id' => $user->google_id,
+                    'email_verified_at' => $user->email_verified_at,
+                ]);
 
                 if (strtolower($user->role) === 'nasabah') {
                     if (!$user->nasabah()->exists()) {
@@ -516,59 +652,82 @@ class AuthController extends Controller
      * Proses register nasabah melalui website.
      */
 
-
     public function register(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'no_telepon' => 'required|string|max:20',
+            'name' => ['required', 'string', 'max:255'],
+            'no_telepon' => ['required', 'string', 'max:20'],
             'email' => [
                 'required',
                 'email',
                 'max:255',
                 'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
             ],
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'email.regex' => 'Email harus menggunakan domain @gmail.com.',
         ]);
 
-        $email = strtolower(trim($validated['email']));
+        $email = mb_strtolower(trim($validated['email']));
+        $nama = trim($validated['name']);
 
-        $hasil = DB::transaction(function () use ($validated, $email) {
+        $hasil = DB::transaction(function () use ($validated, $email, $nama) {
+
+            // Periksa email yang sudah terdaftar.
             $user = User::whereRaw('LOWER(email) = ?', [$email])
                 ->lockForUpdate()
                 ->first();
 
-            // Email sudah dimiliki akun yang belum dihapus.
             if ($user && !$user->is_deleted) {
                 return 'email_digunakan';
             }
 
-            // Pulihkan akun lama yang sudah dihapus.
-            if ($user && $user->is_deleted) {
-                // Registrasi publik hanya boleh memulihkan akun nasabah.
-                if (strtolower($user->role) !== 'nasabah') {
-                    return 'email_digunakan';
-                }
+            if ($user && strtolower($user->role) !== 'nasabah') {
+                return 'email_digunakan';
+            }
 
-                $user->name = $validated['name'];
+            // Periksa nama lengkap yang sudah digunakan.
+            $cekNama = DB::table('nasabah')
+                ->whereRaw('LOWER(TRIM(nama_lengkap)) = ?', [
+                    mb_strtolower($nama, 'UTF-8')
+                ]);
+
+            // Jika memulihkan akun lama, kecualikan profil miliknya sendiri.
+            if ($user && $user->is_deleted) {
+                $idProfilLama = $user->nasabah()
+                    ->value('id_pengguna_nasabah');
+
+                if ($idProfilLama) {
+                    $cekNama->where(
+                        'id_pengguna_nasabah',
+                        '!=',
+                        $idProfilLama
+                    );
+                }
+            }
+
+            if ($cekNama->exists()) {
+                return 'nama_digunakan';
+            }
+
+            // Pulihkan akun lama tanpa mengubah saldo.
+            if ($user) {
+                $user->name = $nama;
                 $user->password = Hash::make($validated['password']);
                 $user->status = 'active';
                 $user->is_deleted = false;
                 $user->save();
 
-                // Perbarui profil lama tanpa mengubah saldo.
                 $profil = $user->nasabah()->first();
 
                 if ($profil) {
                     $profil->update([
-                        'nama_lengkap' => $validated['name'],
+                        'nama_lengkap' => $nama,
                         'no_telepon' => $validated['no_telepon'],
                     ]);
                 } else {
                     $user->nasabah()->create([
-                        'nama_lengkap' => $validated['name'],
+                        'nama_lengkap' => $nama,
                         'no_telepon' => $validated['no_telepon'],
                         'saldo' => 0,
                     ]);
@@ -577,9 +736,9 @@ class AuthController extends Controller
                 return 'dipulihkan';
             }
 
-            // Buat akun baru jika email belum pernah digunakan.
+            // Buat akun nasabah baru.
             $user = User::create([
-                'name' => $validated['name'],
+                'name' => $nama,
                 'email' => $email,
                 'password' => Hash::make($validated['password']),
                 'role' => 'nasabah',
@@ -588,7 +747,7 @@ class AuthController extends Controller
             ]);
 
             $user->nasabah()->create([
-                'nama_lengkap' => $validated['name'],
+                'nama_lengkap' => $nama,
                 'no_telepon' => $validated['no_telepon'],
                 'saldo' => 0,
             ]);
@@ -596,18 +755,27 @@ class AuthController extends Controller
             return 'baru';
         });
 
+        // Tampilkan kesalahan email.
         if ($hasil === 'email_digunakan') {
             return back()
                 ->withErrors([
                     'email' => 'Email sudah terdaftar. Silakan gunakan email lain.',
                 ])
-                ->withInput($request->only('name', 'no_telepon', 'email'));
+                ->withInput($request->except('password', 'password_confirmation'));
         }
 
-        $pesan = match ($hasil) {
-            'dipulihkan' => 'Akun lama berhasil dipulihkan. Silakan login.',
-            default => 'Registrasi berhasil. Silakan login.',
-        };
+        // Tampilkan kesalahan nama.
+        if ($hasil === 'nama_digunakan') {
+            return back()
+                ->withErrors([
+                    'name' => 'Nama lengkap sudah digunakan nasabah lain.',
+                ])
+                ->withInput($request->except('password', 'password_confirmation'));
+        }
+
+        $pesan = $hasil === 'dipulihkan'
+            ? 'Akun lama berhasil dipulihkan. Silakan login.'
+            : 'Registrasi berhasil. Silakan login.';
 
         return redirect()
             ->route('login')
@@ -751,7 +919,6 @@ class AuthController extends Controller
             ->with('status', 'Kode OTP berhasil dikirim ke email Anda.');
     }
 
-
     public function verifyOtp(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
@@ -759,8 +926,10 @@ class AuthController extends Controller
             'otp' => ['required', 'digits:6'],
         ]);
 
+        $email = mb_strtolower(trim($validated['email']));
+
         $isValid = $this->checkOtp(
-            mb_strtolower($validated['email']),
+            $email,
             $validated['otp'],
             false
         );
@@ -772,17 +941,28 @@ class AuthController extends Controller
                 return response()->json(['message' => $message], 422);
             }
 
-            return back()->withErrors(['otp' => $message]);
+            return back()
+                ->withInput($request->only('email', 'otp'))
+                ->withErrors(['otp' => $message]);
         }
 
         if ($this->isApiRequest($request)) {
-            return response()->json(['message' => 'Kode OTP valid. Silakan lanjutkan reset password.']);
+            return response()->json([
+                'success' => true,
+                'message' => 'Kode OTP valid. Silakan lanjutkan reset password.',
+            ]);
         }
 
+        // Simpan status verifikasi OTP pada session.
+        $request->session()->put('password_reset_verified', [
+            'email' => $email,
+            'verified_at' => now()->timestamp,
+        ]);
+
         return redirect()
-            ->route('password.reset', ['email' => $validated['email']])
+            ->route('password.reset', ['email' => $email])
             ->withInput([
-                'email' => $validated['email'],
+                'email' => $email,
                 'otp' => $validated['otp'],
             ])
             ->with('status', 'Kode OTP valid. Masukkan password baru Anda.');
@@ -795,7 +975,33 @@ class AuthController extends Controller
             'otp' => ['required', 'digits:6'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
-        $email = mb_strtolower($validated['email']);
+
+        $email = mb_strtolower(trim($validated['email']));
+
+        // Ambil status verifikasi OTP dari session.
+        $verification = $request->session()->get('password_reset_verified');
+
+        // Pastikan OTP sudah diverifikasi untuk email yang sama.
+        if (
+            ! $verification ||
+            $verification['email'] !== $email ||
+            now()->timestamp - $verification['verified_at'] > 600
+        ) {
+            $request->session()->forget('password_reset_verified');
+
+            $message = 'Silakan verifikasi kode OTP terlebih dahulu sebelum mengganti password.';
+
+            if ($this->isApiRequest($request)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 422);
+            }
+
+            return back()
+                ->withInput($request->only('email', 'otp'))
+                ->withErrors(['otp' => $message]);
+        }
 
         $reset = DB::transaction(function () use ($email, $validated): bool {
             $user = User::query()
@@ -804,6 +1010,7 @@ class AuthController extends Controller
                 ->lockForUpdate()
                 ->first();
 
+            // Periksa kembali OTP dan gunakan hanya sekali.
             if (! $user || ! $this->checkOtp($email, $validated['otp'], true)) {
                 return false;
             }
@@ -811,16 +1018,22 @@ class AuthController extends Controller
             $user->forceFill([
                 'password' => Hash::make($validated['password']),
             ])->save();
+
             $user->tokens()->delete();
 
             return true;
         });
 
         if (! $reset) {
-            $message = 'Kode OTP tidak valid atau sudah kedaluwarsa.';
+            $request->session()->forget('password_reset_verified');
+
+            $message = 'Kode OTP tidak valid atau sudah kedaluwarsa. Silakan verifikasi ulang.';
 
             if ($this->isApiRequest($request)) {
-                return response()->json(['message' => $message], 422);
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 422);
             }
 
             return back()
@@ -828,8 +1041,14 @@ class AuthController extends Controller
                 ->withErrors(['otp' => $message]);
         }
 
+        // Hapus status verifikasi setelah reset berhasil.
+        $request->session()->forget('password_reset_verified');
+
         if ($this->isApiRequest($request)) {
-            return response()->json(['message' => 'Password berhasil diubah.']);
+            return response()->json([
+                'success' => true,
+                'message' => 'Password berhasil diubah.',
+            ]);
         }
 
         return redirect()

@@ -894,7 +894,7 @@
                     <input
                         type="number"
                         id="harga"
-                        placeholder="Contoh: 2000"
+                        placeholder="Contoh: Rp2"
                         min="0"
                         max="100000"
                         step="0.01"

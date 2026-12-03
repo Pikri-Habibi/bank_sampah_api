@@ -493,16 +493,16 @@
 
     /* Mode Gelap untuk .attention */
 html.dark-mode .attention {
-    background: #272213 !important; /* Cokelat-kuning gelap yang menyatu dengan tema hijau tua */
-    border-color: #b47812 !important;
-    color: #fde68a !important;
+    background: #172f1d !important; /* Cokelat-kuning gelap yang menyatu dengan tema hijau tua */
+    border-color: #15a76f !important;
+    color: #15a76f !important;
 }
 
 /* Memastikan teks judul/paragraf di dalam .attention ikut terang */
 html.dark-mode .attention strong,
 html.dark-mode .attention h4,
 html.dark-mode .attention .attention-title {
-    color: #fcd34d !important;
+    color: #15a76f !important;
 }
 
 html.dark-mode .attention p,
@@ -514,7 +514,7 @@ html.dark-mode .attention small {
 /* Warna ikon di dalam .attention */
 html.dark-mode .attention i,
 html.dark-mode .attention svg {
-    color: #f59e0b !important;
+    color: #15a76f !important;
 }
 body.theme-animating .attention,
 body.theme-animating .attention * {
@@ -882,7 +882,7 @@ body.theme-animating .attention * {
 ===================================================== */
 html:not(.dark-mode) .attention {
     background: #fffaf0 !important;
-    border: 1px solid #f2a61a !important;
+    border: 1px solid #b46a12 !important;
     color: #374151 !important;
 }
 

@@ -75,7 +75,8 @@ class PetugasPenarikanController extends Controller
         $penarikanSelesai = $query
             ->orderBy('tanggal_verifikasi', 'desc')
             ->orderBy('id_penarikan', 'desc')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view(
             'petugas.penarikan.index',

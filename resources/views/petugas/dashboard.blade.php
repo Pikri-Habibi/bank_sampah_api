@@ -801,9 +801,8 @@
                     </div>
                 </div>
 
-                <div class="summary-value">
-                    {{ number_format($setoranHariIni, 0, ',', '.') }}
-                </div>
+                <div class="summary-value count-up"
+                    data-value="{{ $setoranHariIni }}">0</div>
 
                 <div class="summary-description">
                     Jumlah transaksi setoran tercatat
@@ -822,9 +821,9 @@
                     </div>
                 </div>
 
-                <div class="summary-value">
-                    {{ number_format($beratSampahHariIni, 0, ',', '.') }} gram
-                </div>
+                <div class="summary-value count-up"
+                    data-value="{{ $beratSampahHariIni }}"
+                    data-suffix=" gram">0 gram</div>
 
                 <div class="summary-description">
                     Total berat sampah yang diterima hari ini
@@ -843,9 +842,8 @@
                     </div>
                 </div>
 
-                <div class="summary-value">
-                    {{ number_format($nasabahDilayaniHariIni, 0, ',', '.') }}
-                </div>
+                <div class="summary-value count-up"
+                    data-value="{{ $nasabahDilayaniHariIni }}">0</div>
 
                 <div class="summary-description">
                     Nasabah berbeda yang menyetor hari ini
@@ -864,9 +862,9 @@
                     </div>
                 </div>
 
-                <div class="summary-value">
-                    Rp {{ number_format($nilaiSetoranHariIni, 0, ',', '.') }}
-                </div>
+                <div class="summary-value count-up"
+                    data-value="{{ $nilaiSetoranHariIni }}"
+                    data-prefix="Rp ">Rp 0</div>
 
                 <div class="summary-description">
                     Total nilai transaksi setoran hari ini
@@ -885,9 +883,8 @@
                     </div>
                 </div>
 
-                <div class="summary-value">
-                    {{ number_format($pendingPenarikan, 0, ',', '.') }}
-                </div>
+                <div class="summary-value count-up"
+                    data-value="{{ $pendingPenarikan }}">0</div>
 
                 <div class="summary-description">
                     Pengajuan penarikan menunggu proses
@@ -906,9 +903,8 @@
                     </div>
                 </div>
 
-                <div class="summary-value">
-                    {{ number_format($jenisSampahHariIni, 0, ',', '.') }}
-                </div>
+                <div class="summary-value count-up"
+                    data-value="{{ $jenisSampahHariIni }}">0</div>
 
                 <div class="summary-description">
                     Jumlah jenis sampah berbeda hari ini
@@ -1132,6 +1128,46 @@
 
     
     <script>
+        // ==========================================
+        // ANIMASI ANGKA DASHBOARD
+        // ==========================================
+
+        function animasiAngka() {
+            const elemenAngka = document.querySelectorAll('.count-up');
+            const durasi = 1500;
+
+            elemenAngka.forEach((elemen) => {
+                const nilaiAkhir = Number(elemen.dataset.value) || 0;
+                const prefix = elemen.dataset.prefix || '';
+                const suffix = elemen.dataset.suffix || '';
+                const mulai = performance.now();
+
+                function updateAngka(waktuSekarang) {
+                    const progres = Math.min(
+                        (waktuSekarang - mulai) / durasi,
+                        1
+                    );
+
+                    const easing = 1 - Math.pow(1 - progres, 3);
+                    const nilaiSekarang = Math.floor(nilaiAkhir * easing);
+
+                    elemen.textContent =
+                        prefix + nilaiSekarang.toLocaleString('id-ID') + suffix;
+
+                    if (progres < 1) {
+                        requestAnimationFrame(updateAngka);
+                    } else {
+                        elemen.textContent =
+                            prefix + nilaiAkhir.toLocaleString('id-ID') + suffix;
+                    }
+                }
+
+                requestAnimationFrame(updateAngka);
+            });
+        }
+
+        animasiAngka();
+
         // ==========================================
         // NOTIFIKASI
         // ==========================================

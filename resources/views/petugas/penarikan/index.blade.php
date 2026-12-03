@@ -483,6 +483,283 @@
             color: #e1eee8;
         }
 
+        /* =====================================================
+        DARK MODE - PENARIKAN SALDO PETUGAS
+        ===================================================== */
+
+        html.dark-mode body {
+            background: #101c19;
+            color: #e1eee8;
+        }
+
+        /* Header halaman */
+        html.dark-mode .page-header h1 {
+            color: #e1eee8;
+        }
+
+        html.dark-mode .page-header p {
+            color: #9aafa6;
+        }
+
+        /* Semua panel */
+        html.dark-mode .panel {
+            background: #192c27;
+            color: #e1eee8;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        html.dark-mode .panel-title {
+            color: #e1eee8;
+        }
+
+        /* Kartu pengajuan menunggu verifikasi */
+        html.dark-mode .withdrawal-card {
+            background: #1e342d;
+            border-color: #30463e;
+        }
+
+        html.dark-mode .customer-name {
+            color: #e1eee8;
+        }
+
+        /* Informasi pengajuan */
+        html.dark-mode .info-item {
+            background: #223831;
+        }
+
+        html.dark-mode .info-label {
+            color: #a0b5ac;
+        }
+
+        html.dark-mode .info-value {
+            color: #e1eee8;
+        }
+
+        /* Form verifikasi */
+        html.dark-mode .verification-form {
+            border-top-color: #30463e;
+        }
+
+        html.dark-mode .form-group label {
+            color: #d5e5dc;
+        }
+
+        html.dark-mode .form-group input {
+            background: #142721;
+            border-color: #3a554a;
+            color: #e1eee8;
+        }
+
+        html.dark-mode .form-group input::placeholder {
+            color: #82988e;
+        }
+
+        html.dark-mode .form-group input:focus {
+            border-color: #4b9b7d;
+        }
+
+        /* Filter tanggal */
+        html.dark-mode .filter-box {
+            background: #1e342d;
+            border-color: #30463e;
+        }
+
+        html.dark-mode .filter-title {
+            color: #e1eee8;
+        }
+
+        html.dark-mode .filter-group label {
+            color: #a0b5ac;
+        }
+
+        html.dark-mode .filter-group input {
+            background: #142721;
+            border-color: #3a554a;
+            color: #e1eee8;
+            color-scheme: dark;
+        }
+
+        /* Tombol reset */
+        html.dark-mode .btn-reset {
+            background: #263d34;
+            color: #d5e5dc;
+            border-color: #405b4e;
+        }
+
+        html.dark-mode .btn-reset:hover {
+            background: #304a3e;
+        }
+
+        /* Badge jumlah */
+        html.dark-mode .total {
+            background: #49391f;
+            color: #f5c66d;
+        }
+
+        /* Badge status */
+        html.dark-mode .status-pending {
+            background: #49391f;
+            color: #f5c66d;
+        }
+
+        html.dark-mode .status-approved {
+            background: #1e4937;
+            color: #83d9a8;
+        }
+
+        /* Riwayat penarikan */
+        html.dark-mode .history-card {
+            background: #1e342d;
+            border-color: #30463e;
+        }
+
+        html.dark-mode .history-name {
+            color: #e1eee8;
+        }
+
+        html.dark-mode .history-item {
+            background: #223831;
+        }
+
+        html.dark-mode .history-label {
+            color: #a0b5ac;
+        }
+
+        html.dark-mode .history-value {
+            color: #e1eee8;
+        }
+
+        /* Pesan kosong */
+        html.dark-mode .empty {
+            color: #9aafa6;
+        }
+
+        /* Pesan sukses dan error */
+        html.dark-mode .success {
+            background: #1e4937;
+            color: #83d9a8;
+        }
+
+        html.dark-mode .error {
+            background: #4a2525;
+            color: #fca5a5;
+        }
+
+        .total-history {
+            background: #e3f5eb;
+            color: #298357;
+        }
+
+        html.dark-mode .total-history {
+            background: #1e4937;
+            color: #83d9a8;
+        }
+
+        /* =====================================================
+        PAGINATION
+        ===================================================== */
+
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #edf1ef;
+            flex-wrap: wrap;
+        }
+
+        .pagination-info {
+            font-size: 12px;
+            color: #71847f;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-link {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dce6e1;
+            border-radius: 7px;
+            background: white;
+            color: #475854;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .page-link:hover:not(.disabled):not(.active) {
+            background: #e6f4ef;
+            border-color: #2c8069;
+            color: #145c48;
+        }
+
+        .page-link.active {
+            background: #2c8069;
+            border-color: #2c8069;
+            color: white;
+        }
+
+        .page-link.disabled {
+            background: #f3f6f5;
+            color: #aab8b2;
+            border-color: #e5ece9;
+            cursor: not-allowed;
+        }
+
+        /* Dark mode */
+        html.dark-mode .pagination-wrapper {
+            border-top-color: #30463e;
+        }
+
+        html.dark-mode .pagination-info {
+            color: #a0b5ac;
+        }
+
+        html.dark-mode .page-link {
+            background: #223831;
+            border-color: #405b4e;
+            color: #d5e5dc;
+        }
+
+        html.dark-mode .page-link:hover:not(.disabled):not(.active) {
+            background: #304a3e;
+            border-color: #4b9b7d;
+            color: #e1eee8;
+        }
+
+        html.dark-mode .page-link.active {
+            background: #2c8069;
+            border-color: #2c8069;
+            color: white;
+        }
+
+        html.dark-mode .page-link.disabled {
+            background: #192c27;
+            border-color: #30463e;
+            color: #60766b;
+        }
+
+        @media (max-width: 600px) {
+            .pagination-wrapper {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .pagination {
+                flex-wrap: wrap;
+            }
+        }
     </style>
 
 </head>
@@ -756,8 +1033,7 @@
             </div>
 
 
-            <div class="total"
-                 style="background:#e3f5eb; color:#298357;">
+            <div class="total total-history">
 
                 {{ $penarikanSelesai->count() }}
                 Penarikan
@@ -953,7 +1229,7 @@
             @endforeach
 
 
-        @else
+                @else
 
 
             <div class="empty">
@@ -962,6 +1238,87 @@
 
             </div>
 
+
+        @endif
+
+
+        {{-- PAGINATION RIWAYAT PENARIKAN --}}
+
+        @if($penarikanSelesai->hasPages())
+
+            <div class="pagination-wrapper">
+
+                <div class="pagination-info">
+                    Menampilkan
+                    {{ $penarikanSelesai->firstItem() }}
+                    -
+                    {{ $penarikanSelesai->lastItem() }}
+                    dari
+                    {{ $penarikanSelesai->total() }}
+                    penarikan
+                </div>
+
+                <div class="pagination">
+
+                    {{-- Sebelumnya --}}
+                    @if($penarikanSelesai->onFirstPage())
+
+                        <span class="page-link disabled">
+                            <i class="fas fa-chevron-left"></i>
+                        </span>
+
+                    @else
+
+                        <a href="{{ $penarikanSelesai->previousPageUrl() }}"
+                           class="page-link">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+
+                    @endif
+
+
+                    {{-- Nomor halaman --}}
+                    @foreach($penarikanSelesai->getUrlRange(
+                        1,
+                        $penarikanSelesai->lastPage()
+                    ) as $page => $url)
+
+                        @if($page == $penarikanSelesai->currentPage())
+
+                            <span class="page-link active">
+                                {{ $page }}
+                            </span>
+
+                        @else
+
+                            <a href="{{ $url }}" class="page-link">
+                                {{ $page }}
+                            </a>
+
+                        @endif
+
+                    @endforeach
+
+
+                    {{-- Berikutnya --}}
+                    @if($penarikanSelesai->hasMorePages())
+
+                        <a href="{{ $penarikanSelesai->nextPageUrl() }}"
+                           class="page-link">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+
+                    @else
+
+                        <span class="page-link disabled">
+                            <i class="fas fa-chevron-right"></i>
+                        </span>
+
+                    @endif
+
+                </div>
+
+            </div>
 
         @endif
 
