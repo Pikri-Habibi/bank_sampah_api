@@ -378,6 +378,10 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/nasabah/profil', [NasabahDashboardController::class, 'profil'])
                 ->name('nasabah.profil');
 
+            Route::put('/nasabah/profil/ganti-nama', [NasabahDashboardController::class, 'gantiNama'])
+                ->middleware('throttle:5,1')
+                ->name('nasabah.profil.ganti-nama');
+
             Route::put('/nasabah/profil/ganti-password', [NasabahDashboardController::class, 'gantiPassword'])
                 ->middleware('throttle:5,1')
                 ->name('nasabah.profil.ganti-password');
