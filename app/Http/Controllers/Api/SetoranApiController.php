@@ -7,6 +7,8 @@ use App\Models\DetailSetoran;
 use App\Models\HargaSampah;
 use App\Models\Nasabah;
 use App\Models\Setoran;
+use App\Models\NotifikasiPetugas;
+use App\Models\Petugas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -300,6 +302,26 @@ class SetoranApiController extends Controller
                         'updated_at' => $waktuSekarang,
                     ],
                 ]);
+
+                // Kirim notifikasi setoran kepada seluruh Petugas
+                $semuaPetugas = Petugas::all();
+
+                foreach ($semuaPetugas as $petugas) {
+                    NotifikasiPetugas::create([
+                        'id_pengguna_petugas' => $petugas->id_pengguna_petugas,
+                        'judul' => 'Setoran Sampah Baru',
+                        'pesan' => 'Nasabah ' . $nasabah->nama_lengkap .
+                            ' telah melakukan setoran sampah sebanyak ' .
+                            count($detailData) .
+                            ' jenis dengan total berat ' .
+                            number_format($totalBerat * 1000, 0, ',', '.') .
+                            ' gram dan nilai Rp' .
+                            number_format($totalNilai, 0, ',', '.') .
+                            '.',
+                        'tipe' => 'setoran',
+                        'dibaca' => false,
+                    ]);
+                }
 
                 return [
                     'setoran' => $setoran,

@@ -31,4 +31,33 @@ class NotifikasiController extends Controller
             'success' => true,
         ]);
     }
+
+    public function bacaSatu($idNotifikasi)
+    {
+        $user = auth()->user();
+
+        if (!$user || $user->role !== 'petugas') {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $petugas = $user->petugas;
+
+        if (!$petugas) {
+            abort(403, 'Data petugas tidak ditemukan.');
+        }
+
+        $notifikasi = NotifikasiPetugas::where(
+            'id_pengguna_petugas',
+            $petugas->id_pengguna_petugas
+        )->findOrFail($idNotifikasi);
+
+        $notifikasi->update([
+            'dibaca' => true
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Notifikasi berhasil ditandai sudah dibaca.'
+        ]);
+    }
 }

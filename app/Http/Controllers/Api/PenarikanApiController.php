@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Models\NotifikasiPetugas;
+use App\Models\Petugas;
 
 class PenarikanApiController extends Controller
 {
@@ -342,6 +344,22 @@ class PenarikanApiController extends Controller
                 'tipe' => 'penarikan',
                 'dibaca' => false,
             ]);
+
+            // Kirim notifikasi kepada seluruh Petugas
+            $semuaPetugas = Petugas::all();
+
+            foreach ($semuaPetugas as $petugas) {
+                NotifikasiPetugas::create([
+                    'id_pengguna_petugas' => $petugas->id_pengguna_petugas,
+                    'judul' => 'Pengajuan Penarikan Baru',
+                    'pesan' => 'Nasabah ' . $nasabah->nama_lengkap .
+                        ' mengajukan penarikan saldo sebesar Rp' .
+                        number_format($penarikan->nominal, 0, ',', '.') .
+                        '. Silakan periksa pengajuan tersebut.',
+                    'tipe' => 'pengajuan_penarikan',
+                    'dibaca' => false,
+                ]);
+            }
 
             return [
                 'success' => true,

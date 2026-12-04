@@ -714,7 +714,7 @@
                     <i class="fa-solid fa-bell"></i>
 
                     @if($jumlahNotifikasiBelumDibaca > 0)
-                        <span class="notification-badge">
+                        <span class="notification-badge" id="notificationBadge">
                             {{ $jumlahNotifikasiBelumDibaca }}
                         </span>
                     @endif
@@ -722,16 +722,32 @@
 
                 <div class="notification-dropdown" id="notificationDropdown">
 
-                    <div class="notification-header">
-                        <i class="fa-regular fa-bell"></i>
-                        Notifikasi
+                    <div class="notification-header" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>
+                            <i class="fa-regular fa-bell"></i>
+                            Notifikasi
+                        </span>
+
+                        @if($jumlahNotifikasiBelumDibaca > 0)
+                            <button
+                                type="button"
+                                onclick="markAllNotificationsAsRead()"
+                                style="border:none; background:none; color:#16715e; font-size:11px; font-weight:600; cursor:pointer;"
+                            >
+                                Baca Semua
+                            </button>
+                        @endif
                     </div>
 
                     <div class="notification-list">
 
                         @forelse($notifikasi as $item)
 
-                            <div class="notification-item {{ !$item->dibaca ? 'unread' : '' }}">
+                            <div
+                                class="notification-item {{ !$item->dibaca ? 'unread' : '' }}"
+                                data-id="{{ $item->id }}"
+                                onclick="markNotificationAsRead(this)"
+                            >
 
                                 <div class="notification-title">
                                     {{ $item->judul }}
@@ -1177,35 +1193,106 @@
 
             if (!dropdown) return;
 
-            if (dropdown.classList.contains('show')) {
-                dropdown.classList.remove('show');
+            dropdown.classList.toggle('show');
+        }
 
-                fetch("{{ route('petugas.notifikasi.baca') }}", {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json'
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        const badge = document.querySelector('.notification-badge');
+        // Membaca satu notifikasi
+        function markNotificationAsRead(element) {
+            if (!element || !element.classList.contains('unread')) return;
 
-                        if (badge) badge.remove();
+            const id = element.dataset.id;
 
-                        document.querySelectorAll('.notification-item.unread')
-                            .forEach(item => item.classList.remove('unread'));
-                    }
-                })
-                .catch(error => {
-                    console.error('Gagal menandai notifikasi:', error);
-                });
+            fetch(`/petugas/notifikasi/${id}/baca-satu`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Gagal membaca notifikasi');
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    element.classList.remove('unread');
+                    updateNotificationBadge();
+                }
+            })
+            .catch(error => {
+                console.error('Gagal menandai notifikasi:', error);
+            });
+        }
 
-            } else {
-                dropdown.classList.add('show');
+        // Membaca semua notifikasi
+        function markAllNotificationsAsRead() {
+            fetch("{{ route('petugas.notifikasi.baca') }}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Gagal membaca semua notifikasi');
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    document.querySelectorAll('.notification-item.unread')
+                        .forEach(item => item.classList.remove('unread'));
+
+                    updateNotificationBadge();
+
+                    const tombol = document.querySelector('.notification-header button');
+                    if (tombol) tombol.remove();
+                }
+            })
+            .catch(error => {
+                console.error('Gagal menandai semua notifikasi:', error);
+            });
+        }
+
+        // Memperbarui jumlah badge berdasarkan notifikasi yang belum dibaca
+        function updateNotificationBadge() {
+            const jumlahBelumDibaca = document.querySelectorAll(
+                '.notification-item.unread'
+            ).length;
+
+            let badge = document.getElementById('notificationBadge');
+
+            if (jumlahBelumDibaca > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.id = 'notificationBadge';
+                    badge.className = 'notification-badge';
+                    document.querySelector('.notification-button').appendChild(badge);
+                }
+
+                badge.textContent = jumlahBelumDibaca;
+            } else if (badge) {
+                badge.remove();
+            }
+
+            if (jumlahBelumDibaca === 0) {
+                const tombol = document.querySelector('.notification-header button');
+                if (tombol) tombol.remove();
             }
         }
+
+        // Menutup dropdown jika mengeklik area luar
+        document.addEventListener('click', function(event) {
+            const wrapper = document.querySelector('.notification-wrapper');
+            const dropdown = document.getElementById('notificationDropdown');
+
+            if (
+                wrapper &&
+                dropdown &&
+                !wrapper.contains(event.target)
+            ) {
+                dropdown.classList.remove('show');
+            }
+        });
 
 
         // ==========================================

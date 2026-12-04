@@ -111,6 +111,25 @@ class NasabahDashboardController extends Controller
         return response()->json(['success' => true]);
     }
 
+    public function bacaSatuNotifikasi($idNotifikasi)
+    {
+        $nasabah = $this->getAuthenticatedNasabah();
+
+        $notifikasi = Notifikasi::where(
+            'id_pengguna_nasabah',
+            $nasabah->id_pengguna_nasabah
+        )->findOrFail($idNotifikasi);
+
+        $notifikasi->update([
+            'dibaca' => true
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Notifikasi berhasil ditandai sudah dibaca.'
+        ]);
+    }
+
     public function riwayat()
     {
         $nasabah = $this->getAuthenticatedNasabah();

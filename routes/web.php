@@ -295,7 +295,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/petugas/notifikasi/baca', [NotifikasiController::class, 'baca'])
             ->name('petugas.notifikasi.baca');
 
-
+        Route::post('/petugas/notifikasi/{idNotifikasi}/baca-satu', [NotifikasiController::class, 'bacaSatu'])
+            ->name('petugas.notifikasi.baca.satu');
         // --------------------------------------------------
         // MANAJEMEN PENARIKAN
         // --------------------------------------------------
@@ -398,6 +399,9 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         Route::post('/nasabah/notifikasi/baca', [NasabahDashboardController::class, 'bacaNotifikasi'])
             ->name('nasabah.notifikasi.baca');
+
+        Route::post('/nasabah/notifikasi/{idNotifikasi}/baca-satu', [NasabahDashboardController::class, 'bacaSatuNotifikasi'])
+            ->name('nasabah.notifikasi.baca.satu');
 
     });
 
