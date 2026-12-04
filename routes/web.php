@@ -108,6 +108,17 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
+    // Download Aplikasi SIRAYA
+    Route::get('/aplikasi/download', function () {
+        $path = public_path('aplikasi/SIRAYA.apk');
+
+        if (!file_exists($path)) {
+            abort(404, 'File aplikasi tidak ditemukan.');
+        }
+
+        return response()->download($path, 'SIRAYA.apk');
+    })->name('aplikasi.download');
+
 
     // ==================================================
     // ADMIN

@@ -761,7 +761,7 @@
 
         {{-- DOWNLOAD APLIKASI --}}
         <a
-            href="{{ url('/aplikasi') }}"
+            href="{{ route('aplikasi.download') }}"
             class="menu-item app-download-link"
             title="Download Aplikasi SIRAYA"
         >
