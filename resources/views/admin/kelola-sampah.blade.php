@@ -382,7 +382,7 @@
             align-items: center;
             justify-content: center;
 
-            z-index: 100;
+            z-index: 10000;
         }
 
         .modal.show {
@@ -472,33 +472,47 @@
 
         @media (max-width: 800px) {
 
-            .main {
-                margin-left: 230px;
-                padding: 20px;
-            }
-
-            .page-header {
-                align-items: flex-start;
-                gap: 15px;
-            }
-
-            .filter-area {
-                flex-direction: column;
-                border-radius: 8px;
-            }
-
-            .status-filter {
-                width: 100%;
-            }
-
-            .table-card {
-                overflow-x: auto;
-            }
-
-            table {
-                min-width: 750px;
-            }
+        .main {
+            margin-left: 0;
+            padding: 20px 15px;
+            width: 100%;
         }
+
+        .page-header {
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-area {
+            flex-direction: column;
+            border-radius: 8px;
+        }
+
+        .status-filter {
+            width: 100%;
+        }
+
+        .table-card {
+            overflow-x: auto;
+        }
+
+        table {
+            min-width: 750px;
+        }
+
+        .modal {
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 400px;
+            max-height: calc(100vh - 30px);
+            overflow-y: auto;
+        }
+    }
 
         /* =========================================
         ELEGANT TABLE ACTIONS
@@ -588,7 +602,7 @@
             align-items: center;
             justify-content: center;
 
-            z-index: 9999;
+            z-index: 10001;
         }
 
         .popup-overlay.show {

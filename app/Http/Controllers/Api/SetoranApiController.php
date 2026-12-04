@@ -251,7 +251,7 @@ class SetoranApiController extends Controller
                     'id_pengguna_petugas' => $petugas->id_pengguna_petugas,
                     'id_harga' => $idHargaPertama,
                     'tgl_setoran' => now()->toDateString(),
-                    'status' => 'selesai',
+                    'status' => 'approved',
                 ]);
 
                 // Simpan semua jenis sampah ke transaksi yang sama.

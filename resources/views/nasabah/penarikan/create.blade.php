@@ -579,7 +579,7 @@
 
                         <div class="pengajuan-header">
                             <h3 class="pengajuan-title">
-                                Pengajuan #{{ $penarikan->id_penarikan }}
+                                Pengajuan Penarikan {{ $loop->iteration + ($penarikanList->firstItem() - 1) }}
                             </h3>
 
                             @if($penarikan->status === 'pending')

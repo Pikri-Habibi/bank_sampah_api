@@ -623,6 +623,68 @@
         html.dark-mode .empty-state {
             color: #a9bdb7 !important;
         }
+
+        /* ================= PAGINATION ================= */
+
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 18px;
+            padding: 0 20px 18px;
+        }
+
+        .table-info {
+            color: #7b8783;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+        }
+
+        .page-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #dfe6e3;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: #2d765d;
+            color: white;
+            border-color: #2d765d;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-btn:not(:disabled):hover {
+            border-color: #2d765d;
+            color: #2d765d;
+        }
+
+        html.dark-mode .table-info {
+            color: #a9bdb7 !important;
+        }
+
+        html.dark-mode .page-btn {
+            background: #142421;
+            border-color: #27423c;
+            color: #e4efec;
+        }
+
+        html.dark-mode .page-btn.active {
+            background: #2d765d;
+            border-color: #2d765d;
+            color: white;
+        }
     </style>
 </head>
 
@@ -983,6 +1045,17 @@
                     </tbody>
 
                 </table>
+
+            </div>
+            <div class="table-footer">
+
+                <div class="table-info" id="tableInfo">
+                    Memuat data...
+                </div>
+
+                <div class="pagination" id="pagination">
+                    <!-- Tombol pagination dibuat melalui JavaScript -->
+                </div>
 
             </div>
 
@@ -1539,32 +1612,200 @@
 
         /* ================= SEARCH ================= */
 
+        const DATA_PER_HALAMAN = 10;
+
+        let halamanAktif = 1;
+        let dataTerfilter = [];
+
         function searchTable() {
 
-            const search =
-                document
-                    .getElementById('searchInput')
-                    .value
-                    .toLowerCase();
+            const search = document
+                .getElementById('searchInput')
+                .value
+                .toLowerCase();
 
-            const rows =
-                document.querySelectorAll(
-                    'tbody tr'
-                );
+            const rows = Array.from(
+                document.querySelectorAll('tbody tr')
+            );
 
-            rows.forEach(row => {
+            // Ambil baris pengguna, bukan baris data kosong
+            const semuaData = rows.filter(row =>
+                !row.querySelector('.empty-state')
+            );
 
-                const text =
-                    row.textContent.toLowerCase();
+            dataTerfilter = semuaData.filter(row =>
+                row.textContent.toLowerCase().includes(search)
+            );
 
-                if (text.includes(search)) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+            halamanAktif = 1;
 
+            renderTablePengguna();
+        }
+
+        function renderTablePengguna() {
+
+            const semuaBaris = document.querySelectorAll(
+                '.table-wrapper tbody tr'
+            );
+
+            const totalData = dataTerfilter.length;
+
+            const totalHalaman = Math.ceil(
+                totalData / DATA_PER_HALAMAN
+            );
+
+            const indeksAwal =
+                (halamanAktif - 1) * DATA_PER_HALAMAN;
+
+            const indeksAkhir =
+                indeksAwal + DATA_PER_HALAMAN;
+
+            // Sembunyikan seluruh baris terlebih dahulu
+            semuaBaris.forEach(row => {
+                row.style.display = 'none';
             });
 
+            // Jika tidak ada data yang ditemukan
+            const tbody = document.querySelector('.table-wrapper tbody');
+
+            let emptyRow = tbody.querySelector('.empty-search-row');
+
+            if (totalData === 0) {
+
+                if (!emptyRow) {
+                    emptyRow = document.createElement('tr');
+                    emptyRow.className = 'empty-search-row';
+
+                    emptyRow.innerHTML = `
+                        <td colspan="7" class="empty-state">
+                            Tidak ada data yang ditemukan.
+                        </td>
+                    `;
+
+                    tbody.appendChild(emptyRow);
+                }
+
+                emptyRow.style.display = '';
+
+                document.getElementById('tableInfo').textContent =
+                    'Menampilkan 0 data';
+
+                renderPaginationPengguna(totalHalaman);
+
+                return;
+            }
+
+            // Hapus pesan kosong jika sebelumnya muncul
+            if (emptyRow) {
+                emptyRow.remove();
+            }
+
+            // Tampilkan data sesuai halaman aktif
+            dataTerfilter
+                .slice(indeksAwal, indeksAkhir)
+                .forEach((row, index) => {
+
+                    row.style.display = '';
+
+                    // Perbarui nomor urut
+                    row.cells[0].textContent =
+                        indeksAwal + index + 1;
+
+                });
+
+            // Informasi jumlah data
+            const dataPertama = indeksAwal + 1;
+
+            const dataTerakhir = Math.min(
+                indeksAkhir,
+                totalData
+            );
+
+            document.getElementById('tableInfo').textContent =
+                `Menampilkan ${dataPertama} - ${dataTerakhir} dari ${totalData} data`;
+
+            renderPaginationPengguna(totalHalaman);
+        }
+
+
+        function renderPaginationPengguna(totalHalaman) {
+
+            const pagination = document.getElementById('pagination');
+
+            pagination.innerHTML = '';
+
+            if (totalHalaman <= 1) {
+                return;
+            }
+
+            // Tombol sebelumnya
+            pagination.innerHTML += `
+                <button
+                    class="page-btn"
+                    onclick="ubahHalamanPengguna(${halamanAktif - 1})"
+                    ${halamanAktif === 1 ? 'disabled' : ''}
+                >
+                    ‹
+                </button>
+            `;
+
+            // Maksimal 5 nomor halaman
+            let halamanAwal = Math.max(1, halamanAktif - 2);
+
+            let halamanAkhir = Math.min(
+                totalHalaman,
+                halamanAwal + 4
+            );
+
+            halamanAwal = Math.max(
+                1,
+                halamanAkhir - 4
+            );
+
+            for (
+                let halaman = halamanAwal;
+                halaman <= halamanAkhir;
+                halaman++
+            ) {
+
+                pagination.innerHTML += `
+                    <button
+                        class="page-btn ${
+                            halaman === halamanAktif ? 'active' : ''
+                        }"
+                        onclick="ubahHalamanPengguna(${halaman})"
+                    >
+                        ${halaman}
+                    </button>
+                `;
+            }
+
+            // Tombol berikutnya
+            pagination.innerHTML += `
+                <button
+                    class="page-btn"
+                    onclick="ubahHalamanPengguna(${halamanAktif + 1})"
+                    ${halamanAktif === totalHalaman ? 'disabled' : ''}
+                >
+                    ›
+                </button>
+            `;
+        }
+
+
+        function ubahHalamanPengguna(halaman) {
+
+            const totalHalaman = Math.ceil(
+                dataTerfilter.length / DATA_PER_HALAMAN
+            );
+
+            if (halaman < 1 || halaman > totalHalaman) {
+                return;
+            }
+
+            halamanAktif = halaman;
+
+            renderTablePengguna();
         }
 
         function blokirKarakterSearch(event) {
@@ -1604,6 +1845,9 @@
             });
 
         });
+
+        // Inisialisasi pagination saat halaman dibuka
+        searchTable();
 
     </script>
 
