@@ -698,13 +698,18 @@ class UserApiController extends Controller
 
     public function ubahPasswordNasabah(Request $request, $id)
     {
+        // Ambil pengguna yang sedang login.
+        $authUser = $request->user();
+
+        // Pastikan pengguna adalah nasabah dan hanya mengubah akunnya sendiri.
         $nasabah = Nasabah::with('user')
             ->where('id_pengguna_nasabah', $id)
+            ->where('id_pengguna_nasabah', $authUser->nasabah?->id_pengguna_nasabah)
             ->first();
 
         if (!$nasabah || !$nasabah->user) {
             return response()->json([
-                'message' => 'Data nasabah tidak ditemukan.',
+                'message' => 'Data nasabah tidak ditemukan atau akses ditolak.',
             ], 404);
         }
 
@@ -755,6 +760,7 @@ class UserApiController extends Controller
         ]);
 
         return response()->json([
+            'success' => true,
             'message' => $sudahPunyaPassword
                 ? 'Password berhasil diubah.'
                 : 'Password berhasil dibuat.',

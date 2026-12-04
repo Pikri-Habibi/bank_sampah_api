@@ -152,7 +152,7 @@ class PetugasPenarikanController extends Controller
                     'kategori' => 'penarikan_nasabah',
                     'nominal' => $nominal,
                     'tanggal_transaksi' => today(),
-                    'keterangan' => 'Pembayaran penarikan nasabah #' . $penarikan->id_penarikan,
+                    'keterangan' => 'Pembayaran penarikan saldo - ' . ($nasabah->nama_lengkap ?? 'Nasabah'),
                     'id_user' => Auth::id(),
                     'id_penarikan' => $penarikan->id_penarikan,
                 ]);

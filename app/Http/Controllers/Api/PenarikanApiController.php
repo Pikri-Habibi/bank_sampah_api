@@ -196,7 +196,7 @@ class PenarikanApiController extends Controller
                         'kategori' => 'penarikan_nasabah',
                         'nominal' => $nominal,
                         'tanggal_transaksi' => today(),
-                        'keterangan' => 'Pembayaran penarikan nasabah #' . $penarikan->id_penarikan,
+                        'keterangan' => 'Pembayaran penarikan saldo - ' . ($nasabah->nama_lengkap ?? 'Nasabah'),
                         'id_user' => $petugas->user_id,
                         'id_penarikan' => $penarikan->id_penarikan,
                     ]);
@@ -373,6 +373,7 @@ class PenarikanApiController extends Controller
     /**
      * Menampilkan riwayat penarikan milik nasabah yang login.
      */
+
     public function riwayatNasabah(Request $request, $id)
     {
         $user = $request->user();
@@ -394,26 +395,45 @@ class PenarikanApiController extends Controller
             ], 403);
         }
 
+        // Hitung saldo tertahan dari SEMUA pengajuan pending.
+        // Tidak terpengaruh halaman riwayat yang sedang dibuka.
+        $saldoTertahan = Penarikan::where(
+            'id_pengguna_nasabah',
+            $nasabah->id_pengguna_nasabah
+        )
+            ->where('status', 'pending')
+            ->sum('nominal');
+
+        // Ambil riwayat dengan pagination 10 data per halaman.
         $penarikan = Penarikan::where(
             'id_pengguna_nasabah',
             $nasabah->id_pengguna_nasabah
         )
             ->orderByDesc('tgl_pengajuan')
             ->orderByDesc('id_penarikan')
-            ->get();
+            ->paginate(10);
+
+        $data = $penarikan->getCollection()->map(function ($item) {
+            return [
+                'id_penarikan' => $item->id_penarikan,
+                'nominal' => (float) $item->nominal,
+                'tgl_pengajuan' => $item->tgl_pengajuan?->format('Y-m-d'),
+                'kode_penarikan' => $item->kode_penarikan,
+                'kode_verifikasi' => $item->kode_verifikasi,
+                'status' => $item->status,
+                'tanggal_verifikasi' => $item->tanggal_verifikasi?->toDateTimeString(),
+            ];
+        })->values();
 
         return response()->json([
-            'data' => $penarikan->map(function ($item) {
-                return [
-                    'id_penarikan' => $item->id_penarikan,
-                    'nominal' => (float) $item->nominal,
-                    'tgl_pengajuan' => $item->tgl_pengajuan?->format('Y-m-d'),
-                    'kode_penarikan' => $item->kode_penarikan,
-                    'kode_verifikasi' => $item->kode_verifikasi,
-                    'status' => $item->status,
-                    'tanggal_verifikasi' => $item->tanggal_verifikasi?->toDateTimeString(),
-                ];
-            })->values(),
+            'data' => $data,
+            'saldo_tertahan' => (float) $saldoTertahan,
+            'meta' => [
+                'current_page' => $penarikan->currentPage(),
+                'last_page' => $penarikan->lastPage(),
+                'per_page' => $penarikan->perPage(),
+                'total' => $penarikan->total(),
+            ],
         ]);
     }
 

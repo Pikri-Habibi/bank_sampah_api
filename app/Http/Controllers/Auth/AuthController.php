@@ -644,6 +644,9 @@ class AuthController extends Controller
                 'role' => $user->role,
                 'status' => $user->status,
                 'is_superadmin' => (bool) $user->is_superadmin,
+
+                // Penanda apakah pengguna wajib membuat password.
+                'requires_password_setup' => $user->password === null,
             ],
         ], 200);
     }
@@ -978,31 +981,28 @@ class AuthController extends Controller
 
         $email = mb_strtolower(trim($validated['email']));
 
-        // Ambil status verifikasi OTP dari session.
-        $verification = $request->session()->get('password_reset_verified');
+        $isApi = $this->isApiRequest($request);
 
-        // Pastikan OTP sudah diverifikasi untuk email yang sama.
-        if (
-            ! $verification ||
-            $verification['email'] !== $email ||
-            now()->timestamp - $verification['verified_at'] > 600
-        ) {
-            $request->session()->forget('password_reset_verified');
+        // Session hanya digunakan untuk proses reset melalui website.
+        if (!$isApi) {
+            $verification = $request->session()->get('password_reset_verified');
 
-            $message = 'Silakan verifikasi kode OTP terlebih dahulu sebelum mengganti password.';
+            if (
+                !$verification ||
+                $verification['email'] !== $email ||
+                now()->timestamp - $verification['verified_at'] > 600
+            ) {
+                $request->session()->forget('password_reset_verified');
 
-            if ($this->isApiRequest($request)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $message,
-                ], 422);
+                return back()
+                    ->withInput($request->only('email', 'otp'))
+                    ->withErrors([
+                        'otp' => 'Silakan verifikasi kode OTP terlebih dahulu sebelum mengganti password.',
+                    ]);
             }
-
-            return back()
-                ->withInput($request->only('email', 'otp'))
-                ->withErrors(['otp' => $message]);
         }
 
+        // Verifikasi OTP dan ubah password dalam transaksi database.
         $reset = DB::transaction(function () use ($email, $validated): bool {
             $user = User::query()
                 ->whereRaw('LOWER(email) = ?', [$email])
@@ -1010,8 +1010,8 @@ class AuthController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            // Periksa kembali OTP dan gunakan hanya sekali.
-            if (! $user || ! $this->checkOtp($email, $validated['otp'], true)) {
+            // OTP harus valid dan hanya dapat digunakan sekali.
+            if (!$user || !$this->checkOtp($email, $validated['otp'], true)) {
                 return false;
             }
 
@@ -1019,41 +1019,42 @@ class AuthController extends Controller
                 'password' => Hash::make($validated['password']),
             ])->save();
 
+            // Cabut seluruh token Sanctum lama.
             $user->tokens()->delete();
 
             return true;
         });
 
-        if (! $reset) {
-            $request->session()->forget('password_reset_verified');
+        if (!$reset) {
+            if (!$isApi) {
+                $request->session()->forget('password_reset_verified');
 
-            $message = 'Kode OTP tidak valid atau sudah kedaluwarsa. Silakan verifikasi ulang.';
-
-            if ($this->isApiRequest($request)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $message,
-                ], 422);
+                return back()
+                    ->withInput($request->only('email'))
+                    ->withErrors([
+                        'otp' => 'Kode OTP tidak valid atau sudah kedaluwarsa. Silakan verifikasi ulang.',
+                    ]);
             }
 
-            return back()
-                ->withInput($request->only('email'))
-                ->withErrors(['otp' => $message]);
-        }
-
-        // Hapus status verifikasi setelah reset berhasil.
-        $request->session()->forget('password_reset_verified');
-
-        if ($this->isApiRequest($request)) {
             return response()->json([
-                'success' => true,
-                'message' => 'Password berhasil diubah.',
-            ]);
+                'success' => false,
+                'message' => 'Kode OTP tidak valid atau sudah kedaluwarsa. Silakan verifikasi ulang.',
+            ], 422);
         }
 
-        return redirect()
-            ->route('login')
-            ->with('success', 'Password berhasil diubah. Silakan login kembali.');
+        // Session hanya perlu dihapus untuk website.
+        if (!$isApi) {
+            $request->session()->forget('password_reset_verified');
+
+            return redirect()
+                ->route('login')
+                ->with('success', 'Password berhasil diubah. Silakan login kembali.');
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password berhasil diubah.',
+        ], 200);
     }
 
     private function checkOtp(string $email, string $code, bool $consume): bool

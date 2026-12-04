@@ -48,17 +48,21 @@ class LaporanController extends Controller
         ));
     }
 
-    public function indexApi()
+    public function indexApi(Request $request)
     {
         $laporan = LaporanPenyerahanInduk::withCount('detailLaporan')
             ->with('detailLaporan.jenisSampah')
             ->orderBy('tanggal_laporan', 'desc')
             ->orderBy('id_laporan', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
-        'success' => true,
-            'data' => $laporan,
+            'success' => true,
+            'data' => $laporan->items(),
+            'current_page' => $laporan->currentPage(),
+            'last_page' => $laporan->lastPage(),
+            'per_page' => $laporan->perPage(),
+            'total' => $laporan->total(),
             'summary' => [
                 'total_laporan' => LaporanPenyerahanInduk::count(),
                 'draft' => LaporanPenyerahanInduk::where('status', 'draft')->count(),
