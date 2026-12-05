@@ -659,7 +659,7 @@
                         @forelse($notifikasi as $item)
                             <div
                                 class="notification-item {{ !$item->dibaca ? 'unread' : '' }}"
-                                data-id="{{ $item->id }}"
+                                data-id="{{ $item->id_notifikasi }}"
                                 onclick="markNotificationAsRead(this)"
                             >
                                 <div class="notification-title">
